@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cover from '../components/Cover.astro';
 import { library, chapters } from '../lib/books.js';
+import { daily } from '../data/daily.js';
 
 const live = library.filter((s) => s.chapters.length);
 const soon = library.filter((s) => !s.chapters.length);
@@ -21,10 +22,15 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <form class="hm-search" role="search" onsubmit="return false">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <label class="sr" for="q">Search the library</label>
-        <input id="q" type="search" placeholder="Search any topic, for example break-even or inflation" autocomplete="off">
+        <input id="q" type="search" placeholder="Search any word or phrase, for example safety stock" autocomplete="off">
       </form>
-      <ul id="results" class="hm-results" aria-live="polite"></ul>
+      <p id="results-info" class="hm-rinfo" aria-live="polite"></p>
+      <ul id="results" class="hm-results"></ul>
       <p class="hm-count">{live.length} subjects, {chapters.length} chapters, {totalTools} interactive exercises and {num(totalQ)} practice questions.</p>
+      <figure class="hm-day" id="day" hidden>
+        <figcaption>Thought for today</figcaption>
+        <blockquote><p id="day-1"></p><p id="day-2"></p></blockquote>
+      </figure>
     </div>
   </section>
 
@@ -88,41 +94,107 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
   </section>
 </main>
 
+<script type="application/json" id="daily" set:html={JSON.stringify(daily)}></script>
 <script type="application/json" id="book-order" set:html={JSON.stringify(order)}></script>
 <script is:inline>
 (function () {
-  var data = null, loading = false;
-  var q = document.getElementById('q'), out = document.getElementById('results');
+  var pf = null, loading = null, seq = 0, shown = 8, lastQ = '';
+  var q = document.getElementById('q'), out = document.getElementById('results'), info = document.getElementById('results-info');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function load() {
-    if (data || loading) return; loading = true;
-    fetch('/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; run(); }, function () { loading = false; });
+    if (!loading) loading = import('/pagefind/pagefind.js').then(function (m) { pf = m; return m.options({ excerptLength: 26 }); }).then(function () { pf.init(); });
+    return loading;
   }
-  q.addEventListener('focus', load);
-  q.addEventListener('input', function () { load(); run(); });
-  function run() {
-    if (!data) return;
-    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  function norm(w) { return w.toLowerCase().replace(/[’']s$/, '').replace(/[^\p{L}\p{N}-]+/gu, '').replace(/^-+|-+$/g, ''); }
+  function esc(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // For one page: find where the exact word or phrase occurs, and which sections hold it.
+  function exactHits(d, tw) {
+    var raw = d.content.split(/\s+/), w = raw.map(norm), at = function (i) {
+      for (var k = 0; k < tw.length; k++) if (w[i + k] !== tw[k]) return false;
+      return true;
+    };
+    var subs = (d.sub_results || []).map(function (x) {
+      var hits = (x.locations || []).filter(at);
+      return { url: x.url, title: x.title, hits: hits, start: x.anchor && x.anchor.location != null ? x.anchor.location : 0 };
+    }).filter(function (x) { return x.hits.length; });
+    subs.sort(function (a, b) { return b.hits.length - a.hits.length; });
+    var snip = function (i, start) {
+      var from = Math.max(start || 0, i - 12), to = Math.min(raw.length, i + tw.length + 16), outp = [];
+      for (var j = from; j < to; j++) outp.push(j >= i && j < i + tw.length ? '<mark>' + esc(raw[j]) + '</mark>' : esc(raw[j]));
+      return (from > (start || 0) ? '… ' : '') + outp.join(' ') + (to < raw.length ? ' …' : '');
+    };
+    subs.forEach(function (x) { x.excerpt = snip(x.hits[0], x.start); });
+    return subs;
+  }
+  function render(items, total, tw) {
     out.textContent = '';
-    if (!words.length) return;
-    var hits = data.filter(function (d) { return words.every(function (w) { return d.text.indexOf(w) !== -1; }); });
-    if (!hits.length) { out.appendChild(el('li', 'none', 'Nothing found. Try one word, such as “inventory” or “ratios”.')); return; }
-    var phrase = q.value.toLowerCase().trim();
-    var has = function (t) { t = t.toLowerCase(); return words.every(function (w) { return t.indexOf(w) !== -1; }); };
-    var rank = function (h) { return has(h.title) ? 4 : h.heads.some(function (x) { return has(x.t); }) ? 3 : h.lead.indexOf(phrase) !== -1 ? 2 : 1; };
-    hits.sort(function (a, b) { return rank(b) - rank(a); });
-    hits.slice(0, 6).forEach(function (h) {
-      var li = el('li'), a = el('a', null, h.title), url = h.url;
-      var sec = h.heads.filter(function (x) { var t = x.t.toLowerCase(); return words.every(function (w) { return t.indexOf(w) !== -1; }); })[0];
-      if (sec) url += '#' + sec.id;
-      a.href = url; li.appendChild(a);
-      li.appendChild(el('span', null, (sec ? 'Section: ' + sec.t + ' · ' : '') + h.subject + ', ' + h.kicker));
-      out.appendChild(li);
+    items.forEach(function (d) {
+      var title = d.meta.title || '', subs = tw ? exactHits(d, tw).slice(0, 2) : [];
+      if (!subs.length) subs = [{ url: d.url, title: title, excerpt: d.excerpt }];
+      subs.forEach(function (x, i) {
+        var li = el('li'), a = el('a'), sec = x.title && x.title !== title;
+        a.href = x.url;
+        a.appendChild(el('span', 'r-t', sec ? x.title : title));
+        li.appendChild(a);
+        li.appendChild(el('span', 'r-m', (sec ? title + ' · ' : '') + (d.meta.subject || '') + (d.meta.kicker ? ', ' + d.meta.kicker : '')));
+        var ex = el('span', 'r-x'); ex.innerHTML = x.excerpt || ''; li.appendChild(ex);
+        if (i) li.className = 'r-sub';
+        out.appendChild(li);
+      });
+    });
+    if (total > shown) {
+      var li = el('li', 'r-more'), btn = el('button', null, 'Show more results');
+      btn.type = 'button';
+      btn.onclick = function () { shown += 8; run(true); };
+      li.appendChild(btn); out.appendChild(li);
+    }
+  }
+  function nothing(term) { out.textContent = ''; info.textContent = ''; out.appendChild(el('li', 'none', 'Nothing found for “' + term + '”. Try another word, or fewer words.')); }
+  function run(keep) {
+    var term = q.value.trim().replace(/"/g, '');
+    if (!keep) shown = 8;
+    if (term.length < 2) { out.textContent = ''; info.textContent = ''; return; }
+    var my = ++seq, tw = term.split(/\s+/).map(norm).filter(Boolean), loose;
+    // Rank with the normal search; keep only chapters where the exact word or phrase appears.
+    // If none do, fall back to close matches (word starts and variants).
+    load().then(function () { return pf.debouncedSearch(term, {}, 180); }).then(function (r) {
+      if (!r || my !== seq) return null;
+      loose = r;
+      return pf.search('"' + term + '"');
+    }).then(function (ex) {
+      if (!ex || my !== seq) return;
+      var ids = {}, list, close = false;
+      ex.results.forEach(function (x) { ids[x.id] = 1; });
+      if (ex.results.length) {
+        list = loose.results.filter(function (x) { return ids[x.id]; });
+        var have = {}; list.forEach(function (x) { have[x.id] = 1; });
+        ex.results.forEach(function (x) { if (!have[x.id]) list.push(x); });
+      } else { list = loose.results; close = true; }
+      if (!list.length) return nothing(term);
+      var n = list.length;
+      info.textContent = (close ? 'No exact match. Close matches in ' : 'Found in ') + n + (n === 1 ? ' chapter' : ' chapters');
+      Promise.all(list.slice(0, shown).map(function (x) { return x.data(); })).then(function (items) {
+        if (my === seq) render(items, n, close ? null : tw);
+      });
     });
   }
+  q.addEventListener('focus', load);
+  q.addEventListener('input', function () { run(false); });
+  var pre = new URLSearchParams(location.search).get('q');
+  if (pre) { q.value = pre; run(false); }
+  if (pre || location.hash === '#search') { q.focus(); q.scrollIntoView({ block: 'center' }); }
+  window.addEventListener('hashchange', function () { if (location.hash === '#search') { q.focus(); q.scrollIntoView({ block: 'center' }); } });
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); q.focus(); }
   });
+  try {
+    var lines = JSON.parse(document.getElementById('daily').textContent);
+    var day = Math.floor((Date.now() + 5.5 * 3600e3) / 864e5);
+    var pick = lines[day % lines.length];
+    document.getElementById('day-1').textContent = pick[0];
+    document.getElementById('day-2').textContent = pick[1];
+    document.getElementById('day').hidden = false;
+  } catch (e) {}
   var st = window.EPBM;
   if (st) {
     var read = st.read(), last = st.last(), order = {};
@@ -170,9 +242,24 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .hm-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .hm-search input{flex:1;min-width:0;min-height:50px;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink)}
 .hm-results{list-style:none;margin:8px 0 0;padding:0;max-width:520px}
-.hm-results li{display:flex;flex-direction:column;gap:2px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
-.hm-results a{font-family:var(--display);font-size:18px;font-weight:500;color:var(--ink);text-decoration:none}
+.hm-day{margin:30px 0 0;max-width:520px;padding:18px 22px;border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--surface)}
+.hm-day[hidden]{display:none}
+.hm-day figcaption{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.hm-day blockquote{margin:0}
+.hm-day p{margin:0;font-family:var(--display);font-size:19px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.hm-day p + p{margin-top:2px;color:var(--body);font-size:17px}
+.hm-rinfo{margin:10px 4px 0;font-size:13px;color:var(--muted)}
+.hm-rinfo:empty{display:none}
+.hm-results li{display:flex;flex-direction:column;gap:3px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.hm-results li.r-sub{padding-left:18px;border-left:2px solid var(--line);margin-left:4px}
+.hm-results a{font-family:var(--display);font-size:18px;font-weight:500;line-height:1.3;color:var(--ink);text-decoration:none}
 .hm-results a:hover{color:var(--accent)}
+.hm-results .r-m{font-size:13px;color:var(--muted)}
+.hm-results .r-x{font-size:14.5px;line-height:1.5;color:var(--body)}
+.hm-results mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink);border-radius:3px;padding:0 2px}
+.hm-results .r-more{border-bottom:0}
+.hm-results .r-more button{align-self:flex-start;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:transparent;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.hm-results .r-more button:hover{border-color:var(--accent)}
 .hm-count{margin:18px 0 0;font-size:14px;color:var(--muted)}
 .hm-resume{display:grid;grid-template-columns:auto 1fr;gap:2px 20px;align-items:baseline;padding:18px 22px;margin-bottom:48px;border:1.5px solid var(--accent);border-radius:14px;background:var(--accent-soft);text-decoration:none;color:var(--ink)}
 .hm-resume:hover{color:var(--ink);border-color:var(--ink)}

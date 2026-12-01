@@ -23,19 +23,20 @@ const { Content } = c;
     {c.headings.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
   </nav>
 
-  <article>
+  <article data-pagefind-body data-pagefind-meta={`subject:${s.name}`}>
+    <span hidden data-pagefind-meta={`kicker:${c.kicker}`}></span>
     <header class="head">
-      <div class="kicker">{c.kicker} <span class="of">of {s.name}</span></div>
+      <div class="kicker" data-pagefind-ignore>{c.kicker} <span class="of">of {s.name}</span></div>
       <h1>{c.title}</h1>
-      <p class="facts">
+      <p class="facts" data-pagefind-ignore>
         <span>{c.minutes} min read</span>
         {c.tools > 0 && <span class="facts-try">{c.tools} {c.tools === 1 ? 'thing' : 'things'} to try</span>}
       </p>
-      {c.source && <p class="source">{c.source}</p>}
+      {c.source && <p class="source" data-pagefind-ignore>{c.source}</p>}
     </header>
 
     {c.headings.length > 1 && (
-      <details class="mtoc">
+      <details class="mtoc" data-pagefind-ignore>
         <summary>On this page <span>{c.headings.length} sections</span></summary>
         <div>{c.headings.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</div>
       </details>
@@ -50,6 +51,7 @@ const { Content } = c;
 
     <div class="prose"><Content /></div>
 
+    <div data-pagefind-ignore>
     <p class="done" id="done" hidden>Chapter finished. It's ticked off on the subject page.</p>
 
     <Share text={`${c.title} (${s.name}), explained simply:`} label="Found this useful? Share it" />
@@ -62,6 +64,7 @@ const { Content } = c;
         ? <a class="pg pg-next" href={`/${s.slug}/${next.slug}/`}><span class="pg-k">Next: {next.kicker}</span><span class="pg-t">{next.title}</span></a>
         : s.quiz && <a class="pg pg-next" href={`/${s.slug}/quiz/`}><span class="pg-k">Next</span><span class="pg-t">Test yourself with {s.questions} practice questions</span></a>}
     </nav>
+    </div>
   </article>
 </main>
 

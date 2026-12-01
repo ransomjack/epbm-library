@@ -55,7 +55,8 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - Reading time and the number of exercises are shown for every chapter.
 - Light, sepia and dark themes, adjustable text size and a choice of serif or sans-serif text.
 - Reading progress is remembered: finished chapters are ticked, each subject shows how many chapters you've read, and the home page offers "Continue reading" with the next chapter to open.
-- Search across all subjects from the home page.
+- Full-text search across every chapter: any word or phrase, from any paragraph, table, diagram or exercise. Each result opens the exact section where the words appear, with a short highlighted snippet. Exact matches come first; if there are none, close matches are shown. The search icon in the header opens it from any page.
+- A short "Thought for today" on the home page: a two-line nudge to keep reading, which changes every day (Indian time).
 - A downloadable PDF of the full notes for each subject.
 
 **Learning by doing**
@@ -90,6 +91,7 @@ Most of the code and the chapter layout were written with Claude. The notes, the
 | Styling | Plain CSS with custom properties | Makes theming (light, sepia, dark) and text sizing simple |
 | Fonts | Literata (reading) and Inter (interface) | Easy to read in long passages |
 | Hosting | Cloudflare Pages | Free, global CDN, and deploys automatically from GitHub |
+| Search | [Pagefind](https://pagefind.app) | Indexes every word at build time and loads only the small parts of the index each search needs, so search stays fast with no server |
 | Preview images | Python + Playwright (`scripts/make_og.py`) | Renders the 1200×630 share image for each subject |
 
 There is no backend, no database and no analytics script.
@@ -107,7 +109,8 @@ epbm-library/
 │   ├── og/                   Share preview image for each subject
 │   └── pdf/                  Downloadable master notes, one per subject
 ├── scripts/
-│   └── make_og.py            Generates the preview images in public/og/
+│   ├── make_og.py            Generates the preview images in public/og/
+│   └── search-index.mjs      Builds the full-text search index after the site is built
 └── src/
     ├── books/<subject>/      The chapters: NN-chapter-name.mdx
     ├── components/
@@ -115,6 +118,7 @@ epbm-library/
     │   ├── Share.astro       WhatsApp / LinkedIn / copy-link row
     │   └── d/                73 diagram, exercise and calculator components
     ├── data/
+    │   ├── daily.js          The "Thought for today" lines, one per day in rotation
     │   ├── subjects.js       Subject list, order, colours, blurbs, PDF and image paths
     │   └── quiz/<subject>.json   Practice questions
     ├── layouts/Base.astro    Page shell: header, reading settings, footer, reading progress
@@ -125,7 +129,6 @@ epbm-library/
     │   ├── [subject]/index.astro     Subject page (table of contents)
     │   ├── [subject]/[chapter].astro Chapter page
     │   ├── [subject]/quiz.astro      Practice questions and score card
-    │   ├── search.json.js    Builds the search index
     │   └── sitemap.xml.js
     └── styles/diagrams.css   Shared styles for the components
 ```
@@ -227,7 +230,7 @@ git clone https://github.com/ransomjack/epbm-library.git
 cd epbm-library
 npm install
 npm run dev        # local preview at http://localhost:4321
-npm run build      # static site in dist/
+npm run build      # static site in dist/, plus the search index in dist/pagefind/
 npm run preview    # serve the built site
 ```
 
@@ -242,7 +245,7 @@ python3 scripts/make_og.py
 
 The site is hosted on **Cloudflare Pages**, connected to this repository.
 
-- Every push to `main` triggers a build (`npm run build`), and Cloudflare publishes `dist/` worldwide in about two minutes.
+- Every push to `main` triggers a build (`npm run build`, which builds the pages and then the search index), and Cloudflare publishes `dist/` worldwide in about two minutes.
 - The custom domain `library.girder.in` points to the Pages project.
 - Renamed or removed pages are redirected through `public/_redirects`, so old links keep working.
 - `sitemap.xml` and `robots.txt` are generated so search engines can index every chapter.
@@ -256,7 +259,7 @@ Before each release the whole site was checked with a headless browser (Playwrig
 - Every calculator slider is pushed to its minimum, middle and maximum to confirm no result breaks (no "NaN"), and calculator results are checked against the worked examples in the notes.
 - Every internal link is checked.
 - Every practice question is validated: it has options, a correct answer in range and an explanation, and no question repeats another in the same subject.
-- Page metadata, the sitemap and the search index are checked against every page, and no paragraph is repeated across chapters.
+- Search is tested with terms from deep inside chapters to confirm results open the right section. Page metadata and the sitemap are checked against every page, and no paragraph is repeated across chapters.
 - Worked numbers in the chapters are recalculated.
 
 ## Adding a new subject

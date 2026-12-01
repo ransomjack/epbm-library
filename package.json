@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/search-index.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
     "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }
