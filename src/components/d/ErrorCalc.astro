@@ -1,0 +1,54 @@
+---
+// 1,000 cases handled by an AI system. A few are wrong, and you cannot tell in advance which.
+---
+<div class="calc ecalc" data-ecalc>
+  <div class="calc-in">
+    <div class="seg" role="group" aria-label="How often the system is right">
+      <button type="button" data-acc="990" aria-pressed="true">99% right</button>
+      <button type="button" data-acc="980" aria-pressed="false">98% right</button>
+      <button type="button" data-acc="950" aria-pressed="false">95% right</button>
+    </div>
+    <div class="egrid" data-grid role="img" aria-label="A grid of 1,000 cases with the wrong ones marked"></div>
+    <div class="ebtn"><button type="button" data-run>Run another 1,000 cases</button></div>
+    <p class="calc-cap">Each square is one case. Starts at the class example: 990 right out of 1,000. Every run puts the wrong ones somewhere new.</p>
+  </div>
+  <div class="calc-out"><span>Wrong, and you don't know which</span><b data-v="n">10</b><span class="calc-note" data-v="note"></span></div>
+</div>
+<style is:global>
+  .ecalc .egrid{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .ecalc .egrid i{display:block;aspect-ratio:1;border-radius:1.5px;background:var(--line)}
+  .ecalc .egrid i.bad{background:var(--bad);outline:1.5px solid var(--bad);outline-offset:.5px}
+  .ecalc .ebtn button{min-height:44px;width:100%;padding:0 16px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--on-accent);font:600 14px var(--sans);cursor:pointer}
+  .ecalc .seg button{flex:1 1 90px}
+  .ecalc .calc-out .calc-note{font-weight:500}
+  @media (max-width:420px){.ecalc .egrid{gap:1.5px;padding:8px}}
+</style>
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-ecalc]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var grid = root.querySelector('[data-grid]'), cells = [], right = 990, runs = 0;
+    for (var k = 0; k < 1000; k++) { var c = document.createElement('i'); grid.appendChild(c); cells.push(c); }
+    function run() {
+      var wrong = 1000 - right, chosen = {};
+      while (Object.keys(chosen).length < wrong) chosen[Math.floor(Math.random() * 1000)] = 1;
+      cells.forEach(function (c, i) { c.className = chosen[i] ? 'bad' : ''; });
+      runs++;
+      root.querySelector('[data-v="n"]').textContent = wrong;
+      var note = right + ' of 1,000 are right. ';
+      note += runs < 2 ? 'Now run it again and watch where the wrong ones land.' : 'Run ' + runs + ': the ' + wrong + ' wrong cases moved again. There is no pattern to learn, so you cannot route "the risky ones" to a person in advance.';
+      if (right < 990) note += ' The more often it is wrong, the more of the time it saved goes back into checking.';
+      root.querySelector('[data-v="note"]').textContent = note;
+    }
+    root.querySelectorAll('[data-acc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        right = +b.dataset.acc;
+        root.querySelectorAll('[data-acc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        run();
+      });
+    });
+    root.querySelector('[data-run]').addEventListener('click', run);
+    run();
+  });
+})();
+</script>

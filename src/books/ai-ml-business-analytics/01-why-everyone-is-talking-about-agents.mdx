@@ -29,13 +29,26 @@ This module had three sessions, and they tell one story. It is worth seeing the 
 
 You don't need any technical background. If you have used ChatGPT, Claude or Gemini to write an email, you already have everything you need. Where a technical idea appears, it comes with an everyday picture first.
 
+### Six words you will meet throughout
+
+If you are new to AI, these six are enough to follow everything that comes after. Each is explained properly later; this is just the map before the journey.
+
+| Word | In plain English | Think of it as |
+|---|---|---|
+| **Model** (or LLM) | The trained "brain" that reads text and writes text | An engine |
+| **Parameter** | One of the billions of internal numbers the model adjusts while it learns | A knob on a giant mixing console |
+| **Prompt** | The instruction or question you give the model | A brief you hand a colleague |
+| **Token** | A small piece of text; the unit the model reads and bills in | A Lego brick, or a unit of electricity |
+| **Context** | Everything the model can see while it writes this answer | The papers open on your desk |
+| **Agent** | An AI system given a goal, which plans and takes actions using tools | A capable assistant you hand a task to |
+
 ## The session opened with money, not technology
 
 Prof. Soumyakanti Chakraborty didn't begin with neural networks. He began with a question every manager should be asking: where is the money going to come from?
 
 All of us have felt the productivity jump. A report that took ten days now takes two or three. Nobody in the class doubted that. But building these models is staggeringly expensive. The class was held days after Anthropic's record-setting stock market listing, and the professor pointed at the scale of it all: AI companies planning to spend hundreds of billions of dollars on data centres over the next few years, on the promise that their revenue will multiply several times over.
 
-His argument was simple. **Individual subscriptions and corporate copilot seats cannot produce those numbers.** Twenty dollars a month from every professional on earth still doesn't pay for the build-out. The money has to come from somewhere much bigger: from **automating entire workflows and business processes**. Not "help my employee write faster" but "can a group of AI agents do the work a team of humans does?"
+His argument was simple. **Individual subscriptions and company-paid AI assistant licences (often called "copilot seats") cannot produce those numbers.** Twenty dollars a month from every professional on earth still doesn't pay for the build-out. The money has to come from somewhere much bigger: from **automating entire workflows and business processes**. Not "help my employee write faster" but "can a group of AI agents do the work a team of humans does?"
 
 That is why agentic AI is the centre of gravity of this module, and of the industry.
 
@@ -94,7 +107,7 @@ Generative AI is also a tool for people who build software, and it shows up in t
 | Way | What happens | Example |
 |---|---|---|
 | **1. AI writes the code** | You describe in plain English what the system should do; the AI writes fairly accurate code | "Write a Python program that reads our sales Excel and flags regions below target" |
-| **2. Your code calls the AI** | Your own program sends part of its work to an AI model and uses the answer | A program reads Amazon reviews of an iPhone, sends each to an AI model, gets back "positive", "negative" or "neutral", and routes the negative ones to customer support |
+| **2. Your code calls the AI** | Your own program sends part of its work to an AI model over the internet and uses the answer | A program reads Amazon reviews of an iPhone, sends each to an AI model, gets back "positive", "negative" or "neutral", and routes the negative ones to customer support |
 
 The second way is the important one. Judging the tone of thousands of reviews by hand would take months. Instead, the "thinking" part is **outsourced to the AI model**. Your program sends the review, the model returns a verdict, and your program takes the next step.
 
@@ -121,7 +134,7 @@ A program that decides when to ask an AI model for "intelligence" and then acts 
 <Cards items={[
   { k: 'In a bank', title: 'Complaint triage', body: 'A script sends each complaint to a model: "Summarise in one line, name the product, rate urgency." Urgent ones jump the queue.' },
   { k: 'In retail', title: 'Review mining', body: 'Thousands of reviews a week, each tagged by a model for sentiment and the feature complained about.' },
-  { k: 'In a SOC', title: 'Alert summaries', body: 'Each raw security alert goes to a model: "Summarise in one line, suggest a severity." Analysts see the high-severity ones first.' },
+  { k: 'In a security team', title: 'Alert summaries', body: 'Each raw security alert goes to a model: "Summarise in one line, suggest a severity." Analysts see the high-severity ones first.' },
 ]} />
 
 <div class="callout">

@@ -18,9 +18,11 @@ import Cards from '../../components/d/Cards.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
 
+**The story so far.** Demo 1 in chapter 7 was one agent built in plain English. The next two demos make chapter 6's big question visible: two systems that look the same on screen, where the only difference is who decides the next step.
+
 ## Demo 2: a fixed workflow that uses LLMs
 
-The next two demos used **n8n**, a low-code tool where you connect boxes into a workflow. Both are travel assistants. The user types something like "Delhi, December" or "Tokyo 3 days", and the system works out whether it's a flight request or an itinerary request.
+The next two demos used **n8n**, a visual tool where you build a workflow by connecting boxes on a screen instead of writing much code. Both are travel assistants. The user types something like "Delhi, December" or "Tokyo 3 days", and the system works out whether it's a flight request or an itinerary request.
 
 <Fig title="The fixed travel workflow" caption="The designer fixed the route. The LLMs only judge and classify.">
 <Flow items={[
@@ -39,7 +41,7 @@ The next two demos used **n8n**, a low-code tool where you connect boxes into a 
 | **Flight agent + Google search** | Searches because the model's training data may list flights that no longer run |
 | **Itinerary agent** (no tool) | Answers from training data only, so it won't know about an event happening next week |
 
-In class, "Kolkata to Delhi on 23rd November" went through search to flight options; "2-day sightseeing itinerary for Delhi" went to the itinerary agent (Mughal architecture, local culture); "Tell me a joke" was flagged and the supervisor declined it. n8n shows a full **trace** of every step.
+In class, "Kolkata to Delhi on 23rd November" went through search to flight options; "2-day sightseeing itinerary for Delhi" went to the itinerary agent (Mughal architecture, local culture); "Tell me a joke" was flagged and the supervisor declined it. n8n shows a full **trace**: a step-by-step record of what ran, in what order, and what each step returned.
 
 **The building entrance.** The security guard at the gate (guardrail) checks whether you belong in the building; the receptionist (classifier) sends you to the right floor. Neither decides how the company runs. The building plan was fixed by the designer.
 
@@ -59,6 +61,19 @@ Same guardrail, but the classifier was replaced by an **AI travel coordinator**,
 | Flight specialist | Finds suitable flights, with web search |
 | Itinerary specialist | Plans what to do with the free time |
 | Approval specialist | Checks the plan against the company travel policy, stored as embeddings and retrieved with RAG (chapter 4). Demo policy: under 1,000 km, no flights (train or bus); over 1,000 km, flights allowed |
+
+<Fig title="The coordinator version" caption="Compare with the fixed workflow above. The boxes are similar; what changed is that the coordinator, not the designer, picks who works next.">
+<Flow items={[
+  { t: 'User message', s: 'Flights, an itinerary and a policy check, all in one request' },
+  { t: 'Guardrail', s: 'Is this about travel?' },
+  { t: 'AI travel coordinator', s: 'Decides which specialist to call, and in what order', hl: true },
+]} links={['', 'pass']} />
+<Cards items={[
+  { title: 'Flight specialist', body: 'Finds flights. Has web search.' },
+  { title: 'Itinerary specialist', body: 'Plans the free time.' },
+  { title: 'Approval specialist', body: 'Checks the travel policy. No web search.' },
+]} />
+</Fig>
 
 Nobody told the coordinator the order. It could even have gone to the approval specialist first. Given "Kolkata to Delhi on the 23rd, meeting on the 24th, back on the 25th: find flights and an itinerary, and comply with policy", it chose flights first, then the itinerary, then approval. The approval specialist then noted it needed the Kolkata-Delhi distance to apply the 1,000 km rule, and it had no web access to check. A useful lesson: **an agent is only as capable as the tools you give it.**
 
@@ -93,7 +108,7 @@ Give an agent the least freedom that gets the job done.
 ### Where agents are used today
 
 <Cards items={[
-  { k: '1', title: 'Coding agents', body: 'Read a codebase, edit files, run tests, fix what fails.' },
+  { k: '1', title: 'Coding agents', body: 'Read a software project, edit its files, run tests, fix what fails.' },
   { k: '2', title: 'Research agents', body: 'Search, read many sources, compile a report with references.' },
   { k: '3', title: 'Customer service', body: 'Check the order, apply policy, refund within limits, update the customer.' },
   { k: '4', title: 'Back office', body: 'Match invoices, chase approvals, route cases to the right team.' },
@@ -155,7 +170,7 @@ Recall from chapter 5: training, context and memory are different. For agents, o
 | Kind | What it is | Where it often already lives |
 |---|---|---|
 | **Short-term: task state** | Where this piece of work stands: steps done, results found, what's pending | The agent's own working notes |
-| **Long-term: records and preferences** | Approved suppliers, past orders, how this team likes things done | Your existing systems: ERP, CRM, policy files |
+| **Long-term: records and preferences** | Approved suppliers, past orders, how this team likes things done | Your existing systems: the ERP (the company's core system for orders, stock and accounts), the CRM (its customer records), policy files |
 
 <div class="callout trap">
 <p class="callout-title">Requested is not completed</p>

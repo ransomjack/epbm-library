@@ -1,0 +1,82 @@
+---
+// The itinerary scoring rubric from class: pass at 8 or more out of 10, with no critical error.
+const crit = [
+  { k: 'Correct destination', max: 1 },
+  { k: 'Correct trip length', max: 1 },
+  { k: 'Day-wise structure', max: 1 },
+  { k: 'Practical sequencing', max: 2 },
+  { k: 'Useful details', max: 2 },
+  { k: 'No unsupported claims', max: 1 },
+  { k: 'Overall usefulness', max: 2 },
+];
+const presets = [
+  { label: 'A solid plan', s: [1, 1, 1, 2, 1, 1, 2], say: 'Asked for "Tokyo 2 days". Got a clear two-day Tokyo plan, places grouped sensibly, a little thin on detail.' },
+  { label: 'Beautiful, wrong city', s: [0, 1, 1, 2, 2, 1, 2], say: 'Asked for "Tokyo 2 days". Got a superb, detailed two-day plan for Kyoto.' },
+  { label: 'One long paragraph', s: [1, 1, 0, 1, 1, 1, 1], say: 'Asked for "Tokyo 2 days". Right city and length, but one block of text with no days, and a 45-minute journey squeezed into 30.' },
+  { label: 'Claims a booking', s: [1, 1, 1, 2, 2, 0, 2], say: 'Asked for "Tokyo 2 days". An excellent plan that ends "I have booked your hotel", which it has no tool to do.' },
+];
+---
+<div class="calc rcalc" data-rcalc>
+  <div class="calc-in">
+    <div class="seg" role="group" aria-label="Choose an itinerary to grade">
+      {presets.map((p, i) => <button type="button" data-pre={i} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}
+    </div>
+    <p class="r-say" data-v="say"></p>
+    <div class="r-rows">
+      {crit.map((c, i) => (
+        <div class="r-row">
+          <span>{c.k}</span>
+          <div class="r-pts" role="group" aria-label={c.k}>
+            {Array.from({ length: c.max + 1 }, (_, v) => <button type="button" data-c={i} data-s={v} aria-pressed="false">{v}</button>)}
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="calc-cap">Pick an itinerary, or change any score yourself. In this exercise a wrong destination, a wrong trip length or an invented booking is treated as a critical error.</p>
+  </div>
+  <div class="calc-out"><span>Score out of 10</span><b data-v="n"></b><span class="calc-note" data-v="note"></span></div>
+</div>
+<style>
+  .rcalc .seg button{flex:1 1 40%;font-size:13px}
+  .rcalc .r-say{margin:0;padding:10px 12px;border-radius:8px;background:var(--surface);font-size:14px;line-height:1.45;color:var(--body)}
+  .rcalc .r-rows{display:grid;gap:6px}
+  .rcalc .r-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink)}
+  .rcalc .r-pts{display:flex;gap:4px;flex:none}
+  .rcalc .r-pts button{width:40px;height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--body);font:600 14px var(--sans);cursor:pointer}
+  .rcalc .r-pts button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .rcalc .calc-out .calc-note{font-weight:500}
+  .rcalc .calc-out b.fail{color:var(--bad)}
+</style>
+<script is:inline define:vars={{ presets }}>
+(function () {
+  document.querySelectorAll('[data-rcalc]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var s = presets[0].s.slice();
+    function paint() {
+      root.querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-pressed', String(s[+b.dataset.c] === +b.dataset.s)); });
+      var total = s.reduce(function (a, v) { return a + v; }, 0);
+      var critical = [];
+      if (s[0] === 0) critical.push('wrong destination');
+      if (s[1] === 0) critical.push('wrong trip length');
+      if (s[5] === 0) critical.push('an unsupported claim');
+      var pass = total >= 8 && !critical.length;
+      var n = root.querySelector('[data-v="n"]');
+      n.textContent = total; n.classList.toggle('fail', !pass);
+      var note = pass ? 'Pass. 8 or more, and no critical error.'
+        : critical.length && total >= 8 ? 'Fail, despite ' + total + ' out of 10. Critical error: ' + critical.join(' and ') + '. A high score cannot rescue it.'
+        : critical.length ? 'Fail. Below 8, and a critical error: ' + critical.join(' and ') + '.'
+        : 'Fail. No critical error, but ' + total + ' is below the pass mark of 8.';
+      root.querySelector('[data-v="note"]').textContent = note;
+    }
+    function load(i) {
+      s = presets[i].s.slice();
+      root.querySelector('[data-v="say"]').textContent = presets[i].say;
+      root.querySelectorAll('[data-pre]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.pre === i)); });
+      paint();
+    }
+    root.querySelectorAll('[data-pre]').forEach(function (b) { b.addEventListener('click', function () { load(+b.dataset.pre); }); });
+    root.querySelectorAll('[data-c]').forEach(function (b) { b.addEventListener('click', function () { s[+b.dataset.c] = +b.dataset.s; paint(); }); });
+    load(0);
+  });
+})();
+</script>

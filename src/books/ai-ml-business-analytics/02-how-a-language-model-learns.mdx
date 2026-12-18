@@ -14,6 +14,9 @@ import Fig from '../../components/d/Fig.astro';
 import Steps from '../../components/d/Steps.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
+import WindowCalc from '../../components/d/WindowCalc.astro';
+
+**The story so far.** Chapter 1 ended with a program renting "intelligence" from an AI model, the way a factory buys electricity. This chapter opens that model up: what it is, and how it learnt to do so much.
 
 ## One model, many jobs
 
@@ -70,6 +73,10 @@ Now take one sentence from the internet: *"I saw him walking down the street."* 
 | saw | him | walking | down | **the** |
 | him | walking | down | the | **street** |
 | walking | down | the | street | **.** (full stop) |
+
+Step through it and watch the window slide.
+
+<WindowCalc />
 
 One sentence gave four training examples. The internet has billions of sentences, so you get **hundreds of billions of examples**. Picture an Excel sheet with hundreds of billions of rows, where real models look not at four words but at hundreds or thousands. Finding the function hidden in that sheet takes months on extremely powerful computers, which is why building a model costs hundreds of millions to billions of dollars.
 
@@ -144,7 +151,7 @@ RLHF reduces harmful behaviour; it doesn't eliminate it. People still occasional
 
 ## Why so few companies build these models
 
-All three stages are prohibitively expensive, so only a handful of companies build frontier models. Governments now want their own: India is funding domestic models so that it doesn't depend on private or foreign models. The barrier to entry isn't the idea; it's the cost.
+All three stages are prohibitively expensive, so only a handful of companies build **frontier models**, the most capable models available at any given time. Governments now want their own: India is funding domestic models so that it doesn't depend on private or foreign models. The barrier to entry isn't the idea; it's the cost.
 
 <div class="callout">
 <p class="callout-title">At your desk</p>

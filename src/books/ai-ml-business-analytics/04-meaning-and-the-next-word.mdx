@@ -16,6 +16,7 @@ import Steps from '../../components/d/Steps.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
 import TempCalc from '../../components/d/TempCalc.astro';
+import MeaningCalc from '../../components/d/MeaningCalc.astro';
 
 ## From labels to meaning
 
@@ -36,6 +37,8 @@ Each word is represented by a **long list of numbers**, around 500 of them, ofte
 These numbers are chosen during training so that **words with similar meanings get similar numbers**. Measure the distance between the lists and "good" and "great" turn out close together, while "college" is far away. Remember school geometry: the distance between two points is the square root of (x₂ − x₁)² + (y₂ − y₁)². Something similar is worked out across all 500 numbers. (In practice systems often use an angle-based measure called cosine similarity, but the idea is the same.)
 
 **A city map.** On Google Maps, Dadar and Parel sit next to each other; Dadar and Guwahati are far apart. Embeddings give every word a location on a map of meaning, so words that mean similar things live in the same neighbourhood: good, great and excellent in one; school, college and university in another; machine, equipment and device in a third; travel, hotel and reimbursement somewhere else.
+
+<MeaningCalc />
 
 That is why the model knows **"My machine has stopped working"** and **"equipment malfunction"** describe the same problem, though they share no words: "machine" and "equipment" are neighbours. Neither is anywhere near **"travel reimbursement"**.
 
@@ -97,7 +100,7 @@ Then comes the twist that explains a lot of AI behaviour: by design, the model *
 
 ## Temperature and top-p: the creativity controls
 
-Besides the prompt, two settings shape the answer. You can't change them on the chatgpt.com website, but you can when your program calls the model through the API, or when you build agents in tools such as n8n.
+Besides the prompt, two settings shape the answer. You can't change them on the chatgpt.com website, but you can when your program calls the model through the API, or when you build agents in tools such as n8n (an agent-building tool you will meet in the Session 2 demos).
 
 **Temperature** usually runs from **0 to 2**. It reshapes the probabilities just before a word is drawn. **Low temperature** sharpens them: the top words dominate and the output becomes predictable. **High temperature** flattens them: unlikely words get a real chance, so unusual combinations appear. In the professor's drawing, the hill of probabilities gets squeezed tall and narrow at low temperature (if about 50 words were in the running at 1, maybe 12 are now) and flattened at high temperature (perhaps 150 words).
 

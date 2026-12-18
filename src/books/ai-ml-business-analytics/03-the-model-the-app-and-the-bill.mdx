@@ -17,6 +17,8 @@ import Bars from '../../components/d/Bars.astro';
 import Decide from '../../components/d/Decide.astro';
 import TokenCalc from '../../components/d/TokenCalc.astro';
 
+**The story so far.** Chapter 2 showed how the model is built: next-word prediction at internet scale, then two rounds of polishing. But nobody uses a bare model. This chapter covers what is wrapped around it, how words get into it, and what it costs.
+
 ## The model is not the application
 
 When you open ChatGPT, Claude or Gemini, you are not talking to a bare model. You are using an **application** built around a model. This distinction becomes the backbone of everything about agents later.
@@ -96,11 +98,11 @@ The **context** is everything the model can "see" while producing the current an
 | Individual paid | ~$20 a month | Regular professional use |
 | Power user | $100-200 a month | Heavy daily use: research, coding, long tasks |
 | Team / Business | ~$20-30 per user a month | Shared workspace, admin controls |
-| Enterprise | Negotiated | Security, single sign-on, data-handling terms |
+| Enterprise | Negotiated | Security, one company login for everything (single sign-on), data-handling terms |
 
 Even flat fees have limits: the "come back in a few hours" message. Behind the scenes, those limits are counted in tokens. Business and Enterprise plans matter whenever staff use company information, because of the data-handling terms.
 
-**Door 2: the API.** When *your software* calls the model, like the review program in chapter 1, every call is billed by tokens.
+**Door 2: the API.** An **API** (application programming interface) is simply a doorway through which one program sends a request to another and gets an answer back, with no person typing. When *your software* calls the model this way, like the review program in chapter 1, every call is billed by tokens.
 
 <Fig title="An API call, and what you pay for" caption="Input and output tokens are often priced differently, per million tokens. Output usually costs several times more.">
 <Flow items={[

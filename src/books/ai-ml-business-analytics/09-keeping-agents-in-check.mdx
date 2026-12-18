@@ -16,6 +16,7 @@ import Steps from '../../components/d/Steps.astro';
 import Cards from '../../components/d/Cards.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
+import RubricCalc from '../../components/d/RubricCalc.astro';
 
 ## Four ways agents go wrong
 
@@ -164,6 +165,10 @@ Pass only if the score is **8 or more out of 10, with no critical error**. A bea
 
 </div>
 
+Be the grader. Pick one of four itineraries and see how the rubric treats it.
+
+<RubricCalc />
+
 ### Traces and graders
 
 In OpenAI's Agent Builder (used here because evals were easy to show; it shut down the next day), every run is stored as a **trace** with timings. For "Tokyo 3 days": the guardrail took about 2 seconds, the classifier about 1, the routing step 2 milliseconds, and the itinerary agent about 5. Every step's instructions and tokens are visible. A classifier taking 10 seconds would be the part to fix.
@@ -179,7 +184,7 @@ For the "Tokyo 2 days" case, the professor wrote **six graders**: guardrail pass
 
 <Decide q="Your team's AI assistant for vendor queries has run well for a month. Someone improves its instructions to handle a new query type. What should happen before the change goes live?" options={[
   { label: 'Test the new query type a few times. If it works, release.', why: 'A fix for one case can quietly break another. Without re-running earlier tests, you won\'t know.' },
-  { label: 'Re-run the full set of earlier test cases plus new ones for the new query type.', good: true, why: 'Re-testing that earlier successes still pass is a step in its own right. That is how evals protect you from silent regressions.' },
+  { label: 'Re-run the full set of earlier test cases plus new ones for the new query type.', good: true, why: 'Re-testing that earlier successes still pass is a step in its own right. That is how evals protect you from things that used to work quietly breaking.' },
   { label: 'Release it and watch for complaints.', why: 'Your customers become your testers, and you only hear about the failures that annoy them enough to complain.' },
 ]} />
 
@@ -190,6 +195,13 @@ For the "Tokyo 2 days" case, the professor wrote **six graders**: guardrail pass
 **How does an agent know which apps are available?** In the demo, nothing was automatic: the professor connected Gmail himself. You can write instructions asking the platform to decide which apps to use, but in the demo he chose them.
 
 **Can we build agents to manage our investments?** Technically, yes. The professor's reply, half in jest: if it works, let all of us know. His serious point: don't use agents for anything high-stakes yet.
+
+<div class="callout">
+<p class="callout-title">Where the story goes next</p>
+
+Session 2 ended here. We now know how an agent works, how it is built, how it fails and how it is tested. One question is left, and it is the one managers actually get asked: of all the processes in a company, which one should get an agent first? That was Session 3.
+
+</div>
 
 <div class="callout">
 <p class="callout-title">At your desk</p>

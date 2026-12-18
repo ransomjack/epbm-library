@@ -16,6 +16,7 @@ import Cards from '../../components/d/Cards.astro';
 import Timeline from '../../components/d/Timeline.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
+import ErrorCalc from '../../components/d/ErrorCalc.astro';
 
 ## The most important consequence of how models write
 
@@ -45,6 +46,10 @@ The model enthusiastically says yes: walk, it's good exercise. It missed that th
 ## Why this is the core problem for companies
 
 Suppose an AI system handles 1,000 cases and gets 990 right. Excellent. But it is wrong 10 times, and **you can't tell in advance which 10**. If you knew "emails with these features trip it up", you could send those to people upfront. You don't. That is one of the main reasons organisations hesitate to hand whole processes to AI, and it comes back in every chapter that follows.
+
+See it for yourself. Each run below is another 1,000 cases.
+
+<ErrorCalc />
 
 | How to contain hallucination | How it helps |
 |---|---|

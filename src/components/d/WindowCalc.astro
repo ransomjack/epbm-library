@@ -1,0 +1,57 @@
+---
+// One sentence becomes four training examples: slide a four-word window along it and predict the next word.
+const words = ['I', 'saw', 'him', 'walking', 'down', 'the', 'street', '.'];
+const steps = [0, 1, 2, 3].map((s) => ({
+  s,
+  x: words.slice(s, s + 4),
+  y: words[s + 4],
+}));
+const yName = (w) => (w === '.' ? 'the full stop' : `“${w}”`);
+---
+<div class="sf wincalc" data-sf>
+  <div class="sf-nav" role="group" aria-label="Choose a training example">
+    {steps.map((st, i) => <button type="button" data-go={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Training example ${i + 1}`}>{i + 1}</button>)}
+  </div>
+  {steps.map((st, i) => (
+    <section class="sf-step" data-step={i}>
+      <div class="sf-head"><span class="sf-k">Training example {i + 1} of 4</span></div>
+      <div class="win-row" aria-hidden="true">
+        {words.map((w, k) => (
+          <span class:list={['win-w', { x: k >= st.s && k < st.s + 4, y: k === st.s + 4, off: k > st.s + 4 }]}>{k > st.s + 4 ? '?' : w}</span>
+        ))}
+      </div>
+      <p class="win-say">The model sees <b>{st.x.join(' ')}</b> and must predict <b class="win-y">{yName(st.y)}</b>. {i === 0 ? 'It guesses, checks against the real sentence, and its knobs are nudged a little towards the right answer.' : i === 3 ? 'Four examples from one short sentence. The internet has billions of sentences.' : 'Slide one word along and the same sentence gives another example.'}</p>
+    </section>
+  ))}
+  <p class="calc-cap">Shaded words are the input (X). The outlined word is the answer the model is trained to predict (Y). Words still to come are hidden from it.</p>
+  <div class="sf-ctrl"><button type="button" data-prev>← Previous</button><button type="button" data-next>Next →</button></div>
+</div>
+<style>
+  .wincalc .win-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .wincalc .win-w{min-width:36px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);font:600 15px var(--sans);color:var(--muted);text-align:center}
+  .wincalc .win-w.x{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--ink)}
+  .wincalc .win-w.y{border:2px solid var(--accent);color:var(--accent);padding:7px 9px}
+  .wincalc .win-w.off{border-style:dashed}
+  .wincalc .win-say{margin:0;color:var(--body)}
+  .wincalc .win-y{color:var(--accent)}
+  .wincalc .calc-cap{margin:10px 0 0}
+</style>
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-sf]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1'; root.classList.add('js');
+    var steps = root.querySelectorAll('.sf-step'), btns = root.querySelectorAll('[data-go]'), i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      steps.forEach(function (s, k) { s.hidden = k !== i; });
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+      root.querySelector('[data-prev]').disabled = i === 0;
+      root.querySelector('[data-next]').disabled = i === steps.length - 1;
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.go); }); });
+    root.querySelector('[data-prev]').addEventListener('click', function () { show(i - 1); });
+    root.querySelector('[data-next]').addEventListener('click', function () { show(i + 1); });
+    show(0);
+  });
+})();
+</script>

@@ -1,0 +1,72 @@
+---
+// The refund process two ways: passed between departments today, or run end to end by a small team with agents.
+const depts = ['Sales', 'Accounts', 'Operations', 'Logistics'];
+const team = ['Sales', 'Sales', 'Accounts', 'Accounts', 'Accounts', 'Operations', 'Operations', 'Logistics', 'Logistics', 'Logistics'];
+---
+<div class="pcalc" data-pcalc>
+  <div class="seg" role="group" aria-label="Choose how the work is organised">
+    <button type="button" data-view="0" aria-pressed="true">Today: by department</button>
+    <button type="button" data-view="1" aria-pressed="false">With agents: by process</button>
+  </div>
+
+  <div class="p-view" data-p="0">
+    <div class="p-depts">
+      {depts.map((d, i) => (
+        <>
+          <div class="p-dept"><b>{d}</b><div class="p-people">{Array.from({ length: 5 }, () => <i></i>)}</div></div>
+          {i < depts.length - 1 && <div class="p-hand" aria-hidden="true"><span>hand-off</span></div>}
+        </>
+      ))}
+    </div>
+    <p class="p-note"><b>20 people, 4 departments, 3 hand-offs.</b> The refund file is passed from one department to the next, and waits at every border.</p>
+  </div>
+
+  <div class="p-view" data-p="1" hidden>
+    <div class="p-proc">
+      <p class="p-title">The refund process, end to end</p>
+      <div class="p-team">{team.map((d) => <span><i></i>{d}</span>)}</div>
+      <div class="p-agents" aria-hidden="true">{Array.from({ length: 200 }, () => <i></i>)}</div>
+    </div>
+    <p class="p-note"><b>10 people working with 200 agents on one process.</b> Each person still belongs to a department, but the work no longer stops at department borders.</p>
+  </div>
+  <p class="calc-cap">The numbers are the professor's illustration of the direction of change, not a forecast.</p>
+</div>
+<style>
+  .pcalc{font-family:var(--sans);margin:1.8em 0;padding:20px;border:1px solid var(--line);border-radius:14px}
+  .pcalc .seg{margin-bottom:16px}
+  .pcalc .p-depts{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:6px;align-items:center}
+  .pcalc .p-dept{padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:center}
+  .pcalc .p-dept b{display:block;font-size:14px;color:var(--ink);margin-bottom:8px}
+  .pcalc .p-people{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+  .pcalc .p-people i,.pcalc .p-team i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+  .pcalc .p-hand{font-size:11px;color:var(--trap);text-align:center;line-height:1.2}
+  .pcalc .p-hand span::after{content:'→';display:block;font-size:18px}
+  .pcalc .p-proc{padding:14px;border:2px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+  .pcalc .p-title{margin:0 0 10px;font:600 15px var(--sans);color:var(--accent)}
+  .pcalc .p-team{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+  .pcalc .p-team span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--body)}
+  .pcalc .p-agents{display:grid;grid-template-columns:repeat(40,1fr);gap:3px}
+  .pcalc .p-agents i{display:block;aspect-ratio:1;border-radius:2px;background:var(--accent);opacity:.75}
+  .pcalc .p-note{margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--body)}
+  .pcalc .p-note b{color:var(--ink)}
+  .pcalc .calc-cap{margin:8px 0 0}
+  @media (max-width:560px){
+    .pcalc{padding:14px}
+    .pcalc .p-depts{grid-template-columns:1fr}
+    .pcalc .p-hand span::after{content:'↓';display:inline;margin-left:6px}
+    .pcalc .p-agents{grid-template-columns:repeat(25,1fr)}
+  }
+</style>
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-pcalc]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    root.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        root.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        root.querySelectorAll('[data-p]').forEach(function (p) { p.hidden = p.dataset.p !== b.dataset.view; });
+      });
+    });
+  });
+})();
+</script>

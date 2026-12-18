@@ -16,6 +16,9 @@ import Steps from '../../components/d/Steps.astro';
 import Cards from '../../components/d/Cards.astro';
 import Sort from '../../components/d/Sort.astro';
 import Decide from '../../components/d/Decide.astro';
+import ProcessCalc from '../../components/d/ProcessCalc.astro';
+
+**The story so far.** Sessions 1 and 2 explained the engine and the worker. Chapters 10 and 11 chose where that worker belongs. The last question of the module is the personal one: if this works, what happens to the people?
 
 ## If agents work, how does work change?
 
@@ -24,6 +27,8 @@ The second half of Session 3 asked the question everyone in the room was thinkin
 His central prediction: **work will be organised around processes, not functions.**
 
 Take the **refund process** at an e-commerce company. It runs from "customer asks for a refund" to "money is back", crossing sales, accounts, operations and logistics. Today, maybe 20 people in different departments pass the file along, with hand-offs at every border. In an agentic set-up, perhaps **10 people work with 200 agents** on the one process, end to end.
+
+<ProcessCalc />
 
 You would have **two identities**: you belong to a department (say, accounts) *and* you work on a business process (refunds, perhaps others too). Agents cut across departments to make work flow. If agents cross departments but people stay stuck in the old way of working, the benefit won't reach the bottom line.
 
@@ -59,7 +64,7 @@ The questions a supervisor keeps asking:
 4. Which trade-off matters most here: speed, cost, accuracy or customer experience? (You rarely get all four, and the answer can differ in each part of the workflow.)
 5. When is the workflow failing and in need of redesign?
 
-**Example: B2B quotations at a manufacturer.** A customer sends a request for quotation for a new component. One agent reads it, one extracts the specifications, one estimates cost, one checks contract risk, one drafts the quotation, and a person reviews unusual issues. The supervisor owns the whole outcome and asks: Why do some quotations take 14 hours and others 2? Which cases can go straight through? Which are too risky and must go to a person? Are we over-reviewing simple cases and slowing ourselves down? Are we under-reviewing risky ones?
+**Example: quotations at a manufacturer that sells to other businesses (B2B).** A customer sends a request for quotation for a new component. One agent reads it, one extracts the specifications, one estimates cost, one checks contract risk, one drafts the quotation, and a person reviews unusual issues. The supervisor owns the whole outcome and asks: Why do some quotations take 14 hours and others 2? Which cases can go straight through? Which are too risky and must go to a person? Are we over-reviewing simple cases and slowing ourselves down? Are we under-reviewing risky ones?
 
 <div class="callout">
 <p class="callout-title">Not mainly a boss of people</p>
@@ -77,7 +82,7 @@ You call the expert when the case is unusual, the output may be wrong, the stake
 | In the B2B quotation, the request includes... | Who steps in |
 |---|---|
 | A new material the firm has never worked with | Engineering expert: is the specification feasible? |
-| A tolerance level the firm has never handled | Engineering expert |
+| A tolerance (how exact the part's measurements must be) tighter than the firm has ever handled | Engineering expert |
 | A legal liability clause | Compliance expert: does it create unacceptable liability? |
 | A delivery condition: 20 days asked, 35 needed | Costing or operations expert: did the AI underestimate complexity? |
 
