@@ -39,12 +39,17 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <div><b>Your place is kept for you</b><p>Open any chapter and read. When you come back, the library offers to take you to the line where you stopped.</p></div>
       <div><b>Bookmark a section</b><p>Tap the small bookmark beside any section heading. On a phone you can also use the bar that appears when you scroll up.</p></div>
       <div><b>Highlight a line</b><p>Select a sentence in a chapter, then tap Highlight. Tap a highlight again to remove it.</p></div>
+      <div><b>Tidy up any time</b><p>Every book, bookmark and highlight here has its own Remove button. Removed something by mistake? Tap Undo.</p></div>
     </div>
     <p class="sh-go"><a class="btn" href="/">Choose a book</a></p>
   </section>
 
+  <div class="sh-undo" id="sh-undo" role="status" aria-live="polite" hidden>
+    <span id="sh-undo-t"></span><button type="button" id="sh-undo-b">Undo</button>
+  </div>
+
   <section class="sh-foot" id="sh-foot" hidden>
-    <p>Kept in this browser only. If you clear your browsing data or switch to another phone or computer, your shelf starts empty there.</p>
+    <p>Kept in this browser only. If you clear your browsing data or switch to another phone or computer, your shelf starts empty there. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.</p>
     <button type="button" class="sh-btn sh-danger" id="sh-clear">Clear my shelf</button>
   </section>
 </main>
@@ -75,8 +80,12 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     });
     books.sort(function (x, y) { return y.latest - x.latest; });
     books.forEach(function (k) {
-      var card = el('div', 'sh-book'), total = k.b.c.length;
-      card.appendChild(el('a', 'sh-book-n', k.b.n)).href = '/' + k.slug + '/';
+      var card = el('div', 'sh-book'), total = k.b.c.length, top = el('div', 'sh-book-top');
+      top.appendChild(el('a', 'sh-book-n', k.b.n)).href = '/' + k.slug + '/';
+      var rm = el('button', 'sh-x', 'Remove'); rm.type = 'button';
+      rm.setAttribute('aria-label', 'Remove ' + k.b.n + ' from your shelf');
+      rm.addEventListener('click', function () { undoable(function () { st.removeBook(k.slug); }, k.b.n + ' removed from your shelf'); });
+      top.appendChild(rm); card.appendChild(top);
       var bar = el('span', 'sh-bar'), fill = el('i'); fill.style.width = (100 * k.done / total) + '%'; bar.appendChild(fill);
       var meta = el('p', 'sh-book-m'); meta.appendChild(bar); meta.appendChild(el('span', null, k.done >= total ? 'All ' + total + ' chapters read' : k.done + ' of ' + total + ' chapters read'));
       card.appendChild(meta);
@@ -105,7 +114,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       var li = el('li'), a = el('a', 'sh-item'), x = el('button', 'sh-x', 'Remove');
       a.href = m.u + '#' + m.hid; a.appendChild(el('span', 'sh-item-t', m.t)); a.appendChild(el('span', 'sh-item-s', m.s + ' · ' + m.c));
       x.type = 'button'; x.setAttribute('aria-label', 'Remove bookmark: ' + m.t);
-      x.addEventListener('click', function () { st.removeMark(m.id); draw(); });
+      x.addEventListener('click', function () { undoable(function () { st.removeMark(m.id); }, 'Bookmark removed'); });
       li.appendChild(a); li.appendChild(x); ml.appendChild(li);
     });
     $('sh-marks-n').textContent = marks.length ? '(' + marks.length + ')' : '';
@@ -116,7 +125,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     hls.slice().reverse().forEach(function (h) {
       var li = el('li'), q = el('blockquote', null, h.q), row = el('p', 'sh-quote-s'), a = el('a', null, h.s + ' · ' + h.c + (h.h ? ' · ' + h.h : '')), x = el('button', 'sh-x', 'Remove');
       a.href = h.u + '#hl-' + h.id; x.type = 'button'; x.setAttribute('aria-label', 'Remove this highlight');
-      x.addEventListener('click', function () { st.removeHl(h.id); draw(); });
+      x.addEventListener('click', function () { undoable(function () { st.removeHl(h.id); }, 'Highlight removed'); });
       row.appendChild(a); row.appendChild(x); li.appendChild(q); li.appendChild(row); hl.appendChild(li);
     });
     $('sh-hls-n').textContent = hls.length ? '(' + hls.length + ')' : '';
@@ -132,11 +141,18 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
   });
-  var armed = false, armT;
-  $('sh-clear').addEventListener('click', function () {
-    var b = this;
-    if (!armed) { armed = true; b.textContent = 'Tap again to clear everything'; armT = setTimeout(function () { armed = false; b.textContent = 'Clear my shelf'; }, 4000); return; }
-    clearTimeout(armT); armed = false; b.textContent = 'Clear my shelf'; st.clearAll(); draw();
+  $('sh-clear').addEventListener('click', function () { undoable(function () { st.clearAll(); }, 'Your shelf is cleared'); });
+
+  // Every removal can be undone for a few seconds.
+  var undoSnap = null, undoT;
+  function undoable(fn, msg) {
+    undoSnap = st.snapshot(); fn(); draw();
+    $('sh-undo-t').textContent = msg; $('sh-undo').hidden = false;
+    clearTimeout(undoT); undoT = setTimeout(function () { $('sh-undo').hidden = true; undoSnap = null; }, 7000);
+  }
+  $('sh-undo-b').addEventListener('click', function () {
+    if (undoSnap) { st.restore(undoSnap); undoSnap = null; draw(); }
+    clearTimeout(undoT); $('sh-undo').hidden = true;
   });
   draw();
 })();
@@ -155,7 +171,12 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .sh-sec-head h2{margin:0}
 .sh-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .sh-book{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}
-.sh-book-n{font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);text-decoration:none}
+.sh-book-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sh-book-n{font-family:var(--display);font-size:20px;font-weight:600;line-height:1.25;color:var(--ink);text-decoration:none;padding-top:6px}
+.sh-undo{position:fixed;left:50%;bottom:18px;z-index:45;display:flex;align-items:center;gap:14px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:8px 8px 8px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font:600 14px var(--sans);transform:translateX(-50%);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.sh-undo[hidden]{display:none}
+.sh-undo span{flex:1;min-width:0}
+.sh-undo button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font:700 14px var(--sans);cursor:pointer}
 .sh-book-m{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 .sh-bar{flex:none;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .sh-bar i{display:block;height:100%;background:var(--accent)}

@@ -59,7 +59,7 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - **Your place is kept.** The library remembers the line where you stopped in every chapter. Come back and it offers "Continue from there"; the Continue cards on the home page, the subject page and your shelf take you straight to the spot.
 - **Bookmarks.** A bookmark button sits beside every section heading. Bookmarked sections are flagged in the section list and collected on your shelf.
 - **Highlights.** Select a sentence and tap Highlight. Highlights reappear whenever you reopen the chapter, and can be copied out together from your shelf.
-- **Your shelf** (`/shelf/`): one page with the books you have opened, where you stopped in each, your bookmarks and your highlights.
+- **Your shelf** (`/shelf/`): one page with the books you have opened, where you stopped in each, your bookmarks and your highlights. Every book, bookmark and highlight has its own Remove button, and every removal (including "Clear my shelf") can be undone for a few seconds.
 - **Reading bar on phones:** scroll up a little and a bar appears with the section list, a bookmark button, how far you are and roughly how many minutes are left.
 - All of this is stored in the reader's own browser (`localStorage`); there are no accounts and nothing is sent to a server.
 - Full-text search across every chapter: any word or phrase, from any paragraph, table, diagram or exercise. Each result opens the exact section where the words appear, with a short highlighted snippet. Exact matches come first; if there are none, close matches are shown. The search icon in the header opens it from any page.
