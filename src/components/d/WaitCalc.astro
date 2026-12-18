@@ -1,0 +1,41 @@
+---
+// Working time vs waiting time, and what an agent that speeds up the work really saves.
+---
+<div class="calc" data-wait>
+  <div class="calc-in">
+    <label class="ctl hl"><span>Working days from start to resolution</span><input type="range" min="0.5" max="15" step="0.1" value="6.2" data-k="days" /><output data-o="days"></output></label>
+    <label class="ctl"><span>Minutes someone actually works on it</span><input type="range" min="5" max="240" step="5" value="25" data-k="work" /><output data-o="work"></output></label>
+    <label class="ctl"><span>Minutes an AI tool saves on that work</span><input type="range" min="0" max="120" step="1" value="9" data-k="save" /><output data-o="save"></output></label>
+    <div class="pool-bars">
+      <div><span>Working time</span><i data-bar="w"></i><em data-p="w"></em></div>
+      <div><span>Waiting for someone else</span><i data-bar="q"></i><em data-p="q"></em></div>
+    </div>
+    <p class="calc-cap">Starts at the invoice-exception sample from class: 6.2 working days elapsed, 25 minutes of analyst work. A working day is taken as 8 hours.</p>
+  </div>
+  <div class="calc-out"><span>Share of the time spent waiting</span><b data-v="wait"></b><span class="calc-note" data-v="note"></span></div>
+</div>
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-wait]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var q = function (k) { return root.querySelector('[data-k="' + k + '"]'); };
+    function run() {
+      var days = +q('days').value, work = +q('work').value, save = Math.min(+q('save').value, work);
+      var total = days * 8 * 60; if (work > total) work = total;
+      var wait = total - work, pw = work / total * 100, pq = 100 - pw;
+      root.querySelector('[data-o="days"]').textContent = days.toFixed(1);
+      root.querySelector('[data-o="work"]').textContent = work;
+      root.querySelector('[data-o="save"]').textContent = save;
+      root.querySelector('[data-bar="w"]').style.width = Math.max(1, pw) + '%';
+      root.querySelector('[data-bar="q"]').style.width = Math.max(1, pq) + '%';
+      root.querySelector('[data-bar="q"]').classList.add('on');
+      root.querySelector('[data-p="w"]').textContent = pw.toFixed(1) + '%';
+      root.querySelector('[data-p="q"]').textContent = pq.toFixed(1) + '%';
+      root.querySelector('[data-v="wait"]').textContent = pq.toFixed(1) + '%';
+      var cut = save / total * 100;
+      root.querySelector('[data-v="note"]').textContent = 'Total: ' + Math.round(total).toLocaleString('en-IN') + ' minutes. Saving ' + save + ' minutes of work cuts the total by just ' + cut.toFixed(2) + '%. ' + (pq > 90 ? 'Fix the waiting - wrong contacts, no follow-ups, unclear rules - before buying speed.' : 'Here the work itself is a big share, so speeding it up does help.');
+    }
+    root.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', run); }); run();
+  });
+})();
+</script>

@@ -1,0 +1,161 @@
+---
+title: Fluent Is Not Verified, and Why Memory Matters
+kicker: Session 1, part 5
+order: 5
+source: "Session 1 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "Why models hallucinate, why the same model can be brilliant and baffling, how training, context and memory differ, and the first look at agentic AI that closed Session 1. Part 5 of AI/ML and Business Analytics."
+takeaways:
+  - "A model writes the most plausible next word. Nothing in that process checks whether the sentence is true."
+  - "Some hallucination will always be there. Design the process assuming it will happen."
+  - "Right 990 times in 1,000 sounds great, until you realise you can't tell in advance which 10 will be wrong."
+  - "Training is what the model knows; context is what it can see now; memory is what the application stores and brings back."
+  - "Give a model a goal, tools and memory, and it can act. That is an agent, and every bit of autonomy you hand over is risk you take on."
+---
+import Fig from '../../components/d/Fig.astro';
+import Cards from '../../components/d/Cards.astro';
+import Timeline from '../../components/d/Timeline.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## The most important consequence of how models write
+
+You now know how a model writes: one plausible word after another. Here is what follows from that. **Nothing in the process checks whether the sentence is true.**
+
+Give a model a complaint ("my order is delayed") and it drafts a lovely reply ending *"Your order will arrive on Friday."* It sounds perfectly natural. It has no basis at all. The model never looked up the order. Fluent, confident, convincing, and possibly invented. This is **hallucination**.
+
+**The professor's own example.** He asked for ten must-read journal papers on quantum computing. The model returned ten. Nine were real. The tenth looked flawless: a real author, a real journal, an issue number and a month. The paper didn't exist. It was generated exactly the way the nine real ones were: one plausible word at a time.
+
+<div class="callout">
+<p class="callout-title">Design for it, don't hope against it</p>
+
+Because models are probabilistic, some hallucination will always be there. Better models reduce it; none eliminates it. Design the process assuming it will happen.
+
+</div>
+
+## Brilliant and baffling at the same time
+
+LLMs are helping mathematicians solve problems that stayed unsolved for decades, so convincingly that, as the professor noted, mathematics itself is debating what this means for the discipline. Yet the same kind of model can fail at something a child gets right. The example he cited:
+
+> I need more exercise. The car wash is 300 metres from my house and I need to wash my car today. Should I walk there?
+
+The model enthusiastically says yes: walk, it's good exercise. It missed that the car has to go to the car wash too.
+
+> It can give you the correct result and a wrong result and sound as confident in both. That is the trap.
+
+## Why this is the core problem for companies
+
+Suppose an AI system handles 1,000 cases and gets 990 right. Excellent. But it is wrong 10 times, and **you can't tell in advance which 10**. If you knew "emails with these features trip it up", you could send those to people upfront. You don't. That is one of the main reasons organisations hesitate to hand whole processes to AI, and it comes back in every chapter that follows.
+
+| How to contain hallucination | How it helps |
+|---|---|
+| **Ground the model in your data** | Give it the actual documents or database results (retrieval, chapter 4) instead of relying on what it half-remembers |
+| **Keep temperature low for factual work** | Less wandering into unlikely words, though no guarantee of truth |
+| **Add automatic checks in code** | The professor uses separate checks on the model's output and stops the process at the first sign of a problem, before errors flow downstream |
+| **Write clear, structured instructions** | Less ambiguity, fewer invented gap-fillers |
+| **Verify anything that matters** | Citations, numbers, dates, promises to customers: a person or a system checks before it goes out |
+
+There is no single fix. In the professor's experience, you work out case by case which combination keeps errors to a minimum for your system.
+
+<Decide q="An AI assistant drafts replies to customer complaints. In testing, about 2% of drafts promise delivery dates that were never checked. What do you do?" options={[
+  { label: 'Accept it. 98% is excellent.', why: 'A wrong promise to a customer can\'t be taken back, and you don\'t know which 2% will go wrong. The cost of the error matters more than the percentage.' },
+  { label: 'Give the assistant the real order status, and have a check block any draft containing a date that isn\'t in the order record.', good: true, why: 'Ground it in the data and add an automatic check on the risky part. That contains the hallucination where it does damage.' },
+  { label: 'Lower the temperature to zero and send drafts automatically.', why: 'Low temperature makes wording predictable, not true. The model still never looked up the order.' },
+]} />
+
+## Training, context and memory are three different things
+
+These three words get mixed up all the time. They are genuinely different.
+
+| | Training | Context | Memory |
+|---|---|---|---|
+| **What it is** | Setting the values of the model's hundreds of billions of parameters | Everything available for the answer being written *now*: question, instructions, history, documents | What the *application* stores and brings back into context when it is relevant |
+| **Who does it, and when** | The AI company, every several months | You, during a chat | The application, across chats |
+| **Everyday picture** | Years of schooling: what you know | The papers open on your desk right now | Your diary, which you consult and bring back to the desk |
+| **Its limit** | Doesn't include your latest policies or today's figures | Limited by the context window; details may be missed | Only as good as what was saved and retrieved |
+
+**Training, and what happens to your data.** Consumer chat apps may use your conversations and uploads to train future models unless you switch that setting off; business plans usually have different terms. If you work on something rare (say, a frontier problem few people in the world study), your chats are a gold mine of training data, and the *next* model may seem remarkably good at your problem. That is training at work.
+
+**Context: the session.** Upload a document at 7 AM, wander through other topics, and at noon say "turn that file into slides". It works, because the document is still on the desk. Log off and the desk is cleared. Yet with a paid account you can return days later and carry on: the provider stored your conversation and files and **reloads them into the context**. Free tiers are less generous.
+
+**Memory: what carries over.** Seen "Updating memory..." in ChatGPT? It appears when you give an instruction the application decides should outlive this chat, say, the exact column layout you want whenever you compare tender responses. Next week you upload new tenders and the comparison arrives in your format. **The kirana uncle** who knows you always take Amul butter and the Sunday paper isn't a genius; he remembers his regulars.
+
+<Sort title="Try it: training, context or memory?" choices={['Training', 'Context', 'Memory']} items={[
+  { text: 'The model knows what a balance sheet is.', answer: 'Training', why: 'General knowledge learnt from its training data.' },
+  { text: 'You uploaded a contract this morning and ask about clause 7 this afternoon, in the same chat.', answer: 'Context', why: 'The file is still on the desk for this session.' },
+  { text: 'A week later, in a new chat, it still writes reports in the format you once asked for.', answer: 'Memory', why: 'The application saved your preference and brought it back.' },
+  { text: 'It doesn\'t know about the policy change your company made yesterday.', answer: 'Training', why: 'Training stops at a point in time. Yesterday\'s change has to be supplied through context or retrieval.' },
+]} />
+
+### Why memory decides whether an AI system is useful
+
+The professor walked through a week in procurement.
+
+<Fig title="A week in procurement" caption="On Friday the system must remember everything that happened since Monday.">
+<Timeline items={[
+  { when: 'Monday', title: 'Requirement raised', body: 'New laptops are needed.' },
+  { when: 'Tuesday', title: 'Quotes arrive', body: 'Three supplier quotations come in.' },
+  { when: 'Wednesday', title: 'A problem', body: 'One quote excludes GST, so it isn\'t valid as submitted.' },
+  { when: 'Thursday', title: 'Conditional approval', body: 'Approved, subject to a delivery condition and a revised quote including tax.' },
+  { when: 'Friday', title: '"What is the status?"', body: 'The system must answer without asking "which order?"' },
+]} />
+</Fig>
+
+A useful system can't reply "Which order? Please give me the details." It must have kept everything that happened and bring the right facts back at the right moment. Without memory, an AI application is of very limited use.
+
+<div class="callout">
+<p class="callout-title">Three questions for any AI tool you evaluate</p>
+
+1. What information will it have when it responds?
+2. What facts and decisions will it keep?
+3. How will the right information come back at the right time?
+
+</div>
+
+## First look at agents: the closing minutes of Session 1
+
+With tools and memory in place, a model can do something genuinely new: **act**. Until now we used AI to think, reason, summarise and compare, and it stopped just before action. ChatGPT would plan a superb holiday; you still booked the tickets.
+
+The professor's example: "I have to be in Bangalore on 15 December for a meeting on the 16th from 10 to 12, and come back on the 17th. Book my flights, hotel and local transport, and follow the company travel policy." That's the whole instruction. An **agent** works out the plan, searches flights, checks the policy, books, arranges the cab, and comes back to you only if something needs your approval.
+
+**Digital labour.** When you join a company, you bring a brain that can think. The company gives you email, database access and software: **tools**. With those you do your job. An LLM can now reason in its own way. Give it tools and it can do much of what an employee does.
+
+**What a tool really is.** Nothing mysterious: a tool is a **function** in a program, say `web_search(query)`, that someone has written to run a search and return the results. The key question is who decides when to use it. **The model does.** It knows about Kolkata-Bangalore flights from training, but that knowledge is old, so it reasons "I need current schedules" and calls the search tool.
+
+<Cards items={[
+  { k: 'Low autonomy', title: 'You write the rules', body: '"For step one always search; for step two never search." Lower risk, but you must spell out every rule and branch.' },
+  { k: 'High autonomy', title: 'The agent decides', body: 'Less design effort for you, faster work, more risk. Its judgement now decides more steps.', hl: true },
+]} />
+
+**The coffee example.** "Get me a coffee," you tell your agent, and fifteen minutes later there's a knock at the door. Lovely. But think about what that autonomy involved. Last time you ordered from the office; does it know you're at home? Will it order a ₹600 coffee when a ₹100 one is round the corner? And it's paying with your card. **Every bit of autonomy you hand over is risk you take on.**
+
+**The bottleneck moves.** Because the system is probabilistic, it can take a wrong turn and carry on, so people must check its work, which slows things down. In software, coding used to be the slow part; AI now writes in two days what took a month. But nobody can be sure the code is right, so people must review it. **The slow part has moved from doing to verifying.**
+
+> This is not automation. This is giving agency to a machine.
+
+## Questions from the class
+
+**Claude or GPT: which is better?** In the professor's experience, the quality gap keeps opening and closing, because both use the same underlying technology, and the newest GPT model has narrowed it considerably. Where he still sees a difference: Claude **pushes back** when you are heading down a wrong analytical path, while GPT tends to agree with you very quickly, which he doesn't think is a good idea. For data analysis and building presentations he still rated Claude slightly ahead. Historically Anthropic focused on companies and OpenAI on consumers; today both chase the same market. A batchmate added that their team built a tool to create presentations in the company format with several models, and the research team found Claude's output hallucinated least.
+
+**Should we compare vendors, or models?** Another batchmate's point: within each provider there are now models tuned for particular jobs (coding, documents, images). The licence is usually a leadership decision; the practical choice for teams is the right model for each purpose. The professor added that **lock-in is real**: once your projects, history and memory live in one app, switching gets harder over time, however easy it looks.
+
+**Does one hallucinate more than the other?** Not in the professor's experience. Hallucination overall has been falling, though it can still appear in very complex analysis.
+
+**Can I check the token count I'm billed for?** Yes. Each provider uses a specific tokeniser, and you can run your prompt and the reply through it to count. Errors are very unlikely, because tokenisation is central to how the model works: a bug there would break far more than billing.
+
+**Do managers really need this much depth?** This is basic knowledge, not depth. You can't budget, govern or evaluate an AI system without understanding tokens, context, memory and hallucination.
+
+**What comes next for LLMs?** They have moved from research labs into companies. Expect the next five years to bring many small gains (cheaper, more efficient, more reliable models) rather than giant leaps. The next big thing in AI is being built in labs now, and it may not be an LLM at all.
+
+<div class="callout">
+<p class="callout-title">Where the story goes next</p>
+
+Session 1 ended here, with the engine understood and a first glimpse of the worker. Session 2 opens the agent up: how its loop works, what sits inside it, how it is built, how it goes wrong and how you keep it in check.
+
+</div>
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+Pick one AI tool your team already uses. Where does a person check its output today? If the honest answer is "nowhere", that is your first risk to fix. If the answer is "everywhere, line by line", the tool may be saving less time than everyone assumes, because the work has simply moved to checking.
+
+</div>

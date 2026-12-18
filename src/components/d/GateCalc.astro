@@ -1,0 +1,49 @@
+---
+// The five gates as a self-check for a process at your own workplace. One "no" stops the project.
+const gates = [
+  { g: 'G1', q: 'Do we know the outcome we want, when the job counts as finished, and who owns the process end to end?', fix: 'Agree the finish line and name one owner before anything else.' },
+  { g: 'G2', q: 'Are the records, rules and tools trustworthy and up to date, and is the agent allowed to use them?', fix: 'Clean the data, write the rule for conflicting records, and settle data access.' },
+  { g: 'G3', q: 'Can we tell which cases the agent may handle, which need a person, and when to hand over midway?', fix: 'Sort a sample of real cases into piles A, B and C, and define the hand-over triggers.' },
+  { g: 'G4', q: 'Have we decided what the agent may do, judging each action by its consequence and whether it can be undone?', fix: 'List every action, mark which are reversible, and put approvals on the irreversible ones.' },
+  { g: 'G5', q: 'Will people support it, and do they have the capacity to handle the cases it sends them?', fix: 'Win the team over and plan the human capacity for escalations.' },
+];
+---
+<div class="calc gatec" data-gate>
+  <div class="calc-in">
+    <p class="calc-cap">Think of one process at your workplace. Answer honestly.</p>
+    {gates.map((x, i) => (
+      <div class="gq">
+        <p><b>{x.g}</b> {x.q}</p>
+        <div class="seg" role="group" aria-label={x.g}>
+          <button type="button" data-g={i} data-a="y" aria-pressed="false">Yes</button>
+          <button type="button" data-g={i} data-a="n" aria-pressed="false">No / not sure</button>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="calc-out"><span>Verdict</span><b data-v="v">?</b><span class="calc-note" data-v="note">Answer all five gates.</span></div>
+</div>
+<style>.gatec .gq p{margin:0 0 6px;font-size:14px;line-height:1.45}.gatec .gq .seg button{min-height:36px;flex:1 1 100px}.gatec .calc-out b{font-size:clamp(26px,4vw,34px)}.gatec .calc-out .calc-note{font-weight:500;text-align:left}</style>
+<script is:inline define:vars={{ gates }}>
+(function () {
+  document.querySelectorAll('[data-gate]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var ans = [null, null, null, null, null];
+    root.querySelectorAll('[data-g]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.g; ans[i] = b.dataset.a;
+        root.querySelectorAll('[data-g="' + i + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        run();
+      });
+    });
+    function run() {
+      var done = ans.filter(function (a) { return a; }).length, no = [];
+      ans.forEach(function (a, i) { if (a === 'n') no.push(i); });
+      var v = root.querySelector('[data-v="v"]'), n = root.querySelector('[data-v="note"]');
+      if (no.length) { v.textContent = 'Stop'; n.textContent = 'Closed: ' + no.map(function (i) { return gates[i].g; }).join(', ') + '. To fix first: ' + no.map(function (i) { return gates[i].fix; }).join(' '); return; }
+      if (done < 5) { v.textContent = '?'; n.textContent = 'So far so good. ' + (5 - done) + ' gate(s) left.'; return; }
+      v.textContent = 'Go'; n.textContent = 'All five gates are open. Now build the business case: value in rupees over 3-5 years, and only proceed if the NPV is positive.';
+    }
+  });
+})();
+</script>

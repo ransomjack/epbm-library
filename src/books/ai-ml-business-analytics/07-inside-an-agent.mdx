@@ -1,0 +1,162 @@
+---
+title: Inside an Agent, and How One Is Built
+kicker: Session 2, part 2
+order: 7
+source: "Session 2 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "The five parts of every agent, the control layer and the orchestrator, the three ways agents are built today, and the first live demo: a billing-dispute investigator built in plain English, with data, a Gmail tool, skills and memory. Part 7 of AI/ML and Business Analytics."
+takeaways:
+  - "Every agent has the same parts: the model, a control layer, tools, memory, and a boundary of goal, permissions and human approval."
+  - "The control layer is the project manager: it builds the context, checks permissions, runs tools and decides to continue, stop or ask."
+  - "An orchestrator is a lead agent that splits the goal, hands work to specialist agents and combines their results. Start simple."
+  - "Agents are built three ways: in plain English, with visual builders, or in code."
+  - "For complex processes, break instructions into skills, each with a precise description, so the model picks the right one."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Steps from '../../components/d/Steps.astro';
+import Cards from '../../components/d/Cards.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## The five parts of every agent
+
+Open up any agent and you find the same parts.
+
+<Cards min={180} items={[
+  { k: 'The brain', title: 'LLM (the model)', body: 'Reasons and chooses the next step.' },
+  { k: 'The manager', title: 'Control layer', body: 'Runs the loop and enforces the limits.', hl: true },
+  { k: 'The hands', title: 'Tools', body: 'Records, search, email, tickets: how it reaches the world.' },
+  { k: 'The notebook', title: 'Memory', body: 'Progress and facts so far.' },
+  { k: 'The fence', title: 'Boundary', body: 'The goal, its permissions, and where a person must approve.' },
+]} />
+
+## The control layer: the project manager of the system
+
+The control layer doesn't do the specialist work. It makes sure the **right work happens, in the right order, within the rules**. It is usually ordinary software; sometimes an LLM plays manager.
+
+| | What the control layer does |
+|---|---|
+| 1 | Builds the context the model sees: goal, instructions, the list of tools, results so far |
+| 2 | Reads the model's requests to use a tool |
+| 3 | Checks permissions and inputs |
+| 4 | Runs the tool and returns the result |
+| 5 | Tracks progress and memory |
+| 6 | Decides: continue, stop, or ask a person |
+
+**The construction site.** The site supervisor doesn't lay bricks or wire switchboards. He decides who works when, checks that the electrician is licensed before he touches the mains, and calls the owner before anything expensive is ordered. The LLM is the clever engineer; the control layer is the supervisor.
+
+<Fig title="The control layer in action" caption="The model never touches a tool directly. It asks; the control layer checks, runs and reports back.">
+<Flow items={[
+  { t: 'Control layer → model', s: 'Sends the goal, context and list of tools' },
+  { t: 'Model', s: '"Check stock at Supplier A."' },
+  { t: 'Control layer → tool', s: 'Confirms it is allowed and complete; runs the stock check' },
+  { t: 'Tool', s: '"12 in stock."' },
+  { t: 'Back to model', s: 'Result added to context; asks for the next step' },
+  { t: 'To a person', s: 'Model proposes an order; approval needed before it is placed', hl: true },
+]} />
+</Fig>
+
+## One agent or many? The orchestrator
+
+When several agents work together, a lead agent takes the coordinating role and is called the **orchestrator**. It splits the goal, assigns work to specialists and combines their results. It can run on an LLM when the coordination itself needs intelligence (working out that your flight must land in time for a 10 AM meeting even though you never said so), or it can be ordinary software.
+
+| Agent | Its job in the laptop purchase |
+|---|---|
+| **Orchestrator** | Splits the goal, assigns tasks, combines the answers |
+| Pricing agent | Compares quotes |
+| Delivery agent | Checks stock and dates |
+| Compliance agent | Checks supplier rules |
+
+**The wedding planner.** One planner coordinates the caterer, decorator, photographer and mehendi artist. Each specialist focuses on their own job and they work in parallel; the planner makes sure it all comes together on the day.
+
+| Why use many agents | The cost |
+|---|---|
+| Specialists can focus and work in parallel | More model calls, more hand-offs, more places to fail. **Start simple.** |
+
+## Three ways to build an agent
+
+| Way | How it works | Examples from class | Direction |
+|---|---|---|---|
+| **1. Plain English** | Describe what you want; the platform builds the agent and you refine it by chatting | ChatGPT Business agents (not available on Plus); n8n now also builds agents from plain English | Growing fast |
+| **2. Visual builders** | Drag boxes onto a canvas and connect them into a workflow | n8n; OpenAI's Agent Builder | Being phased out at some vendors: OpenAI shut Agent Builder on 30 November 2026 |
+| **3. Frameworks (code)** | Developers write the agent with a toolkit | OpenAI Agents SDK, Google's Agent Development Kit, LangChain, LangGraph and others | The route for serious, custom systems |
+
+The professor's read of the market: vendors are converging on two routes, plain-English builders and code frameworks, and moving away from drag-and-drop fixed workflows. He also noted that OpenAI is retiring custom GPTs, the older way of building on top of ChatGPT (retirement is scheduled for 11 December 2026), and moving those workflows to plugins built from skills and connected apps. The direction is clear: away from fixed custom chatbots, towards reusable skills and tools.
+
+**Getting a kurta made.** You can describe what you want to the tailor in words (plain English), pick from a pattern catalogue and swap pieces (visual builder), or cut and stitch it yourself (framework). Same kurta, different control and effort.
+
+<div class="callout">
+<p class="callout-title">Don't worry about the interface</p>
+
+"Software is software," the professor kept saying. Once you have used one agent builder, the next takes minutes. What carries over are the ideas in this book: goal, tools, memory, control and testing.
+
+</div>
+
+## Demo 1: a billing-dispute investigator
+
+The first demo, built in **ChatGPT Business**, was an agent that investigates customer complaints about being billed incorrectly, for a fictional company that sells and services equipment. It was built up in stages, and each stage is a lesson.
+
+<Fig title="Building the billing-dispute agent" caption="Each stage was one plain-English message in the builder.">
+<Steps items={[
+  { title: '1. Describe it in plain English', body: 'A paragraph describing the role. The platform asked a few questions, then wrote full instructions itself: the role, sources and scope, workflow and boundaries.' },
+  { title: '2. Give it data', body: 'Three files uploaded: service records (what was delivered), contracts (what each customer is entitled to) and invoices (what was billed).' },
+  { title: '3. Connect a tool, read only', body: 'Gmail connected with instructions to search and read only, because a promise made by email may not appear in the records.' },
+  { title: '4. Test it', body: 'Asked to investigate a dispute for customer 105, it found the relevant email thread and used it in the investigation.' },
+  { title: '5. Add a skill and a memory', body: 'A reusable skill for one type of investigation, and a saved preference: start every report with a "Manager\'s brief".' },
+]} />
+</Fig>
+
+**Why Gmail?** The contract may say the charge is right, but someone may have promised the customer something else by email. A good accounts executive checks the ledger *and* asks "did anyone promise this customer something?" The agent needs both sources too.
+
+<div class="callout">
+<p class="callout-title">Start narrow</p>
+
+Connecting an app is how you give an agent a tool. Start with the narrowest access: let it **read** emails long before you ever let it **send** them.
+
+</div>
+
+## Skills: organising complicated instructions
+
+The demo's instructions were already long for a simple task. A real billing process has several sub-processes (invoice disputes, double billing, service not delivered and so on), each fairly complex and overlapping with the others. Put all of that in one giant instruction file and two things happen: it gets very long, and the model gets **confused**.
+
+The fix is **skill files**. Split the process into its sub-processes and write separate instructions for each: skill 1, skill 2, skill 3. Each skill starts with a **very clear description** of what it's for. When a problem arrives, the model reads the descriptions and picks the right skill.
+
+| Good skill design | Why it matters |
+|---|---|
+| A precise description at the top | The model chooses a skill by reading descriptions; vague ones lead to the wrong skill |
+| Minimal overlap between skills | Overlap is exactly where the model gets confused |
+| One sub-process per skill | Short, focused instructions are followed more reliably |
+
+**SOP cards in a hospital.** A hospital doesn't give a new nurse one 500-page manual. It has separate standard-procedure cards (admissions, blood transfusion, discharge), each clearly titled, so the right one is found in seconds. Skills are those cards for an agent.
+
+For simple tasks you can manage without skills. For a full business process they are close to a must. And a small practical point from class: a batchmate asked whether skills should be markdown or plain text files. Markdown is the standard everywhere; ChatGPT's agent stores its instructions and skills that way too.
+
+## Memory: two kinds every agent needs
+
+| Kind | What it holds | In the billing demo |
+|---|---|---|
+| **Task memory** (short-term) | Where this particular piece of work stands | Monday: complaint received, sent to accounts. Wednesday: accounts replied. Thursday: the customer asks for an update, and the agent must know all of it without asking the customer again |
+| **Preferences** (long-term) | How this user or team likes things done | "Start every billing-dispute report with a Manager's brief." From then on, every report does |
+
+The professor showed his own ChatGPT memory page (it knew he was an IIM Calcutta professor working on agentic AI). In the final run, the agent read the memory, the files and the emails, and wrote its report starting with a Manager's brief.
+
+<Sort title="Try it: which part of the agent is this?" choices={['Model', 'Control layer', 'Tool', 'Memory', 'Skill']} items={[
+  { text: 'A note that the customer\'s complaint was forwarded to accounts on Monday.', answer: 'Memory', why: 'Task state: where this piece of work stands.' },
+  { text: 'A function that searches the mailbox for messages about invoice 2006.', answer: 'Tool', why: 'A defined operation the agent can ask to use.' },
+  { text: 'It checks the agent is allowed to read that mailbox before running the search.', answer: 'Control layer', why: 'Checking permissions and running tools is the project manager\'s job.' },
+  { text: 'A clearly titled instruction file for investigating double-billing cases.', answer: 'Skill', why: 'Instructions for one sub-process, chosen by its description.' },
+  { text: 'It decides the next thing to check is the service record for March.', answer: 'Model', why: 'Reasoning about the next step is the model\'s job.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">The professor's advice</p>
+
+If you have a business account or another tool, start building agents now, on simple, low-stakes tasks. You learn this by doing. But don't experiment in your office environment without permission. Use personal tools: an OpenAI developer account costs about $5 to start (separate from a ChatGPT subscription), and always pick a cheap model, because a premium one can burn through $5 in an afternoon.
+
+</div>
+
+<Decide q="You are designing an agent for your team's vendor-onboarding process, which has five quite different sub-processes. How do you organise its instructions?" options={[
+  { label: 'One long, detailed instruction file covering everything.', why: 'Long, overlapping instructions are exactly where models get confused.' },
+  { label: 'One skill per sub-process, each with a precise description and as little overlap as possible.', good: true, why: 'The model picks the right skill by its description and follows short, focused instructions more reliably.' },
+  { label: 'Five separate agents with no coordination.', why: 'Without an orchestrator or control layer, nothing ensures the right agent handles the right case or that the pieces fit together.' },
+]} />

@@ -1,0 +1,186 @@
+---
+title: Two Travel Assistants, Tools and Memory
+kicker: Session 2, part 3
+order: 8
+source: "Session 2 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "Two travel-assistant demos in n8n (a fixed workflow and a coordinator agent), the degrees of autonomy, where agents are used today, how tools work and fail, and what an agent must remember. Part 8 of AI/ML and Business Analytics."
+takeaways:
+  - "Two systems can look identical on screen and differ only in who decides the next step. That one difference changes the risk completely."
+  - "A fixed workflow with LLMs inside it is still useful. Use whatever gets the job done with the least risk."
+  - "Give an agent the least autonomy that gets the job done. Today, the agent does the legwork and a person makes the consequential call."
+  - "Tools range from look-up (low risk) to calculate to act (needs limits, approval and a record)."
+  - "Write task state precisely, and re-check facts that can change before acting on yesterday's memory."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Steps from '../../components/d/Steps.astro';
+import Cards from '../../components/d/Cards.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## Demo 2: a fixed workflow that uses LLMs
+
+The next two demos used **n8n**, a low-code tool where you connect boxes into a workflow. Both are travel assistants. The user types something like "Delhi, December" or "Tokyo 3 days", and the system works out whether it's a flight request or an itinerary request.
+
+<Fig title="The fixed travel workflow" caption="The designer fixed the route. The LLMs only judge and classify.">
+<Flow items={[
+  { t: 'User message', s: '"Kolkata to Delhi on 23rd November"' },
+  { t: 'Guardrail', s: 'Is this about travel? Fail: a human approves or it ends' },
+  { t: 'Classifier', s: 'Flight request or itinerary?' },
+  { t: 'Flight agent', s: 'Uses Google search for current flights', hl: true },
+]} links={['', 'pass', 'flight']} note="An itinerary request goes instead to an itinerary agent with no tools, which answers from training data only." />
+</Fig>
+
+| Box | What it does |
+|---|---|
+| **Guardrail** (a Gemini model) | Lets only travel requests through. "Tell me a joke", "write a poem about Kolkata", maths questions or recipes fail. The model judges relevance; nobody wrote code for it |
+| **Human approval** | If the guardrail fails a message, a supervisor can approve it (continue) or decline it (end) |
+| **Classifier** | Sorts the message into "flight information" or "itinerary" |
+| **Flight agent + Google search** | Searches because the model's training data may list flights that no longer run |
+| **Itinerary agent** (no tool) | Answers from training data only, so it won't know about an event happening next week |
+
+In class, "Kolkata to Delhi on 23rd November" went through search to flight options; "2-day sightseeing itinerary for Delhi" went to the itinerary agent (Mughal architecture, local culture); "Tell me a joke" was flagged and the supervisor declined it. n8n shows a full **trace** of every step.
+
+**The building entrance.** The security guard at the gate (guardrail) checks whether you belong in the building; the receptionist (classifier) sends you to the right floor. Neither decides how the company runs. The building plan was fixed by the designer.
+
+<div class="callout">
+<p class="callout-title">Little autonomy is not a weakness</p>
+
+This is still useful, and the industry still calls it "agentic". There is nothing wrong with that. Use **whatever gets the job done with the least risk**. Remember the core fact from chapter 5: a probabilistic system can be fine for ten cases and blunder on the eleventh, and with too much autonomy that blunder travels.
+
+</div>
+
+## Demo 3: a coordinator that decides the order
+
+Same guardrail, but the classifier was replaced by an **AI travel coordinator**, an orchestrator, with three specialist agents.
+
+| Specialist | Job |
+|---|---|
+| Flight specialist | Finds suitable flights, with web search |
+| Itinerary specialist | Plans what to do with the free time |
+| Approval specialist | Checks the plan against the company travel policy, stored as embeddings and retrieved with RAG (chapter 4). Demo policy: under 1,000 km, no flights (train or bus); over 1,000 km, flights allowed |
+
+Nobody told the coordinator the order. It could even have gone to the approval specialist first. Given "Kolkata to Delhi on the 23rd, meeting on the 24th, back on the 25th: find flights and an itinerary, and comply with policy", it chose flights first, then the itinerary, then approval. The approval specialist then noted it needed the Kolkata-Delhi distance to apply the 1,000 km rule, and it had no web access to check. A useful lesson: **an agent is only as capable as the tools you give it.**
+
+<div class="callout">
+<p class="callout-title">Same screen, different risk</p>
+
+Demos 2 and 3 look almost identical. The only real difference is who decides the next step: the designer's fixed route, or the coordinator's judgement. That one difference changes the risk completely.
+
+</div>
+
+A batchmate asked about n8n's price. The professor recalled a 14-day free trial, then roughly ₹2,700-2,800 a month for an individual plan, similar to or slightly above ChatGPT or Claude subscriptions. Business plans differ.
+
+## Degrees of autonomy
+
+Autonomy is a dial, not a switch. The slide set out three settings for the laptop purchase.
+
+| Responsibility | The agent may... | The person's role |
+|---|---|---|
+| **Investigate and recommend** | Check quotes and missing details; recommend a supplier | Approve the purchase |
+| **Execute within limits** | Place orders with approved suppliers, within budget and delivery rules | Approve exceptions |
+| **Manage ongoing work** | Watch for new requests and handle routine purchases within the same limits | Handle exceptions and review performance |
+
+<div class="callout">
+<p class="callout-title">More autonomy is not better by default</p>
+
+Give an agent the least freedom that gets the job done.
+
+</div>
+
+**A new driver.** First he takes you to office on a fixed route. After a few months you let him choose routes around traffic. Only after a year do you hand him the card for fuel. Trust, and autonomy, is earned in steps.
+
+### Where agents are used today
+
+<Cards items={[
+  { k: '1', title: 'Coding agents', body: 'Read a codebase, edit files, run tests, fix what fails.' },
+  { k: '2', title: 'Research agents', body: 'Search, read many sources, compile a report with references.' },
+  { k: '3', title: 'Customer service', body: 'Check the order, apply policy, refund within limits, update the customer.' },
+  { k: '4', title: 'Back office', body: 'Match invoices, chase approvals, route cases to the right team.' },
+]} />
+
+The common pattern today: **the agent does the legwork; a person makes the consequential call.** With enough controls in place, the expectation is that agents will be trusted with more over time.
+
+## Tools: how agents reach the real world
+
+A tool is a **function**, a defined operation the agent can ask to use. But tools aren't equally dangerous. The more a tool can change in the real world, the more control it needs.
+
+| Tool type | Examples | Consequence | Control needed |
+|---|---|---|---|
+| **Look up** | Supplier quotes, stock levels, company policy, the web | Low | Easy to automate |
+| **Calculate** | Compare quotes, total the cost, run a formula | Medium | Check the inputs it was given |
+| **Act** | Send an email, create a ticket, place an order, change a record | High | Limits, approval and a record |
+
+**Your banking app.** Showing your balance is harmless. Calculating your EMI is fine if the inputs are right. Transferring money needs an OTP. Same app, three levels of control.
+
+<Fig title="How a tool call works" caption="Example tools from the slide: quote lookup (supplier), stock check (supplier), send email (recipient, text), create purchase request (details). The brackets are the inputs each tool needs.">
+<Steps items={[
+  { title: 'Describe', body: 'The control layer tells the model which tools exist and what inputs each needs.' },
+  { title: 'Request', body: 'The model replies: "Call stock_check for Supplier A."' },
+  { title: 'Run', body: 'The control layer checks the request is allowed and complete, then runs it.' },
+  { title: 'Return', body: '"12 in stock" goes into the context; the model decides the next step.' },
+]} />
+</Fig>
+
+### When tools go wrong
+
+| Problem | What it looks like | The fix |
+|---|---|---|
+| **Vague description** | "Handle order" could mean look up, change, approve or pay; the model has to guess | Name and describe tools precisely: the model chooses tools by reading their descriptions |
+| **Missing input** | Guessing a supplier ID from a similar-looking name | Don't guess; ask |
+| **Misread result** | "No stock found" means this lookup found none, not that none exists | Read results literally |
+| **Uncertain outcome** | A timeout, partial success or wrong details | Check what actually happened before retrying, or you may order twice |
+
+**Three terms you will hear.** *Function calling*: the model requests a defined operation rather than just writing text. *API*: how software systems send each other requests. *MCP (Model Context Protocol)*: a standard way to connect AI apps to tools and data, like a universal plug; permissions still apply.
+
+<Sort title="Try it: how much control does this tool need?" choices={['Look up', 'Calculate', 'Act']} items={[
+  { text: 'Read the company\'s travel policy.', answer: 'Look up', why: 'Read-only. Low risk.' },
+  { text: 'Total the cost of three quotes including GST.', answer: 'Calculate', why: 'A calculation: check that the inputs are right.' },
+  { text: 'Email a supplier to confirm the order.', answer: 'Act', why: 'It changes something in the world and can\'t be unsent. Needs limits, approval and a record.' },
+  { text: 'Update a customer\'s address in the CRM.', answer: 'Act', why: 'Changing a record has real consequences.' },
+  { text: 'Check current stock at a supplier.', answer: 'Look up', why: 'Read-only.' },
+]} />
+
+## What an agent must remember
+
+Recall from chapter 5: training, context and memory are different. For agents, one line from the slides matters most: **telling an agent something adds it to the context for now; it isn't retrained.** Anything "remembered" has to be stored and supplied again.
+
+| Task state: the laptop purchase | |
+|---|---|
+| **Goal** | 20 laptops, in budget, by the deadline |
+| **Done** | Quotes compared. Update requested from Supplier A |
+| **Found** | Supplier A has 12 of 20 in stock |
+| **Next** | Split the order or ask Supplier B. Approval needed |
+
+| Kind | What it is | Where it often already lives |
+|---|---|---|
+| **Short-term: task state** | Where this piece of work stands: steps done, results found, what's pending | The agent's own working notes |
+| **Long-term: records and preferences** | Approved suppliers, past orders, how this team likes things done | Your existing systems: ERP, CRM, policy files |
+
+<div class="callout trap">
+<p class="callout-title">Requested is not completed</p>
+
+Write states precisely. "Verification **requested**" and "verification **completed**" are very different facts. A sloppy note can make the agent believe work is done when it has only been asked for.
+
+</div>
+
+**Resuming without trusting stale facts.** Yesterday: update requested, Supplier A had 12 in stock. Today: the app reloads the task state and hands it to the model. Before acting, a fresh stock check: has anything changed? You wouldn't quote yesterday's cricket score from the morning paper as the live score.
+
+| Get it right | What can go wrong |
+|---|---|
+| **Right case** | Three purchase requests are open; a note about one, applied to another, sounds convincing but is wrong |
+| **Right amount** | Retrieving everything buries the facts that matter. Select what is relevant; keep the link to the source |
+| **Right to keep** | Store a reference, not necessarily the sensitive details. Follow data-retention rules |
+
+<Decide q="An agent resumes a supplier dispute this morning. Yesterday's note says 'Supplier confirmed credit note.' What should it do first?" options={[
+  { label: 'Close the dispute; the note says it\'s confirmed.', why: 'It may have been "requested", not "issued", and things change overnight. Acting on stale memory is how agents compound errors.' },
+  { label: 'Check the accounts system for the actual credit note before closing.', good: true, why: 'Memory says where you left off. Facts that can change must be checked fresh before acting.' },
+  { label: 'Email the supplier again to be safe.', why: 'A needless email is an irreversible action; checking your own records first is cheaper and safer.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+List the tools an AI system in your area would need, and put each in one of three columns: look up, calculate, act. Everything in the "act" column needs a named approver and a log before it's switched on. Most teams find the "act" column is shorter than they feared, and the "look up" column is where the quick wins are.
+
+</div>

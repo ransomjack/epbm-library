@@ -1,0 +1,181 @@
+---
+title: How Work Will Change
+kicker: Session 3, part 3
+order: 12
+source: "Session 3 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "If agents work: why work will organise around processes instead of departments, the three new roles (supervisors, experts and AI-augmented frontline workers), one complaint seen through all three, where forward deployed engineers fit, and how to stay relevant. Part 12 of AI/ML and Business Analytics."
+takeaways:
+  - "Work will organise around end-to-end processes, not departments. People keep a department but work on a process with many agents."
+  - "Redesign the process for agents; don't copy-paste the old one. The ERP lesson of the 1990s again."
+  - "Supervisors own the whole human-agent workflow. Experts handle the hard cases and guard quality. Frontline workers bring the human touch."
+  - "AI doesn't learn by itself. The organisation must capture human decisions and use them to retrain."
+  - "Your edge is domain and process knowledge plus a clear sense of what AI can and cannot do."
+---
+import Fig from '../../components/d/Fig.astro';
+import Steps from '../../components/d/Steps.astro';
+import Cards from '../../components/d/Cards.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## If agents work, how does work change?
+
+The second half of Session 3 asked the question everyone in the room was thinking about. The professor framed it carefully: **if** agentic AI works (a big if, he stressed throughout), how does work itself change?
+
+His central prediction: **work will be organised around processes, not functions.**
+
+Take the **refund process** at an e-commerce company. It runs from "customer asks for a refund" to "money is back", crossing sales, accounts, operations and logistics. Today, maybe 20 people in different departments pass the file along, with hand-offs at every border. In an agentic set-up, perhaps **10 people work with 200 agents** on the one process, end to end.
+
+You would have **two identities**: you belong to a department (say, accounts) *and* you work on a business process (refunds, perhaps others too). Agents cut across departments to make work flow. If agents cross departments but people stay stuck in the old way of working, the benefit won't reach the bottom line.
+
+**The wedding again.** The caterer, decorator and photographer each have their own business (department), but for that weekend they work as one team on one event (process), coordinated by the planner.
+
+### Redesign, don't copy-paste
+
+You're unlikely to take today's process and simply drop agents into it. When you look at a workflow with agents in mind, you find chances to change it: classic **business process re-engineering**. The same lesson was learnt with ERP roll-outs in the late 1990s and early 2000s: you got far more by redesigning the process than by copying it into the new system.
+
+**An example from the travel demo.** It searched flights, built the itinerary, and only then checked the travel policy. But if flights under 1,000 km aren't allowed, check the distance **first**. A person figures that out after doing it once or twice; for an agent, you have to spell it out.
+
+## Three new roles
+
+The professor described three job profiles that appear in organisations that *use* agents (not AI or software companies). The names sound ordinary, and they'll probably get fancier titles. What matters is the role.
+
+| | Supervisor | Expert / specialist | Frontline worker |
+|---|---|---|---|
+| **Core job** | Builds, supervises and improves the hybrid (human plus agent) workflow; owns the outcome end to end | Oversees the workflow through a deep specialism; handles hard cases; tunes the system | The human touch: customers, dealers, employees, patients |
+| **AI skills** | Strong (not programming) | Enough to steer and tune | Basic fluency |
+| **Thinking** | Strong: sets goals and trade-offs | Strong: diagnoses edge cases | Moderate |
+| **Domain knowledge** | Broad: the whole process | Very deep: one domain | Needed, not specialist |
+| **People skills** | High: aligns humans, agents and stakeholders | Present, not the core | Very high: the core asset |
+
+### The supervisor: manager of the whole workflow
+
+The supervisor **builds, supervises and optimises hybrid workflows** and has **end-to-end responsibility** for a process, like Mr. Iyer in the invoice case. "Build" doesn't mean coding: the supervisor shapes and explains the design; technical people implement it. The most crucial skill is **thinking end to end**.
+
+The questions a supervisor keeps asking:
+
+1. What outcome are we trying to achieve?
+2. Which agent should do which task?
+3. When should a person step in?
+4. Which trade-off matters most here: speed, cost, accuracy or customer experience? (You rarely get all four, and the answer can differ in each part of the workflow.)
+5. When is the workflow failing and in need of redesign?
+
+**Example: B2B quotations at a manufacturer.** A customer sends a request for quotation for a new component. One agent reads it, one extracts the specifications, one estimates cost, one checks contract risk, one drafts the quotation, and a person reviews unusual issues. The supervisor owns the whole outcome and asks: Why do some quotations take 14 hours and others 2? Which cases can go straight through? Which are too risky and must go to a person? Are we over-reviewing simple cases and slowing ourselves down? Are we under-reviewing risky ones?
+
+<div class="callout">
+<p class="callout-title">Not mainly a boss of people</p>
+
+The supervisor is the manager of the whole human-agent workflow. Where a supervisor (say, in manufacturing) lacks the AI understanding, they'll need help from the AI or software company implementing the system. Between them, the skill set must exist.
+
+</div>
+
+### The expert: deep problem-solver and quality guardian
+
+Experts **provide oversight with deep subject knowledge.** Unlike the supervisor, an expert may not know the whole refund process, but may be the logistics specialist who watches it through that lens. They **teach and fine-tune** the system, **handle exceptions**, and **set up the system to learn** over time.
+
+You call the expert when the case is unusual, the output may be wrong, the stakes are high (you usually quote ₹10 lakh and a ₹1 crore request arrives), the workflow needs redesign at a technical level, or quality could break down. **They don't handle routine cases**; those should flow through the system.
+
+| In the B2B quotation, the request includes... | Who steps in |
+|---|---|
+| A new material the firm has never worked with | Engineering expert: is the specification feasible? |
+| A tolerance level the firm has never handled | Engineering expert |
+| A legal liability clause | Compliance expert: does it create unacceptable liability? |
+| A delivery condition: 20 days asked, 35 needed | Costing or operations expert: did the AI underestimate complexity? |
+
+The expert also spots patterns: "the AI keeps misreading this kind of engineering drawing"; "flag these cases earlier"; "this quality check should happen before pricing, not after."
+
+**AI doesn't learn by itself.** The professor's example: toys move along a conveyor; a camera and an AI classify each one as "dog" or "not dog". Downstream, people sort the dog toys further into Labrador, German Shepherd and Golden Retriever. Left alone, the AI will only ever say dog or not dog. But the people's sorting is **labelled data**. Store it and use it to retrain the AI, and a year later it can sort the breeds itself.
+
+<div class="callout trap">
+<p class="callout-title">There is no "self-learning" by default</p>
+
+Popular articles talk about self-learning systems. An AI system doesn't learn just because it's AI. Enabling learning is an **organisational decision**: capture the data, store the people's decisions, and use them to retrain.
+
+</div>
+
+A batchmate asked the obvious next question: do the people sorting breeds then become redundant? Yes, **if** there is nothing else for them. If they're freed from repetitive work and given something more productive, everyone gains: the same point as the business-value discussion in chapter 11.
+
+### The AI-augmented frontline worker: the human touch
+
+Frontline workers **focus on the work where a human touch gives the best outcome.** They're the people closest to customers, dealers, employees, patients or citizens: the first person who picks up when something goes wrong.
+
+| Less of this (agents handle it) | More of this (the human value) |
+|---|---|
+| Filling forms | Empathy |
+| Navigating systems | Persuasion |
+| Searching policy documents | Explanation |
+| Copying data between screens | Building relationships |
+| Writing repetitive emails | Handling emotions and building trust |
+| Checking routine cases by hand | Final judgement in human situations |
+
+**Your phone company's helpline today**: you fight an automated menu, then hear "please hold" while someone opens forms and copies your number between screens. In an agentic organisation, the moment they enter your number, everything (bookings, history, policy) is already in front of them. They can spend the call actually helping: calming you down when the hotel has lost your reservation, and fixing it.
+
+<div class="callout">
+<p class="callout-title">Frontline jobs get better</p>
+
+If agentic AI works, the quality of frontline jobs goes up: the machine takes the drudgery, and the person is left with the work that needs a person.
+
+</div>
+
+<Sort title="Try it: whose job is this?" choices={['Supervisor', 'Expert', 'Frontline worker']} items={[
+  { text: 'Notices that quotations for one customer segment take seven times longer and redesigns the flow.', answer: 'Supervisor', why: 'End-to-end performance and workflow redesign.' },
+  { text: 'Checks whether an unusual tolerance in a drawing is feasible to manufacture.', answer: 'Expert', why: 'A hard case needing deep domain knowledge.' },
+  { text: 'Calms an upset customer, explains the options and books a service visit.', answer: 'Frontline worker', why: 'Relationship and trust: the human touch.' },
+  { text: 'Sets up the process so that people\'s corrections are stored and used to retrain the AI.', answer: 'Expert', why: 'Enabling the system to learn is part of the expert\'s role.' },
+  { text: 'Decides that in claims, accuracy matters more than speed, but in status updates speed matters most.', answer: 'Supervisor', why: 'Choosing trade-offs across the workflow.' },
+]} />
+
+## One complaint, three roles
+
+The professor tied the roles together with one after-sales workflow. A customer writes: *"My electric bike battery is draining too fast."*
+
+<Fig title="The electric-bike battery complaint" caption="Many companies already work exactly this way, with people doing every step. What's new is people working alongside agents within the same structure.">
+<Steps items={[
+  { title: '1. AI agents do the background work', body: 'Read the complaint; check purchase, warranty and service history; classify the issue; suggest likely causes; draft service options.' },
+  { title: '2. The frontline worker handles the relationship', body: 'Speaks to the customer, explains the options, reassures them, books the service, keeps the tone warm.' },
+  { title: '3. Experts step in, only if needed', body: 'The agent spots that this battery is from a batch with a rare overheating issue, so the case goes straight to experts. A battery specialist analyses the pattern; a quality expert checks for a manufacturing fault; a compliance expert decides whether a recall is needed.' },
+  { title: '4. The supervisor watches the whole flow', body: 'Are battery complaints rising? Is the agent misclassifying cases? Are service visits delayed? Should more cases go to remote diagnosis? Does the workflow need redesign?' },
+]} />
+</Fig>
+
+Could AI do the battery specialist's work too? Not reliably today, in the professor's view. AI will help analyse failures, but a specialist still has to read the analysis and decide. In five to ten years, perhaps.
+
+## Where forward deployed engineers fit
+
+Everyone is talking about **forward deployed engineers** (FDEs). The professor kept seeing advertisements for courses. He showed FDE job descriptions from Accenture, OpenAI and Palantir. Read them, and the role turns out to be **part supervisor, part expert**, with deep knowledge of the client's processes.
+
+| | Supervisors and experts | Forward deployed engineer |
+|---|---|---|
+| **Works for** | The company using agents (say, Tata Motors) | The AI or software company implementing them (say, TCS, Wipro, Infosys, Cognizant) |
+| **Brings** | Deep knowledge of their own business | AI knowledge plus domain knowledge |
+| **Does** | Owns the workflow (supervisor) or the hard cases (expert) | Works alongside the client's supervisors and experts while the workflow runs: solves exceptions, fine-tunes, redesigns so the client gets the most out of it |
+
+Vendors have always placed people at client sites. The difference is that this person isn't mainly programming or managing a project, but combining AI knowledge and domain knowledge to make the agentic workflow work.
+
+## How to stay relevant: the questions from class
+
+**"Supervisors feed their knowledge into the system. Won't they fear being replaced?"** The professor was candid: he has no immediate answer. In his experience these systems are neither reliable enough nor cheap enough to replace supervisor-type work soon. But he'd be lying if he said it could never happen. People talk a lot about reliability and not enough about cost.
+
+**"How can consultants and programme managers prepare for roles like FDE?"** Get very good with AI: not programming, but knowing what these systems can and cannot do. We hear a lot about what they can do and not enough about their limits. And deepen your domain and process knowledge. Redesigning existing processes for agents is something only people who know the business can do; AI companies won't know how, at least at first. If you're on the AI side, pick a domain and learn it deeply.
+
+**"I work in retail planning at a fashion company. How do I stay relevant?"** Your company may well use agents for exactly this kind of work. The knowledge of how to design that workflow, where people intervene, what kind of intervention, and **what the agent should show a person so they can intervene quickly and well**, is yours, not the AI company's. Even with a plain chatbot today, answers are often so long and unstructured that people don't read them properly. Working out what an agent should tell you to make intervention fast is a valuable skill in itself.
+
+> Engage with AI while staying rooted in your domain. For the next five years, that is the combination.
+
+<Decide q="A logistics manager asks how to prepare for agentic AI in her company. What is the best advice from this session?" options={[
+  { label: 'Learn to code AI models in Python as fast as possible.', why: 'Useful for some, but the professor\'s point was different: the scarce skill is combining domain knowledge with a clear grasp of what AI can and cannot do.' },
+  { label: 'Deepen her end-to-end process knowledge and learn what AI can and cannot do, so she can help redesign workflows for agents.', good: true, why: 'Redesigning processes for agents needs domain and process knowledge plus AI understanding. That is the supervisor and expert skill set, and AI companies don\'t have it.' },
+  { label: 'Wait; agents may not work.', why: 'They may not, the professor admitted. But the pressure to adopt them is enormous, and understanding them protects you either way.' },
+]} />
+
+## The closing word
+
+The professor ended with a candid line about teaching a subject that changes every week.
+
+> Morning you wake up and what you knew till yesterday suddenly becomes useless. It is painful sometimes, but incredibly satisfying.
+
+<div class="callout">
+<p class="callout-title">Your homework from the professor</p>
+
+Which task in your organisation has a **clear goal, several steps, and a person who could approve the result**? That's your first agent candidate. Now run it through this book: find where its time goes (chapter 10), sort its cases into piles, check the five gates (chapter 11), and ask what happens to the time it frees.
+
+</div>

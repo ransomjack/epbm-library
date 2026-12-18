@@ -1,0 +1,135 @@
+---
+title: What Makes an Agent
+kicker: Session 2, part 1
+order: 6
+source: "Session 2 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "Chatbot, assistant and agent; the four ingredients of an agentic system; the laptop-purchase agent step by step; the reason-act-observe loop; and the most important design question: who decides the next step? Part 6 of AI/ML and Business Analytics."
+takeaways:
+  - "A chatbot ends when it answers. An agent ends when the work is done, or it must wait or ask a person."
+  - "Four ingredients: a goal with limits, reasoning, tools and memory. You give the outcome; the system chooses the steps."
+  - "Every agent runs the same loop: reason, act, observe, repeat."
+  - "Ask who decides the next step: the designer's rules (fixed workflow), the rules with an LLM doing one task, or the model itself (agent). Risk rises with autonomy."
+  - "If a fixed workflow gets the job done, use it. Take risk only when the work needs it."
+---
+import Fig from '../../components/d/Fig.astro';
+import Steps from '../../components/d/Steps.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+import LoopCalc from '../../components/d/LoopCalc.astro';
+import AutonomyCalc from '../../components/d/AutonomyCalc.astro';
+
+## From answering to doing
+
+Session 2 opened where Session 1 ended. The professor framed the last four years of AI as three eras.
+
+| Era | Roughly when | What it does | Example | When it stops |
+|---|---|---|---|---|
+| **Chatbot** | End 2022 to early 2023 | Answers a question | "What is our refund policy?" | Once it has answered |
+| **Assistant** | 2023 to early 2025 | Helps with a task you direct; you collaborate | "Draft a reply to this complaint." | When it hands you the draft |
+| **Agent** | Idea from 2024; momentum now | Pursues a goal: plans, uses tools, acts, checks | "Resolve this complaint within policy." | When the work is done, or it must stop or ask a person |
+
+**The railway version.** Ask a friend "what time does the Rajdhani leave?": that's a chatbot. Ask them to sit beside you while you fill in the booking form: an assistant. Tell the office travel desk "get me to Delhi for Tuesday's 10 AM meeting, within policy" and walk away: an agent. You gave a goal, not steps.
+
+<div class="callout beyond">
+<p class="callout-title">A side note from the slides: narrow to general</p>
+
+One slide placed today's systems on a longer road. **Artificial narrow intelligence** does one job: a churn model, a chess engine. LLMs sit in the middle: far broader, able to summarise, reason and code. **Artificial general intelligence**, AI that can do any intellectual task a person can, remains a goal, not a product. Agents are the industry's attempt to get much more general usefulness out of today's models by giving them tools and memory.
+
+</div>
+
+## The four ingredients
+
+| Ingredient | What it means | In the laptop example below |
+|---|---|---|
+| **1. Goal** | What to achieve, and the limits to respect | 20 laptops, within budget, before the training starts |
+| **2. Reasoning** | Decide the next step | "The cheapest quote has expired. I should ask if the price still holds." |
+| **3. Tools** | Look up information or take real actions | Read the quotes, check stock, draft an email |
+| **4. Memory** | Carry progress and facts from step to step | "Supplier A confirmed the price; only 12 in stock" |
+
+<div class="callout">
+<p class="callout-title">Not a list of steps, but a goal with limits</p>
+
+In an agentic system you describe the outcome and the boundaries. The system chooses the steps.
+
+</div>
+
+**The wedding event manager.** You don't hand a good event manager a minute-by-minute script. You say: "200 guests, this budget, this date, vegetarian menu, no loud music after 10." They plan, call vendors, react when the caterer cancels, and come back to you only for big decisions. That's a goal with limits.
+
+A batchmate asked whether **skills** belong on the list. The professor agreed they matter a great deal in practice: they are how complex instructions are organised so the agent doesn't get confused. Chapter 7 covers them.
+
+## An agent at work: buying 20 laptops
+
+The professor's running example. Your company must buy 20 laptops before a training programme starts. A tender has gone out; quotations have come in.
+
+**How we do it today with an LLM:** upload the tender and quotes, write a long prompt asking for the most suitable supplier, read the answer, ask a follow-up, read again. Several rounds later you hopefully know whom to order from. You drive every step.
+
+**How an agent does it:** you give one goal and let it work. If everything is clean, it simply picks the lowest valid quote, the "L1". But real life is rarely clean. Step through what happened in class:
+
+<LoopCalc />
+
+<div class="callout">
+<p class="callout-title">Each result becomes information for the next decision</p>
+
+When everything is in order, any system can follow the straight path. The agent earns its keep when something unexpected happens and nobody wrote down in advance what to do.
+
+</div>
+
+**"Isn't this just procurement automation?"** Procurement automation has existed for years. The difference: in classic automation every step is **written in advance**, a set of if-else rules the machine follows. In the agentic version, nobody wrote rules for every situation. The situation emerges, and the agent decides.
+
+## The loop inside every agent
+
+<Fig title="The agentic loop" caption="The loop stops in one of three states: done, waiting (say, for a supplier's reply) or asking a person.">
+<Steps items={[
+  { title: 'Reason', body: 'What should happen next? ("The L1 quote has expired, so I should check whether it still stands.")' },
+  { title: 'Act', body: 'Use a tool or take a step. (Draft or send an email to the supplier.)' },
+  { title: 'Observe', body: 'Read the result. It becomes new evidence. ("Price holds, only 12 in stock.")' },
+  { title: 'Repeat', body: 'Reason again with the new evidence, until done, waiting, or asking a person.' },
+]} />
+</Fig>
+
+**Cooking from a recipe video.** You decide the next step (reason), add the masala (act), taste it (observe), and decide whether it needs salt (reason again). You stop when it's ready, when the dal needs to soak, or when you phone your mother to ask.
+
+## Who decides the next step?
+
+This is the most important design question of the session. Everything on the market today is called "agentic", but there are three very different systems underneath. The test is simple: **who decides the next step?**
+
+<AutonomyCalc />
+
+The trade-off is clear. As you move from a fixed workflow towards an agent, you give more autonomy, and **with autonomy comes risk**. But a full agent also needs the least human intervention: no approval emails slowing things down, the job done in minutes and checked at the end.
+
+<div class="callout">
+<p class="callout-title">Discretion can be narrow</p>
+
+You can keep eligibility rules fixed and let the AI use judgement only where it adds value, for example in investigating missing information. Autonomy is a dial you set step by step, not one switch for the whole system.
+
+</div>
+
+**The label is not the product.** Vendors call all three types "agentic". When you buy or build one, ask who decides the next step. The answer tells you what you're really getting, how risky it is, and what governance it needs.
+
+<Sort title="Try it: which kind of system?" choices={['Fixed workflow', 'LLM inside a workflow', 'Agent']} items={[
+  { text: 'If an invoice is above ₹1 lakh, route it to the finance head; otherwise approve.', answer: 'Fixed workflow', why: 'A designer\'s rule decides every step. No model needed.' },
+  { text: 'Software runs the steps in order; one step asks a model to summarise each contract and flag unusual clauses.', answer: 'LLM inside a workflow', why: 'The sequence is fixed; the model does one judging task inside it.' },
+  { text: 'Given a customer dispute, the system decides which records to check, whom to ask, and what to recommend.', answer: 'Agent', why: 'The model decides the next step based on what it finds.' },
+  { text: 'A chat box reads your request, then runs one of three pre-built processes depending on the request type.', answer: 'LLM inside a workflow', why: 'The model only understands and routes the request; designers built every path.' },
+]} />
+
+## A batchmate's challenge, and the professor's reply
+
+A batchmate shared the view from industry: **the standard recommendation is deterministic workflows.** If a process is clear and you're sure about it, why let an agent decide it, and why burn tokens on it? Use agents only where you genuinely need intelligence: to analyse or decide something.
+
+The professor agreed. That is the sensible **assistance** model. But he pointed to the tension underneath. Assistance is a market worth tens of billions of dollars. Only **replacement**, agents doing the work even where processes aren't well defined, gets anywhere near the trillion-dollar figures that justify what the AI companies have spent. That conflict, he said, will play out over the next few years: the "giant economic experiment" from chapter 1 again.
+
+> If you can get your job done using a fixed workflow, good for you. You are not taking too much risk. Take risks when it is required.
+
+<Decide q="Your team approves travel claims with clear rules: limits by grade, receipts required, a manager's sign-off above ₹25,000. A vendor pitches a 'fully autonomous travel-claims agent'. What do you say?" options={[
+  { label: 'Buy it. Agents are the future.', why: 'The rules are clear and stable. An agent adds cost, token spend and risk where a fixed workflow already does the job.' },
+  { label: 'Use a fixed workflow for the rules; consider an LLM only for reading messy receipts.', good: true, why: 'Least autonomy that gets the job done. Rules handle the clear part; a model helps only where text must be read and judged.' },
+  { label: 'Keep doing it by hand; AI can\'t handle money.', why: 'Rule-based automation has handled money safely for decades. The question is how much judgement the work needs, not whether money is involved.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+Take one process you know well and write it as "if this, then that" rules. Where you get stuck, where you'd write "it depends", is exactly where judgement lives. If you never get stuck, you need automation, not an agent. If you're stuck at every step, the process may not be ready for either.
+
+</div>

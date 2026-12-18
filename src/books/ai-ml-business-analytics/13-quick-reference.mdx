@@ -1,0 +1,119 @@
+---
+title: Quick Reference
+kicker: Reference
+order: 13
+source: "Every definition, rule of thumb and worked number from the three sessions, on one page"
+description: "AI/ML and Business Analytics on one page: how LLMs learn and answer, tokens and cost, embeddings and temperature, hallucination and memory, how agents work and are kept in check, evals, choosing where agents belong, the five gates, and the new roles."
+takeaways:
+  - "The module in three moves: understand the engine, put it to work as an agent, decide where it belongs in the organisation."
+  - "Every definition, rule of thumb and worked number from class, in one place."
+---
+import Flow from '../../components/d/Flow.astro';
+
+Everything here is covered in more depth in the chapters before this one.
+
+<Flow items={[
+  { t: 'The engine', s: 'Session 1: how an LLM learns, answers, costs and errs' },
+  { t: 'The worker', s: 'Session 2: how agents work, are built and are kept in check' },
+  { t: 'The organisation', s: 'Session 3: where agents belong and how jobs change', hl: true },
+]} />
+
+## The engine: how generative AI works
+
+| Term | In one line |
+|---|---|
+| **Predictive vs generative AI** | Predictive gives a score, label or forecast; generative creates the content needed to act |
+| **Intelligence as a service** | Your program sends part of its work to an LLM and pays per use, like electricity from the grid |
+| **Foundation model / LLM** | One model trained on broad internet data that can do many language tasks |
+| **Parameters** | Internal numbers tuned during training; "large" means hundreds of billions |
+| **How an LLM learns** | Supervised learning: the words so far (X) predict the next word (Y), across hundreds of billions of examples |
+| **Three stages** | Pre-training (continues text), instruction tuning (answers), RLHF (answers people prefer) |
+| **Three H's** | RLHF aims for helpful, honest and harmless. Safer, not safe |
+| **Model vs application** | The application adds interface, instructions and history, retrieval and tools, permissions, and memory |
+| **Token** | The unit a model reads and bills in. 3 words ≈ 4 tokens |
+| **Context window** | The most tokens a model can consider at once. Fitting is not the same as using well |
+| **Two ways to pay** | Chat plans: per person per month. API: per token, input and output priced separately |
+| **Embedding** | A list of numbers capturing meaning; similar meanings sit close together |
+| **Attention** | Lets surrounding words adjust a word's meaning ("river bank" vs "bank loan") |
+| **RAG** | Embed a document's passages, find those closest to the question, answer from them |
+| **Generation loop** | Score every next word, draw one, add it, repeat. Early words steer the rest |
+| **Stochastic** | The model doesn't always pick the top word, so the same prompt can give different answers |
+| **Temperature** | 0 to 2. Low: predictable. High: adventurous. Changes creativity, not correctness |
+| **Top-p** | A cut-off on the running total of probabilities. Usually left at 1 |
+| **Weights vs temperature** | Weights produce the probabilities; temperature reshapes them afterwards |
+| **Hallucination** | Fluent text with no factual basis. Always possible; contain it |
+| **Training / context / memory** | What it knows / what it sees now / what the application stores and brings back |
+
+## Worked numbers from class
+
+| Item | Number |
+|---|---|
+| Token rule of thumb | 3 words ≈ 4 tokens; 15,000 words ≈ 20,000 tokens |
+| One call, 20,000 tokens in and out, gpt-6-astra ($10 / $50 per million) | $0.20 + $1.00 = **$1.20** |
+| The same call on gpt-4o-mini ($0.15 / $0.60) | $0.003 + $0.012 = **$0.015** |
+| At 10,000 calls a day | **$12,000** vs **$150** a day |
+| API cost formula | (input tokens ÷ 1,000,000 × input price) + (output tokens ÷ 1,000,000 × output price), times calls |
+| Invoice exception time | 6.2 days × 8 h × 60 = 2,976 min elapsed; 25 min of work (under 1%) |
+| Pune pilot, 180 exceptions | 48 Pile A, 81 Pile B, 51 Pile C (7 of them surfaced mid-investigation) |
+| Itinerary rubric | Pass at 8 or more out of 10, with no critical error |
+
+## The worker: how agents work
+
+| Term | In one line |
+|---|---|
+| **Chatbot / assistant / agent** | Answers / helps with a task you direct / pursues a goal and acts |
+| **Four ingredients** | A goal with limits, reasoning, tools, memory |
+| **Agentic loop** | Reason, act, observe, repeat. Stops when done, waiting, or asking a person |
+| **Who decides the next step?** | Fixed workflow: the designer's rules. LLM in a workflow: rules, with the LLM doing one task. Agent: the model, within limits |
+| **Autonomy rule** | Give the least freedom that gets the job done. Risk rises with autonomy |
+| **Control layer** | The project manager: builds the context, reads tool requests, checks permissions, runs tools, tracks progress, decides to continue, stop or ask |
+| **Orchestrator** | A lead agent that splits the goal, assigns specialists and combines results. Start simple |
+| **Three ways to build** | Plain English, visual builders, code frameworks |
+| **Skill** | A separate, clearly described instruction file for one sub-process |
+| **Task state vs preferences** | Short-term: where this job stands. Long-term: records and how you like things done |
+| **Tool ladder** | Look up (low risk), calculate (check inputs), act (limits, approval, record) |
+| **Function calling / API / MCP** | Model requests an operation / software talks to software / a standard plug for AI tools and data |
+| **Stale facts** | Memory says where you left off; re-check anything that can change before acting |
+
+## Keeping agents in check
+
+| Term | In one line |
+|---|---|
+| **Errors compound** | One early mistake, and every later step builds on it |
+| **Task drift** | The goal quietly shifts during a long interaction |
+| **Prompt injection** | Instructions hidden in content the agent reads. Text to read is not an order to follow |
+| **Overreach and cost** | Acting beyond its role or looping; visible only in the trace |
+| **Three controls** | Permissions (least access), approval gates, audit trail |
+| **Capability is not permission** | It can prepare a payment; it may only be allowed to investigate and refer |
+| **Four questions** | What may it do? What if it's wrong? Where does a person check? Can we see what it did? |
+| **Evals** | Define success, test (including unsafe cases), fix, re-test so earlier successes still pass |
+| **Component vs workflow evals** | One part on its own vs the whole task end to end |
+| **False positive / negative** | Blocking a valid request / letting a bad one through |
+| **Graders** | An LLM acting as judge reads each trace and returns pass or fail with reasons |
+
+## The organisation: where agents belong
+
+| Term | In one line |
+|---|---|
+| **Finish line** | Agree the outcome and the owner first. "Acknowledged" is not "resolved" |
+| **Three-way match** | Purchase order, goods receipt and invoice must agree; a mismatch is an exception |
+| **Waiting vs working** | If most of the time is waiting for people, making the work faster changes little |
+| **Automation / assistant / agent** | Fixed rules / drafts for you to act on / investigates and decides the next step |
+| **Three piles** | A: routine (automate). B: judgement (agent). C: human. Plus B turning into C midway |
+| **Pile sizes** | A dominant: automate. C dominant: people. Large B with reliable hand-over: agent candidate |
+| **Five gates** | G1 outcome and owner; G2 trustworthy, permitted data, rules, tools; G3 sortable cases; G4 allowed actions and reversibility; G5 support and capacity |
+| **Gates rule** | Pass or fail, never averaged. One closed gate stops the project |
+| **Case verdict** | Finance passed all five; warranty and HR did not |
+| **Reversibility** | A payment hold can be lifted; a sent email cannot be unsent |
+| **Business value** | After the gates; NPV over 3 to 5 years. Time saved is notional unless used, hiring is avoided or losses are captured |
+| **Process, not function** | Work organises around end-to-end processes; people keep a department and a process |
+| **Redesign** | Re-engineer the process for agents, don't copy-paste it (the ERP lesson) |
+| **Supervisor** | Owns the hybrid workflow end to end: strong AI understanding, thinking, broad domain, people skills |
+| **Expert** | Deep domain; hard cases; tunes the system; enables learning; quality guardian |
+| **Frontline worker** | Very high people skills, basic AI fluency: empathy, explanation, trust |
+| **AI learning** | Not automatic; the organisation must capture people's decisions and retrain |
+| **Forward deployed engineer** | Vendor-side mix of supervisor and expert: AI plus domain knowledge at the client |
+
+## The whole module in one breath
+
+The AI industry needs agents to work, because chat productivity alone can't pay for the models. An LLM is next-word prediction at internet scale, refined by instruction tuning and RLHF, and wrapped in an application with tools and memory. It reads and bills in tokens, understands meaning through embeddings, and draws its words by probability, so temperature tunes creativity, not truth, and hallucination never fully disappears. Give it a goal, tools and memory and it becomes an agent running a reason-act-observe loop under a control layer. The key design question is always who decides the next step, and the rule is the least autonomy that gets the job done, wrapped in permissions, approvals, an audit trail and evals from day one. Before giving any process an agent, agree its finish line and owner, find where its time really goes, sort its work into piles, and pass all five gates; only then build the business case, and count only the time that is actually used. If agents work, work organises around processes, with supervisors owning the workflow, experts guarding quality and the hard cases, and frontline workers focusing on people.

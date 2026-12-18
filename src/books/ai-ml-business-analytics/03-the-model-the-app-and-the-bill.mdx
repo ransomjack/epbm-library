@@ -1,0 +1,173 @@
+---
+title: The Model, the App and the Bill
+kicker: Session 1, part 3
+order: 3
+source: "Session 1 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "Why the model is not the application, what tokens are, why the context window matters, the two ways to pay for an LLM, and how token economics decides whether an AI project survives scale. Part 3 of AI/ML and Business Analytics."
+takeaways:
+  - "The LLM is the engine; ChatGPT or Claude is the car. Interface, instructions, tools, memory and permissions live in the application."
+  - "Models read and bill in tokens, not words. Rule of thumb: 3 words make about 4 tokens."
+  - "The context window is the most the model can consider at once, and it is measured in tokens."
+  - "Chat plans charge per person per month. The API charges per token. One call is cheap; the bill is a volume problem."
+  - "Match the model to the task. The same job can cost a hundred times more on the wrong model."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Bars from '../../components/d/Bars.astro';
+import Decide from '../../components/d/Decide.astro';
+import TokenCalc from '../../components/d/TokenCalc.astro';
+
+## The model is not the application
+
+When you open ChatGPT, Claude or Gemini, you are not talking to a bare model. You are using an **application** built around a model. This distinction becomes the backbone of everything about agents later.
+
+**A Maruti engine on the workshop floor** won't take you to office. You need the car around it: steering, brakes, seats, a fuel tank, a dashboard. The LLM is the engine; the application is the car.
+
+| Layer around the model | What it does | Where you have already seen it |
+|---|---|---|
+| **1. Interface and uploads** | Lets you type, upload Excel files, PDFs, policies | "Compare policy one with policy two" |
+| **2. Extra instructions and history** | Hidden instructions from the provider, plus everything said so far | The chat remembers what you said ten messages ago |
+| **3. Retrieved information and tools** | Web search, running code, reading a company database | "Searching the web..." or "Analysing..." (often it is quietly writing and running a small program on your Excel file) |
+| **4. Permissions and rules** | Who can see what, what the system may do, approvals | Mostly invisible in consumer apps; central in company systems |
+
+**Memory** lives in the application too. Tell ChatGPT once "please don't use abbreviations", and a month later it still avoids them. The professor told exactly this story about himself. The application noticed an important preference and stored it (look under Settings and Memory in your own account).
+
+**The procurement example.** You issue a tender and receive ten proposals. The model can compare proposals. But the *application* has to deliver the right documents, protect confidential ones and control approvals. Sending a message to a vendor or moving a purchase forward needs a larger system with permissions.
+
+<div class="callout">
+<p class="callout-title">What you are really buying</p>
+
+When you "use an LLM", you are using an information system with an LLM as its engine. When you evaluate an AI product at work, evaluate the whole car (interface, data access, tools, memory, permissions and rules), not just which engine sits under the bonnet.
+
+</div>
+
+## Tokens: how words enter the model
+
+We talk to models in everyday language, yet a computer model can't work with words. **It only works with numbers.** Tokens are the bridge.
+
+| Text piece | Please | review | the | customer | complaint | . |
+|---|---|---|---|---|---|---|
+| **Token ID** | 101 | 205 | 12 | 877 | 1342 | 13 |
+
+The sentence is chopped into pieces and each piece gets an ID number (the IDs here are illustrative; every provider's tokeniser differs). The model works only with these numbers. The IDs are labels, not meaning. Meaning comes from embeddings, in the next chapter.
+
+**Words are not tokens.** Simple, common words are usually one token each: "I like to play" is four tokens. A long or rare word may be split: "unforgivable" might become *un + forgiv + able*, three tokens. Think of Lego: a common word is one brick; an unusual word is built from several smaller bricks.
+
+<div class="callout">
+<p class="callout-title">Rule of thumb</p>
+
+**3 words ≈ 4 tokens.** So 75 words is about 100 tokens, 1,500 words about 2,000 tokens, and 15,000 words about 20,000 tokens.
+
+</div>
+
+<div class="callout beyond">
+<p class="callout-title">Beyond the classroom</p>
+
+Text in many Indian languages, Hindi included, usually breaks into *more* tokens per word than English. The same message can cost more and fill the model's memory faster.
+
+</div>
+
+**Three reasons a manager must care about tokens:**
+
+1. **Words are not tokens.** Any estimate made in words will be off.
+2. **The context window is measured in tokens.** A model can only handle so many in one go.
+3. **You are billed in tokens.** API services charge for every token sent and every token generated.
+
+## The context window
+
+The **context** is everything the model can "see" while producing the current answer: the conversation so far plus any files uploaded. If a model's limit were 10,000 tokens, that's roughly 7,500 words. Once you hit it, something has to go: the application drops or summarises older material, because the window is fixed.
+
+**The study desk.** Your desk holds only so many open books. To open a new one, something must go back in the bag. Real context windows are now very large, so in casual chat you rarely hit the limit. But when you design company systems that feed long documents and long histories, the window becomes a hard constraint.
+
+<div class="callout trap">
+<p class="callout-title">Fitting is not the same as using</p>
+
+"It fits in the context window" doesn't mean "the model will use it correctly". Even when a long document fits, the model may overlook or mix up details buried inside it.
+
+</div>
+
+## Two ways to pay for intelligence
+
+**Door 1: the chat product.** You go to chatgpt.com or claude.ai and type. The provider runs the model *and* the application. You pay per person per month.
+
+| Plan | Indicative price | For |
+|---|---|---|
+| Free | $0 | Trying it out; lighter models, tight limits |
+| Individual paid | ~$20 a month | Regular professional use |
+| Power user | $100-200 a month | Heavy daily use: research, coding, long tasks |
+| Team / Business | ~$20-30 per user a month | Shared workspace, admin controls |
+| Enterprise | Negotiated | Security, single sign-on, data-handling terms |
+
+Even flat fees have limits: the "come back in a few hours" message. Behind the scenes, those limits are counted in tokens. Business and Enterprise plans matter whenever staff use company information, because of the data-handling terms.
+
+**Door 2: the API.** When *your software* calls the model, like the review program in chapter 1, every call is billed by tokens.
+
+<Fig title="An API call, and what you pay for" caption="Input and output tokens are often priced differently, per million tokens. Output usually costs several times more.">
+<Flow items={[
+  { t: 'Your program calls', s: 'Instructions plus documents, as tokens' },
+  { t: 'Model runs', s: 'Reads input tokens, generates a reply' },
+  { t: 'Reply returns', s: 'Generated tokens come back to your program' },
+  { t: 'You pay per token', s: 'Input and output, per million tokens', hl: true },
+]} />
+</Fig>
+
+It works like a **prepaid mobile recharge**. Top up your API account with $5; each call deducts its cost. After one call you might see $4.98: that call cost two cents.
+
+## Token economics: the same job, a hundred times the bill
+
+The professor's worked example. One call sends 15,000 words (about 20,000 tokens, or 0.02 million) and gets 15,000 words back.
+
+| Model | Input cost | Output cost | Per call | At 10,000 calls a day |
+|---|---|---|---|---|
+| gpt-6-astra ($10 / $50 per million) | $10 × 0.02 = $0.20 | $50 × 0.02 = $1.00 | **$1.20** (about ₹105) | **$12,000 a day** |
+| gpt-4o-mini ($0.15 / $0.60) | $0.15 × 0.02 = $0.003 | $0.60 × 0.02 = $0.012 | **$0.015** (about ₹1.30) | **$150 a day** |
+
+<Bars unit="US$ a day" rows={[
+  { label: 'gpt-6-astra', value: 12000, note: '$1.20 per call', mark: true },
+  { label: 'gpt-5.5', value: 7000, note: '$0.70 per call' },
+  { label: 'gpt-6.1-sol', value: 2400, note: '$0.24 per call' },
+  { label: 'gpt-5.4-mini', value: 1050, note: '$0.105 per call' },
+  { label: 'gpt-4o-mini', value: 150, note: '$0.015 per call' },
+]} />
+
+Prices are from the list shown in class (US$ per million tokens) and are only indicative; rupees use an illustrative ₹88 to the dollar. Now try it yourself.
+
+<TokenCalc />
+
+**What drives the bill:**
+
+| Driver | The trap | The lever |
+|---|---|---|
+| Length of prompts and documents | A precise 5,000-word prompt works, but used 10,000 times a day its cost wipes out the gains | Tight prompts; send only the documents needed |
+| Length of replies | Long answers billed at the expensive output rate | Cap the reply length; ask for concise formats |
+| Number of calls | A multi-step process may call the model many times per transaction | Design the workflow to avoid needless calls |
+| Model chosen | Using the most powerful model for everything | Match the model to the task |
+
+**Match the model to the task.** A hospital doesn't send its senior surgeon to take every patient's temperature. Simple jobs (tagging, sorting, short summaries) can run on a cheap model. Important jobs, like reading and classifying customer emails where a mistake has consequences, deserve a stronger one. Real company systems often use different models for different steps of the same workflow. The professor tests his programs on a mini model and switches to a premium one only where quality matters.
+
+<div class="callout">
+<p class="callout-title">Why pilots succeed and roll-outs stall</p>
+
+Cost is one of the biggest barriers to adopting agentic AI. The professor pointed to analyst reports (Gartner, McKinsey, BCG) that keep finding the same pattern: pilots look great, but the moment you scale across the company, the token bill shoots up. And with so much investor money inside the AI companies, expect pressure on prices to go up for companies, not down.
+
+</div>
+
+<div class="callout trap">
+<p class="callout-title">The price list is only part of the cost</p>
+
+The per-token price is only the variable cost. A batchmate asked about a defence client that wants the model on its own premises. That is possible, but far more expensive: hardware, data centre or cloud costs, licences and people. Never budget an AI system from the API price list alone.
+
+</div>
+
+<Decide q="An agent will read 8,000 supplier invoices a day and flag mismatches. Each call sends about 1,500 words. Which model strategy makes most sense?" options={[
+  { label: 'The most powerful model for every invoice. Quality matters most.', why: 'Most invoices are routine. Paying premium rates on every one multiplies the bill for little gain.' },
+  { label: 'A cheap model for the first pass; send only the unclear or high-value cases to a stronger model.', good: true, why: 'Match the model to the task. Routine reading on a cheap model, judgement on a better one. This is how real systems keep the volume problem in check.' },
+  { label: 'The cheapest model for everything, with no checks.', why: 'Cheap is fine for routine cases, but the hard ones deserve a stronger model or a person.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+Before approving any AI pilot, ask three questions. How many calls a day at full scale, not in the pilot? Roughly how many words go in and come out per call? Which model, and why that one? Multiply them out with the calculator above. If the number at full scale surprises anyone, better now than after launch.
+
+</div>

@@ -1,0 +1,48 @@
+---
+// API cost: words sent and received, calls a day, model price (US$ per million tokens, class price list).
+---
+<div class="calc" data-tokcalc>
+  <div class="calc-in">
+    <div class="seg" role="group" aria-label="Choose a model" data-models>
+      <button type="button" data-m="0.15,0.6" aria-pressed="false">gpt-4o-mini</button>
+      <button type="button" data-m="0.75,4.5" aria-pressed="false">gpt-5.4-mini</button>
+      <button type="button" data-m="2,10" aria-pressed="false">gpt-6.1-sol</button>
+      <button type="button" data-m="10,50" aria-pressed="true">gpt-6-astra</button>
+    </div>
+    <label class="ctl hl"><span>Words sent per call (prompt + documents)</span><input type="range" min="100" max="30000" step="100" value="15000" data-k="in" /><output data-o="in"></output></label>
+    <label class="ctl"><span>Words received per call (the answer)</span><input type="range" min="50" max="20000" step="50" value="15000" data-k="out" /><output data-o="out"></output></label>
+    <label class="ctl"><span>Calls per day</span><input type="range" min="0" max="12" step="1" value="9" data-k="calls" /><output data-o="calls"></output></label>
+    <div class="kv"><div><span>Tokens in / out (3 words ≈ 4 tokens)</span><b data-v="tok"></b></div><div><span>Price per million tokens (in / out)</span><b data-v="price"></b></div></div>
+    <p class="calc-cap">Prices from the class price list, in US$ per million tokens. Rupees at an illustrative ₹88 per dollar. Real prices change; check the provider.</p>
+  </div>
+  <div class="calc-out"><span>Cost per call</span><b data-v="call"></b><span class="calc-note" data-v="day"></span><span class="calc-sub" data-v="year"></span></div>
+</div>
+<script is:inline>
+(function () {
+  var callSteps = [1, 10, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  function usd(x) { return x < 0.01 ? '$' + x.toFixed(4) : x < 1 ? '$' + x.toFixed(3) : x < 100 ? '$' + x.toFixed(2) : '$' + Math.round(x).toLocaleString('en-IN'); }
+  function inr(x) { return x >= 1e7 ? '₹' + (x / 1e7).toFixed(2) + ' crore' : x >= 1e5 ? '₹' + (x / 1e5).toFixed(1) + ' lakh' : '₹' + Math.round(x).toLocaleString('en-IN'); }
+  document.querySelectorAll('[data-tokcalc]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var price = [10, 50];
+    var btns = root.querySelectorAll('[data-m]');
+    btns.forEach(function (b) { b.addEventListener('click', function () { btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); price = b.dataset.m.split(',').map(Number); run(); }); });
+    var q = function (k) { return root.querySelector('[data-k="' + k + '"]'); };
+    var set = function (k, v) { root.querySelector('[data-v="' + k + '"]').textContent = v; };
+    function run() {
+      var wi = +q('in').value, wo = +q('out').value, calls = callSteps[+q('calls').value];
+      var ti = wi * 4 / 3, to = wo * 4 / 3;
+      var c = ti / 1e6 * price[0] + to / 1e6 * price[1];
+      root.querySelector('[data-o="in"]').textContent = wi.toLocaleString('en-IN');
+      root.querySelector('[data-o="out"]').textContent = wo.toLocaleString('en-IN');
+      root.querySelector('[data-o="calls"]').textContent = calls.toLocaleString('en-IN');
+      set('tok', Math.round(ti).toLocaleString('en-IN') + ' / ' + Math.round(to).toLocaleString('en-IN'));
+      set('price', '$' + price[0] + ' / $' + price[1]);
+      set('call', usd(c));
+      set('day', usd(c * calls) + ' a day at ' + calls.toLocaleString('en-IN') + ' calls (' + inr(c * calls * 88) + ')');
+      set('year', 'About ' + inr(c * calls * 88 * 365) + ' a year. One call is cheap; the bill is a volume problem.');
+    }
+    root.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', run); }); run();
+  });
+})();
+</script>

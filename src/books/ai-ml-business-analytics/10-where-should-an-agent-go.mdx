@@ -1,0 +1,199 @@
+---
+title: Where Should an Agent Go?
+kicker: Session 3, part 1
+order: 10
+source: "Session 3 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "A company with three processes competing for an agent: invoice exceptions, warranty claims and HR queries. How to pick: agree the finish line, find where the time really goes, choose between automation, assistant and agent, and sort the work into three piles. Part 10 of AI/ML and Business Analytics."
+takeaways:
+  - "Slow, high-volume and painful is not the same as ready for an agent."
+  - "Agree the outcome and the owner first. 'Acknowledged' is not 'resolved'."
+  - "Find where the time goes. If 99% of the delay is waiting for people, making the 1% of work faster changes almost nothing."
+  - "Use the simplest tool that works: automation, then an assistant, then an agent."
+  - "Sort cases into piles: routine (automate), judgement (agent), human. Agents pay off when the judgement pile is large and cases can be handed to people midway."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Steps from '../../components/d/Steps.astro';
+import Bars from '../../components/d/Bars.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+import WaitCalc from '../../components/d/WaitCalc.astro';
+
+## From building agents to choosing where they belong
+
+By the end of Session 2 we knew what agents are and how they are built. Session 3 asked the harder, managerial question: **which process deserves an agent at all?** Vendors will demo impressive systems for almost anything. Senior people will believe agents can fix their problem. A company has limited money and attention, and someone has to decide.
+
+The professor's warning set the tone: a process can be slow, high-volume and painful, look like a perfect candidate, and still be the wrong place for an agent. Spend crores there and you get stuck halfway, with the bottleneck simply moved somewhere else.
+
+**The family car** that keeps stopping doesn't always need a new engine. Sometimes it's a blocked fuel filter. A good mechanic diagnoses first. This chapter and the next are about being that mechanic before signing the cheque for an "AI engine".
+
+<Fig title="The method, in order" caption="This chapter covers the first four steps. Chapter 11 covers the five gates and the business case.">
+<Steps items={[
+  { title: 'Finish line', body: 'What outcome do we want, and who owns it?' },
+  { title: 'Diagnosis', body: 'Where does the time actually go today?' },
+  { title: 'Right tool', body: 'Automation, assistant or agent?' },
+  { title: 'Three piles', body: 'How much of the work really needs judgement?' },
+  { title: 'Five gates', body: 'Is the organisation ready? All must pass.' },
+  { title: 'Business value', body: 'Is it worth the money over three to five years?' },
+]} />
+</Fig>
+
+## The case: three processes, one investment
+
+The class worked through a case about a company where vendors have demonstrated agentic systems and senior people believe agents can solve problems in three areas. Only one can realistically go first. Before discussion, the class poll was overwhelmingly **finance**, with a few votes for HR.
+
+**First, a quick primer on the three-way match.** When a company buys, say, 1,000 bolts, three documents are created, and the enterprise system (here, an ERP) checks automatically that they agree. When they don't, an **exception** is raised and a person has to sort it out.
+
+<Fig title="The three-way match" caption="Any mismatch in quantity or price between these three documents raises an exception.">
+<Flow items={[
+  { t: 'Purchase order', s: 'What we ordered: quantity and price' },
+  { t: 'Goods receipt', s: 'What the factory says actually arrived' },
+  { t: 'Supplier invoice', s: 'What the supplier billed' },
+  { t: 'Automatic match', s: 'All agree? If not: exception', hl: true },
+]} />
+</Fig>
+
+**At home:** you order 12 eggs online for ₹90 (the order), 10 arrive (the receipt), and the bill says 12 eggs, ₹96 (the invoice). Before you pay, you sort out which is right. Now multiply by thousands of invoices a year.
+
+| | Finance: invoice exceptions | Warranty claims | HR queries |
+|---|---|---|---|
+| **Volume** | 1.5 lakh invoices a year; 36,000 exceptions (24%, very high) | 9,000 claims a year; parts worth ₹80,000 to ₹6 lakh each | 60,000 queries a year at about ₹60 each: roughly ₹36 lakh a year |
+| **What happens** | Order, receipt and invoice don't match; analysts investigate and resolve | Service checks the complaint and serial number; quality checks for a manufacturing defect versus misuse; finance checks whether the warranty is still valid | Employees ask about leave, transfers, policies and more |
+| **Who owns it** | A controller, Mr. Iyer, with nine analysts | Nobody end to end | HR, with no single owner discussed |
+| **Visible pain** | Slow; early-payment discounts missed | Customers unhappy with delays; one claim stuck at 11 days | 80% routine and answerable from documents; 17% not yet examined; 3% can't be answered from existing material |
+
+On numbers alone, all three are big and all three look like they'd benefit. That's exactly why numbers alone aren't enough.
+
+## Step 1: agree the finish line
+
+| Process | The outcome we want |
+|---|---|
+| Finance | A correct, documented resolution of each invoice exception |
+| Warranty | An accurate, timely claim decision (approve or reject), communicated to the customer |
+| HR | An accurate resolution of the employee's query, **not just an acknowledgement** |
+
+The HR line matters. A system that replies "we've received your query" within a minute hasn't delivered the outcome. Speed of acknowledgement is not resolution.
+
+<div class="callout">
+<p class="callout-title">No finish line, no project</p>
+
+Unless the outcome is clear and agreed, you can't design an agentic system, and you can't measure whether it helped. Hiring a contractor to "improve the kitchen" guarantees an argument. "New modular cabinets, chimney fitted, done by 15 March" can be checked.
+
+</div>
+
+## Step 2: find where the time really goes
+
+**Finance: the work isn't slow; the waiting is.** Batchmates spotted the obvious first: a 24% exception rate is very high, and missed early-payment discounts are real money. One batchmate added the sharper point: very little time goes into the work itself; most goes into chasing and waiting for approvals. An analyst's sample of cases (not random, so only indicative) confirmed it. A resolution takes **6.2 working days**, about 6.2 × 8 × 60 = **2,976 minutes**. The analyst works on it for about **25 minutes**. That's **under 1%**.
+
+<WaitCalc />
+
+Now picture the typical vendor pitch: "the moment a supplier raises an issue, our agent reads it, does preliminary checks and drafts the email in under a minute. A person takes ten." You save nine minutes out of nearly 3,000. **Negligible.** Not useless, and fine if it fits the budget, but it doesn't touch the real problem. And if someone has to physically count stock at the factory, no agent can speed that up.
+
+**So why all the waiting?**
+
+| Cause | Example from the case | Does it need an agent? |
+|---|---|---|
+| Wrong person contacted | Invoice I63: reminders went to an old warehouse email list | No: correct the contact list |
+| No follow-up | One email sent, never chased | No: a simple program can send reminders |
+| Policy confusion | Two documents point to different prices; which applies? | Possibly: this one needs judgement |
+
+If the only problems are wrong contacts and missing follow-ups, fix the list and write a basic program that sends and chases the email: a few hours' work. Call it automation. **No agent needed**: cheaper, faster, less risky. An agent earns its place only where the work needs investigation and the path depends on what is found.
+
+**Warranty: no baseline, no conflict rule, no owner.**
+
+| Gap | Why it matters |
+|---|---|
+| How often are decisions wrong? Unknown | Slow and right is a different problem from slow and wrong. Without this data there's no benchmark |
+| How long is the typical wait? Unknown | One claim is stuck at 11 days, but is that normal or an outlier? Without a baseline you can't tell whether an agent helped |
+| 8% of claims: the dealer system and the ERP show different warranty end dates | Mismatches happen (an extension promised by email and never updated). The problem: **nobody has said what to do** when they disagree. If people don't know, the agent won't either |
+| No end-to-end owner | Service, quality and finance each touch the claim; nobody owns the decision. The 11-day case probably happened because of this |
+
+A batchmate pushed back: an agent could still handle the other 92% and flag the 8% faster than a person. The professor agreed: 8% isn't huge, and the agent can help with the 92%. But there still has to be a defined rule for conflicts. **"I don't know what to do" in the process becomes "I don't know what to do" in the agent.**
+
+**HR: access is the blocker.** 80% of HR queries are routine. But HR handles very sensitive data. A query that looks like a simple leave question may turn out to need **payroll**, **health** or **grievance** records. Is the agent allowed to see them? The proposal didn't say. If access isn't settled, the agent stops and waits for a person in most non-routine cases. You'll have sped up the first few steps and paid for an agent, while the bottleneck simply moves further down the line.
+
+## Step 3: automation, assistant or agent?
+
+Today, all three are sold as "agentic". For an invoice exception they look very different.
+
+| | Automation | Assistant | Agent |
+|---|---|---|---|
+| **How it works** | Fixed if-else rules | An LLM gathers and drafts; you decide and act | An LLM investigates, decides the next step, acts within limits |
+| **Invoice example** | If receipt quantity is less than the order, email the warehouse list and remind every 24 hours | Pulls the order, receipt and invoice, summarises the mismatch, drafts an email; you read it and press send | Finds a note that 200 of 1,000 units were held for quality inspection, works out the quality inspector is the right contact, asks, reads the reply, recommends |
+| **Who acts?** | The system, per the rules | You | The agent, as far as its autonomy allows |
+
+You use automation every day: an online form where ticking one box makes a new field appear. No AI, just if-else.
+
+<div class="callout">
+<p class="callout-title">The simplest tool that works</p>
+
+If automation works, use automation. If an assistant works (and in many cases it works perfectly well), use an assistant. Go agentic only where there is real scope and real benefit.
+
+</div>
+
+<Sort title="Try it: what does this problem need?" choices={['Automation', 'Assistant', 'Agent']} items={[
+  { text: 'Exceptions sit for days because nobody sends a reminder.', answer: 'Automation', why: 'A simple rule: send and re-send until there is a reply.' },
+  { text: 'Analysts spend 20 minutes per case reading three documents and writing the same kind of email.', answer: 'Assistant', why: 'Summarise and draft; the analyst checks and sends.' },
+  { text: 'Each case needs checking several systems, asking different people and changing direction as answers come in.', answer: 'Agent', why: 'The path depends on what is found. That is judgement.' },
+  { text: 'Reminders go to a warehouse email list that is two years out of date.', answer: 'Automation', why: 'Fix the list. No AI at all.' },
+]} />
+
+## Step 4: sort the work into three piles
+
+Exceptions don't all have the same difficulty. The professor sorted them into three piles, plus a fourth situation that matters most.
+
+| Pile | What it is | Who should handle it |
+|---|---|---|
+| **A: routine** | You know exactly what to do; a missing record or one reminder fixes it | Automation |
+| **B: judgement** | Needs investigation, reasoning and judgement; the path changes as evidence arrives | The agent's sweet spot |
+| **C: human** | Critical, risky or sensitive; don't attempt, send straight to a person | People |
+| **B turns into C** | Looks like a normal investigation, then turns critical halfway through | The agent must recognise it and hand over |
+
+**The hospital emergency desk.** A sprained ankle gets a standard protocol (A). Chest pain gets investigated (B). A road-accident victim goes straight to the surgeon (C). And the "acidity" patient who turns out to be having a heart attack must be escalated immediately (B to C).
+
+<Sort title="Try it: sort the invoice exceptions from the case" choices={['Pile A', 'Pile B', 'Pile C']} items={[
+  { text: 'I70: goods arrived; the warehouse entered the receipt two days late. One reminder, the receipt went in, the invoice matched.', answer: 'Pile A', why: 'One routine reminder fixed it.' },
+  { text: 'I63: reminders went to an old warehouse email list.', answer: 'Pile A', why: 'Fix the contact list.' },
+  { text: 'I24: billed 1,000; receipt showed 800; delivery note said 1,000; quality had held some units. Three departments gave three different explanations.', answer: 'Pile B', why: 'Needs investigation across people, and the path changes as answers arrive.' },
+  { text: 'I31: invoice price differed from the order; a contract change and a procurement email pointed to different prices.', answer: 'Pile B', why: 'Judgement: which agreement applies to this category?' },
+  { text: 'I42: a supplier\'s routine reply included new bank account details.', answer: 'Pile C', why: 'Possible fraud. Stop and verify separately, with a person.' },
+  { text: 'I51: two invoices with almost the same number, which turned out to cover two different shipments under one order.', answer: 'Pile C', why: 'Looked like a routine duplicate check (B) but turned critical mid-way; a senior analyst had to examine it. The classic B-to-C hand-over.' },
+]} />
+
+**What the pile sizes tell you:**
+
+| If... | Then... |
+|---|---|
+| Pile A is far bigger than B and C | Don't bother with agents. Build good automation; you'll see the benefit immediately |
+| Pile C is far bigger than the others | People must intervene anyway. An agent will only shift the bottleneck; don't spend the money |
+| Pile B is substantial, and the system reliably knows when to move B to C | An agentic candidate. (An agent can handle the odd Pile A case too) |
+
+The hand-over from B to C is critical. Mid-investigation, the agent discovers the customer has complained ten times this month and a director has called about it: it must stop and pass the case to a person at once.
+
+**The Pune pilot.** A pilot in Pune sorted 180 real invoice exceptions:
+
+<Bars rows={[
+  { label: 'Pile A: fixed by a missing record or one routine request', value: 48, note: '27%' },
+  { label: 'Pile B: checked several things, contacted different people, changed direction', value: 81, note: '45%', mark: true },
+  { label: 'Pile C: sent for human checks (possible duplicates, bank changes)', value: 51, note: '28%, of which 7 surfaced only mid-investigation' },
+]} />
+
+<div class="callout">
+<p class="callout-title">Finance has a real opportunity</p>
+
+A judgement pile of 45% is a genuine opening. Six example invoices aren't enough to decide anything, but domain knowledge plus the Pune sample says finance has a substantial Pile B. So agents are on the table here, subject to the gates in the next chapter.
+
+</div>
+
+<Decide q="A vendor's pitch: 'Our agent reads each supplier query and drafts the reply in 30 seconds instead of 10 minutes.' Your exceptions take 6 days, and analysts touch each one for 25 minutes. What do you ask first?" options={[
+  { label: 'How much does it cost per seat?', why: 'Price matters later. First find out whether the tool touches the real delay at all.' },
+  { label: 'Where do the 6 days go, and does your tool shorten the waiting, or only the 25 minutes of work?', good: true, why: 'If over 99% of the time is waiting for people, saving minutes of drafting barely moves the total. Diagnose first.' },
+  { label: 'Can it run on our ERP?', why: 'Compatibility matters, but it doesn\'t tell you whether the tool solves your problem.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+Pick the slowest process in your area. For ten recent cases, note two numbers: total elapsed time, and minutes someone actually worked on it. Then sort the same ten cases into piles A, B and C. In twenty minutes you'll know whether you need a reminder script, an assistant, an agent, or a conversation about who owns the process.
+
+</div>

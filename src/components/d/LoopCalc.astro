@@ -1,0 +1,57 @@
+---
+// Step through the laptop-purchase agent: reason, act, observe, with the task state it keeps.
+const steps = [
+  { tag: 'Goal', t: 'You hand over one goal', n: '"Find a supplier for 20 laptops. Stay in budget. Deliver before the training starts." No steps, just the outcome and its limits.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Nothing yet'], ['Found', '-'], ['Next', 'Read the quotations']] },
+  { tag: 'Reason + Act', t: 'Reads the three quotations', n: 'It compares prices and finds the cheapest valid-looking one: Supplier A, the L1.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Quotes compared'], ['Found', 'Supplier A is cheapest'], ['Next', 'Check the quote is still valid']] },
+  { tag: 'Observe', t: 'Problem: the L1 quote has expired', n: 'Nobody wrote a rule for this. In a fixed workflow, the system would be stuck or follow a pre-written rule. The agent has to decide.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Quotes compared'], ['Found', 'Supplier A quote expired'], ['Next', 'Decide what to do']] },
+  { tag: 'Reason + Act', t: 'Asks Supplier A if the price holds', n: 'It drafts an email. Whether it may also send it depends on the autonomy you gave it. Here a person approves the send.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Update requested from Supplier A'], ['Found', 'Supplier A quote expired'], ['Next', 'Wait for the reply']] },
+  { tag: 'Waiting', t: 'The loop pauses', n: 'Waiting is one of the three ways a loop stops. The task state is saved, so nothing is lost if the reply takes a day.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Update requested (not yet received)'], ['Found', 'Supplier A quote expired'], ['Next', 'Resume when the reply arrives']] },
+  { tag: 'Observe', t: 'Reply: price holds, but only 12 of 20 in stock', n: 'The rest would come later - after the training starts. The reply becomes new evidence.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Supplier A replied'], ['Found', 'A: price holds, only 12 of 20 now'], ['Next', 'Split the order, or try Supplier B?']] },
+  { tag: 'Reason', t: 'Weighs the options', n: 'Split 12 + 8 across suppliers, or buy all 20 from L2 at a slightly higher price? The training needs all 20 on time.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Options compared'], ['Found', 'L2 can deliver all 20 on time, slightly dearer'], ['Next', 'Recommend']] },
+  { tag: 'Ask a person', t: 'Recommends L2, with reasons', n: 'It sends the recommendation and the supplier\'s email to a human for approval. The consequential call stays with a person.',
+    mem: [['Goal', '20 laptops, in budget, by the deadline'], ['Done', 'Recommendation sent for approval'], ['Found', 'L2: full delivery on time'], ['Next', 'Place order once approved']] },
+];
+---
+<div class="sf loop" data-sf>
+  <div class="sf-nav" role="group" aria-label="Choose a step">
+    {steps.map((s, i) => <button type="button" data-go={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`Step ${i + 1}: ${s.t}`}>{i + 1}</button>)}
+  </div>
+  {steps.map((s, i) => (
+    <section class="sf-step" data-step={i}>
+      <div class="sf-head"><span class="sf-k">Step {i + 1} · {s.tag}</span><b>{s.t}</b><p>{s.n}</p></div>
+      <div class="kv">{s.mem.map(([k, v]) => <div><span>{k}</span><b>{v}</b></div>)}</div>
+    </section>
+  ))}
+  <p class="calc-cap">The boxes are the agent's task memory: what it must remember to carry on from one step to the next.</p>
+  <div class="sf-ctrl"><button type="button" data-prev>← Previous</button><button type="button" data-next>Next →</button></div>
+</div>
+<style>
+  .loop .kv b{font-size:14px;line-height:1.35}
+  .loop .calc-cap{margin:10px 0 0}
+</style>
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-sf]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1'; root.classList.add('js');
+    var steps = root.querySelectorAll('.sf-step'), btns = root.querySelectorAll('[data-go]'), i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      steps.forEach(function (s, k) { s.hidden = k !== i; });
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+      root.querySelector('[data-prev]').disabled = i === 0;
+      root.querySelector('[data-next]').disabled = i === steps.length - 1;
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.go); }); });
+    root.querySelector('[data-prev]').addEventListener('click', function () { show(i - 1); });
+    root.querySelector('[data-next]').addEventListener('click', function () { show(i + 1); });
+    show(0);
+  });
+})();
+</script>

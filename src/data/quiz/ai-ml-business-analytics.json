@@ -1,0 +1,1915 @@
+{
+  "title": "Practice questions",
+  "sections": [
+    {
+      "name": "Session 1: How a language model learns",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "A bank model says \"this customer has an 80% chance of leaving.\" Another system drafts a personalised retention email. Which is correct?",
+          "options": [
+            "Both are generative AI",
+            "The first is predictive AI, the second is generative AI",
+            "The first is generative AI, the second is predictive AI",
+            "Both are predictive AI"
+          ],
+          "answer": 1,
+          "why": "Predictive AI produces a score or label that tells you where to look. Generative AI creates new content - here, the email that acts on that score."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why did the professor argue the AI industry must move towards agentic AI?",
+          "options": [
+            "Chat apps are technically obsolete",
+            "Agents are cheaper to train than LLMs",
+            "Productivity gains from individual and copilot subscriptions cannot generate the revenues investors expect",
+            "Governments require it"
+          ],
+          "answer": 2,
+          "why": "The professor's point: $20 seats and copilot licences cannot generate the revenue investors expect. The money has to come from automating whole workflows - which is what agents do."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"Intelligence as a service\" best describes:",
+          "options": [
+            "Hiring AI consultants",
+            "A program sending part of its work to an LLM via API and paying per use",
+            "Buying GPUs for on-premise AI",
+            "Using a chatbot on a website"
+          ],
+          "answer": 1,
+          "why": "Like buying electricity from the grid, your program plugs into someone else's model, sends it part of the work, and pays per unit used (tokens)."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The word \"large\" in \"large language model\" mainly refers to:",
+          "options": [
+            "The length of answers it can write",
+            "The number of parameters - internal values adjusted during training",
+            "The size of the company that built it",
+            "The number of languages it supports"
+          ],
+          "answer": 1,
+          "why": "'Large' is about parameters - the internal values tuned during training. Frontier models have hundreds of billions of them."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In supervised learning, Y = f(X). What is true of f?",
+          "options": [
+            "It is unknown and discovered by an algorithm from lots of data",
+            "It is the same for every problem",
+            "It is written by programmers",
+            "It is always linear"
+          ],
+          "answer": 0,
+          "why": "We do not know f in advance. We feed the algorithm lots of examples and it discovers the (usually non-linear) relationship between X and Y."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Using a window of four words, how many training rows does \"I saw him walking down the street.\" (with the full stop as a token) produce?",
+          "options": [
+            "7",
+            "4",
+            "2",
+            "8"
+          ],
+          "answer": 1,
+          "why": "Four words in, one word out, then slide along: the rows predict 'down', 'the', 'street' and '.' - four rows from one sentence."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A model trained only on next-word prediction answers \"What is the capital of India?\" with \"What is the currency of the USA?\". Why?",
+          "options": [
+            "Its context window was full",
+            "It is a foundation model that continues text but has not been instruction-tuned",
+            "It was trained on wrong facts",
+            "Its temperature was too high"
+          ],
+          "answer": 1,
+          "why": "A foundation model only continues text. On a quiz page the next line after a question was another question, so that is what it produces - it has not yet been taught to answer."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the correct order of stages in building a working LLM?",
+          "options": [
+            "RLHF, instruction tuning, foundation model",
+            "Foundation model, RLHF, instruction tuning",
+            "Instruction tuning, foundation model, RLHF",
+            "Foundation model, instruction tuning, RLHF"
+          ],
+          "answer": 3,
+          "why": "First learn language (foundation model), then learn to follow instructions (instruction tuning), then learn which answers humans prefer (RLHF)."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In RLHF, what do the human raters do?",
+          "options": [
+            "Score or rank alternative responses so the model learns to maximise that score",
+            "Write the model's code",
+            "Label tokens with IDs",
+            "Choose the temperature"
+          ],
+          "answer": 0,
+          "why": "Raters score or rank alternative answers. The algorithm learns to maximise that score, which pushes it towards helpful, honest and harmless replies."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why is a foundation model called \"foundation\"?",
+          "options": [
+            "It can only be used by governments",
+            "One model trained on broad data serves as the base for many different tasks",
+            "It was the first AI model ever built",
+            "It stores a database of facts"
+          ],
+          "answer": 1,
+          "why": "It is a common starting point: one model that can summarise, translate, classify, draft and more, instead of one model per task."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Where does an LLM's \"knowledge\" actually live?",
+          "options": [
+            "In the tokeniser",
+            "In a database table of facts",
+            "Spread across the values of its parameters",
+            "In the user's chat history"
+          ],
+          "answer": 2,
+          "why": "Knowledge is spread across hundreds of billions of parameter values, like skill in muscle memory, which is why one fact cannot simply be looked up and corrected."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Your phone keyboard suggesting the next word is closest to which idea?",
+          "options": [
+            "An agentic loop",
+            "Next-word prediction, the core task of an LLM",
+            "RLHF",
+            "Retrieval-augmented generation"
+          ],
+          "answer": 1,
+          "why": "An LLM is that same autocomplete idea scaled up to internet-sized training data."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In instruction tuning, what changes compared with pre-training?",
+          "options": [
+            "The model stops predicting words",
+            "Humans score each answer",
+            "The training data: the \"next words\" are now always good answers to instructions",
+            "The number of parameters doubles"
+          ],
+          "answer": 2,
+          "why": "It is still next-word prediction underneath; only the data changes to instruction-and-answer pairs. Human scoring is RLHF."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why do so few companies build frontier models?",
+          "options": [
+            "Models cannot be trained in India",
+            "Governments forbid it",
+            "All three training stages are extremely expensive",
+            "The idea is secret"
+          ],
+          "answer": 2,
+          "why": "Pre-training, instruction tuning and RLHF together cost so much that only a handful of companies can do it; the barrier is cost, not the idea."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What does RLHF train the model to maximise?",
+          "options": [
+            "The number of tokens it reads",
+            "The length of its answers",
+            "The score human raters give its answers",
+            "Its number of parameters"
+          ],
+          "answer": 2,
+          "why": "Raters score alternative answers and the model learns to produce the kind people prefer: helpful, honest, harmless."
+        }
+      ]
+    },
+    {
+      "name": "Session 1: Tokens, cost and the application",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "Which of these belongs to the MODEL rather than to the application around it?",
+          "options": [
+            "Document upload interface",
+            "Web-search tool",
+            "The learnt parameter values",
+            "Permissions and approval rules"
+          ],
+          "answer": 2,
+          "why": "The parameter values are the model itself. The interface, tools, memory and permissions are the application built around it."
+        },
+        {
+          "tag": "MCQ",
+          "q": "About how many tokens are 1,500 English words?",
+          "options": [
+            "1,125",
+            "1,500",
+            "2,000",
+            "4,500"
+          ],
+          "answer": 2,
+          "why": "Rule of thumb: 3 words = about 4 tokens. So 1,500 words x 4/3 = about 2,000 tokens."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"Unforgivable\" may be processed as un + forgiv + able. This shows that:",
+          "options": [
+            "One word can be several tokens",
+            "Tokens carry meaning by their ID",
+            "Each letter is a token",
+            "Long words are ignored"
+          ],
+          "answer": 0,
+          "why": "Common words are usually one token, but longer or rarer words are broken into pieces - like a Lego model built from several bricks."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The context window is measured in:",
+          "options": [
+            "Pages",
+            "Tokens",
+            "Words",
+            "Characters"
+          ],
+          "answer": 1,
+          "why": "Both the context limit and the bill are counted in tokens, not words or pages."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A call sends 40,000 input tokens and receives 10,000 output tokens. Prices: $2 per million input, $10 per million output. Cost?",
+          "options": [
+            "$0.50",
+            "$0.10",
+            "$0.18",
+            "$1.20"
+          ],
+          "answer": 2,
+          "why": "Input: 40,000 / 1,000,000 x $2 = $0.08. Output: 10,000 / 1,000,000 x $10 = $0.10. Total = $0.18."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the class worked example, why does the same job cost $12,000 a day on one model and $150 a day on another?",
+          "options": [
+            "Per-token prices differ by orders of magnitude, multiplied by 10,000 calls",
+            "One model uses more words",
+            "Different context windows",
+            "Chat plans are cheaper than APIs"
+          ],
+          "answer": 0,
+          "why": "Per call, one model costs $1.20 and the other $0.015. Multiply each by 10,000 calls a day and the gap becomes $12,000 vs $150."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which is the best practice for controlling API cost in an enterprise workflow?",
+          "options": [
+            "Always use the most powerful model",
+            "Use long prompts to avoid errors",
+            "Match the model to the task and keep prompts and outputs tight",
+            "Increase temperature"
+          ],
+          "answer": 2,
+          "why": "Use cheap models for simple steps and premium ones only where quality matters, and keep prompts and replies short. Volume, not a single call, drives the bill."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A program, not a person, sends 5,000 support tickets a day to a model. How is this usually paid for?",
+          "options": [
+            "A flat monthly fee per person",
+            "Per token through the API",
+            "Per ticket, at a fixed rate set by law",
+            "It is free"
+          ],
+          "answer": 1,
+          "why": "When software calls the model, every call is billed by tokens sent and received."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What usually costs more per million: input tokens or output tokens?",
+          "options": [
+            "Input",
+            "Output",
+            "Neither is charged",
+            "They are always equal"
+          ],
+          "answer": 1,
+          "why": "In the class price list, output was several times the input price (for example $10 in vs $50 out), so long answers are expensive."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A 10,000-token context window holds roughly how many English words?",
+          "options": [
+            "10,000",
+            "2,500",
+            "7,500",
+            "13,300"
+          ],
+          "answer": 2,
+          "why": "At 3 words to 4 tokens, 10,000 tokens is about 7,500 words."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which is part of the application rather than the model?",
+          "options": [
+            "The parameters learnt in training",
+            "The ability to predict the next word",
+            "Remembering a preference you stated a month ago",
+            "The meaning captured in embeddings"
+          ],
+          "answer": 2,
+          "why": "Memory is stored and brought back by the application around the model."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why might the same message in Hindi cost more than in English?",
+          "options": [
+            "Models cannot read Hindi",
+            "It usually breaks into more tokens per word",
+            "It needs a bigger context window by law",
+            "Hindi is charged at a premium rate"
+          ],
+          "answer": 1,
+          "why": "Many non-English languages are split into more tokens per word, so the same message uses more tokens and money."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A pilot cost ₹40,000 a month. Why might the full roll-out cost far more than expected?",
+          "options": [
+            "Vendors double prices after pilots by contract",
+            "Pilots use better models",
+            "Token costs scale with the number of calls, and roll-out multiplies the volume",
+            "Pilots are not billed"
+          ],
+          "answer": 2,
+          "why": "One call is cheap; the bill is a volume problem. Analyst reports keep finding costs shoot up at scale."
+        }
+      ]
+    },
+    {
+      "name": "Session 1: Meaning, generation and temperature",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "Embeddings allow an LLM to:",
+          "options": [
+            "Count tokens for billing",
+            "Represent meaning as numbers so similar words or texts sit close together",
+            "Search the web",
+            "Store the conversation across sessions"
+          ],
+          "answer": 1,
+          "why": "Embeddings turn words and texts into lists of numbers placed so that similar meanings sit close together - a map of meaning."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A system matches \"My machine has stopped working\" to \"equipment malfunction\" rather than \"travel reimbursement\". This is mainly due to:",
+          "options": [
+            "Keyword matching",
+            "Embeddings",
+            "RLHF",
+            "Temperature"
+          ],
+          "answer": 1,
+          "why": "The two phrases share no words, but 'machine' and 'equipment' sit close together in embedding space, so the system knows they mean the same thing."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Text embeddings of a travel policy are most useful for:",
+          "options": [
+            "Finding the policy passages most related to an employee's question",
+            "Making the model more creative",
+            "Reducing the number of parameters",
+            "Speeding up training"
+          ],
+          "answer": 0,
+          "why": "Text embeddings let a system find the policy passages closest in meaning to a question, even if the wording differs. This is the basis of RAG."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why can the same prompt produce different answers each time?",
+          "options": [
+            "The model is retrained after every prompt",
+            "The context window resets",
+            "The model samples the next word from a probability distribution instead of always picking the top word",
+            "Tokens change every time"
+          ],
+          "answer": 2,
+          "why": "The model does not always pick the top word; it samples from likely candidates according to their probabilities. So the same prompt can take different paths."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Setting temperature close to 0 makes the output:",
+          "options": [
+            "Longer",
+            "Guaranteed correct",
+            "More predictable and less creative",
+            "More creative and varied"
+          ],
+          "answer": 2,
+          "why": "Low temperature makes the most likely words dominate, so the output is consistent and less creative. It does not make the answer more correct."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Probabilities: beside 0.20, down 0.15, up 0.12, along 0.10. Using the class illustration of top-p = 0.5, which words are eligible?",
+          "options": [
+            "beside, down, up, along",
+            "beside, down, up",
+            "beside only",
+            "All words"
+          ],
+          "answer": 1,
+          "why": "Add up from the top: 0.20, 0.35, 0.47 - all within 0.5. Adding 'along' takes the total to 0.57, past the cut-off, so only three words are eligible."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the common practice with temperature and top-p?",
+          "options": [
+            "Fix temperature at 2 and tune top-p",
+            "Fix top-p (usually 1) and tune temperature",
+            "Change both together",
+            "Neither can be changed"
+          ],
+          "answer": 1,
+          "why": "Moving two levers at once makes behaviour hard to control, so the usual practice is to leave top-p at 1 and adjust temperature only."
+        },
+        {
+          "tag": "MCQ",
+          "q": "How does temperature differ from the weights of an LLM?",
+          "options": [
+            "Temperature is one of the weights",
+            "Weights produce the next-token probabilities; temperature reshapes those probabilities before a word is picked",
+            "Temperature is set during training; weights at the time of use",
+            "Both change every time you send a prompt"
+          ],
+          "answer": 1,
+          "why": "The weights are learnt in training and turn the input into probabilities. Temperature is a setting applied afterwards that squeezes or flattens them."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Lowering the temperature towards 0 will:",
+          "options": [
+            "Make the answer more accurate",
+            "Increase the number of words considered",
+            "Retrain the model",
+            "Narrow the set of likely words, making output more conventional"
+          ],
+          "answer": 3,
+          "why": "Fewer words stay in the running, so the output is predictable - but not necessarily correct."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What does attention let a model do?",
+          "options": [
+            "Search the web",
+            "Pay for fewer tokens",
+            "Remember past chats",
+            "Adjust a word's meaning using the words around it"
+          ],
+          "answer": 3,
+          "why": "Attention turns the same starting embedding of \"bank\" into the right meaning in \"river bank\" vs \"bank loan\"."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A company policy assistant shows the passage it used for each answer. Why is that valuable?",
+          "options": [
+            "It lowers the temperature",
+            "The answer can be checked against its source",
+            "It removes the need for embeddings",
+            "It makes the answer longer"
+          ],
+          "answer": 1,
+          "why": "An answer with its source attached can be verified; one without is a fluent guess."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the EV slogan example, why did \"Drive\" lead to \"Drive the future\"?",
+          "options": [
+            "Once drawn, each word becomes context that shapes the next pick",
+            "The model searched the web",
+            "Temperature was set to 2",
+            "The model was told the slogan in advance"
+          ],
+          "answer": 0,
+          "why": "Early words steer everything that follows, because the growing text is the input for the next prediction."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which situation calls for a higher temperature?",
+          "options": [
+            "Extracting dates from contracts",
+            "Brainstorming twenty taglines for a new product",
+            "Classifying invoices",
+            "Applying the leave policy"
+          ],
+          "answer": 1,
+          "why": "Creative brainstorming benefits from varied, unusual word choices. Policy and extraction tasks want consistency."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Top-p is set to 1. What does that mean?",
+          "options": [
+            "Only the top word can be chosen",
+            "No word is cut off by the running-total rule",
+            "The answer will be one word long",
+            "The model is fully deterministic"
+          ],
+          "answer": 1,
+          "why": "At 1, nothing is cut; temperature alone shapes the choice. This is the common practice."
+        }
+      ]
+    },
+    {
+      "name": "Session 1: Hallucination, memory and first agents",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "An LLM lists ten journal papers; one has a real author and journal but does not exist. The root cause is:",
+          "options": [
+            "A small context window",
+            "Poor RLHF raters",
+            "A low temperature",
+            "The model generates plausible next words with no built-in check of truth"
+          ],
+          "answer": 3,
+          "why": "The model writes one plausible word after another. Nothing in that process checks whether the paper exists, so a fluent fake can appear."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A system is correct in 990 of 1,000 cases. Why is it still hard to deploy autonomously?",
+          "options": [
+            "You cannot know in advance which 10 cases will be wrong",
+            "99% is too low for any use",
+            "It will be wrong more often over time",
+            "It cannot handle 1,000 cases"
+          ],
+          "answer": 0,
+          "why": "You cannot pre-screen failures you cannot predict. If you knew which 10 cases would fail, you could route them to humans upfront - but you do not."
+        },
+        {
+          "tag": "MCQ",
+          "q": "You upload a file at 7 AM and at noon in the same chat ask the model to turn it into slides. The file is available because it is in the:",
+          "options": [
+            "Model parameters",
+            "Training data",
+            "Tokeniser",
+            "Context"
+          ],
+          "answer": 3,
+          "why": "Files you upload stay 'on the desk' (in the context) for the session, so the model can use them hours later in the same chat."
+        },
+        {
+          "tag": "MCQ",
+          "q": "ChatGPT shows \"Updating memory\" and next week formats your tender comparison the same way. This is:",
+          "options": [
+            "RLHF",
+            "Application memory bringing a stored preference back into context",
+            "Retraining the model",
+            "A larger context window"
+          ],
+          "answer": 1,
+          "why": "The application saved your preference and brings it back into the context in later chats. The model itself was not retrained."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The car-wash example (\"walk 300 m to wash my car\") shows that:",
+          "options": [
+            "Temperature was too high",
+            "The context window was full",
+            "Models cannot do maths",
+            "A model can be brilliant at hard problems and still miss something a child would get"
+          ],
+          "answer": 3,
+          "why": "It said \"walk\", forgetting the car must go too. Right and wrong answers can sound equally confident."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which is the most effective way to stop an assistant inventing delivery dates?",
+          "options": [
+            "Ask it politely not to",
+            "Lower the temperature to 0",
+            "Give it the real order data and block drafts containing dates not in the record",
+            "Use a longer prompt"
+          ],
+          "answer": 2,
+          "why": "Ground it in the data and add an automatic check on the risky part. Low temperature alone does not create truth."
+        },
+        {
+          "tag": "MCQ",
+          "q": "By default, what may consumer chat apps do with your conversations?",
+          "options": [
+            "Publish them",
+            "Nothing at all",
+            "Sell them to advertisers by law",
+            "Use them to train future models unless you switch that setting off"
+          ],
+          "answer": 3,
+          "why": "The class heard that consumer chats may be used for training by default; business plans usually have different terms."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the procurement week example, what must the system do on Friday?",
+          "options": [
+            "Start the process again",
+            "Send all quotes to the CEO",
+            "Bring back everything that happened since Monday to answer \"what is the status?\"",
+            "Ask \"which order?\""
+          ],
+          "answer": 2,
+          "why": "Without memory of Monday to Thursday, the system is of very limited use."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"The slow part has moved from doing to verifying\" refers to:",
+          "options": [
+            "Tokens being expensive",
+            "Slow internet",
+            "AI doing the work fast while people must now check its output",
+            "Slow computers"
+          ],
+          "answer": 2,
+          "why": "AI writes in two days what took a month, but nobody can be sure it is right, so review becomes the bottleneck."
+        }
+      ]
+    },
+    {
+      "name": "Session 2: What makes an agent",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "Which best distinguishes an agent from a copilot?",
+          "options": [
+            "An agent only answers questions",
+            "An agent is given a goal and plans, uses tools and takes actions to achieve it",
+            "An agent has no memory",
+            "An agent uses a bigger model"
+          ],
+          "answer": 1,
+          "why": "A copilot helps with a task you give it. An agent is given a goal, then plans, uses tools and takes action until the goal is met."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In agentic AI, a \"tool\" is technically:",
+          "options": [
+            "A hardware device",
+            "A function in a program that the LLM decides when to call",
+            "A prompt template",
+            "A type of embedding"
+          ],
+          "answer": 1,
+          "why": "A tool is just a function someone has written, such as web_search(query). The LLM decides when to call it."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Increasing an agent's autonomy generally means:",
+          "options": [
+            "Less design effort and lower risk",
+            "More design effort and lower risk",
+            "Less design effort and higher risk",
+            "No change in risk"
+          ],
+          "answer": 2,
+          "why": "With more autonomy you write fewer rules (less effort), but the agent's own judgement now decides more steps (more risk)."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"Resolve this complaint within policy\" is an instruction typical of:",
+          "options": [
+            "An agent",
+            "A chatbot",
+            "An assistant",
+            "A search engine"
+          ],
+          "answer": 0,
+          "why": "It gives a goal with limits, not a question or a single task. The agent plans the steps itself."
+        },
+        {
+          "tag": "MCQ",
+          "q": "When does an agent's work end?",
+          "options": [
+            "After a fixed number of steps",
+            "As soon as it answers",
+            "When the work is done, or it must stop or ask a person",
+            "When it hands you a draft"
+          ],
+          "answer": 2,
+          "why": "A chatbot ends when it answers; an agent ends when the goal is achieved or it must wait or seek approval."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which set lists the four ingredients of an agentic system?",
+          "options": [
+            "Goal, reasoning, tools, memory",
+            "Data, model, GPU, interface",
+            "Prompt, temperature, top-p, tokens",
+            "Planning, coding, testing, deploying"
+          ],
+          "answer": 0,
+          "why": "An agent needs a goal with limits, the ability to reason, tools to act and memory to carry progress."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the laptop example, the cheapest quote has expired and no rule covers it. The agent asks the supplier if the price holds. This shows:",
+          "options": [
+            "The agent deciding the next step in a situation nobody pre-coded",
+            "Classic procurement automation",
+            "A guardrail failing",
+            "Prompt injection"
+          ],
+          "answer": 0,
+          "why": "Automation follows pre-written if-else rules. Here the situation emerged and the agent chose what to do."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The three stages of the agentic loop are:",
+          "options": [
+            "Ask, answer, close",
+            "Reason, act, observe",
+            "Input, process, output",
+            "Plan, code, test"
+          ],
+          "answer": 1,
+          "why": "Decide the next step, take it, read the result as new evidence - and repeat."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The agentic loop stops when the agent is:",
+          "options": [
+            "Done, waiting, or asking a person",
+            "Finished three cycles",
+            "Told the temperature",
+            "Out of tokens only"
+          ],
+          "answer": 0,
+          "why": "Those are the three end states shown in class."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A system where software sets the sequence and the LLM only summarises quotes is:",
+          "options": [
+            "An LLM inside a workflow",
+            "An orchestrator",
+            "A fully autonomous agent",
+            "A fixed workflow with no LLM"
+          ],
+          "answer": 0,
+          "why": "The designer's rules decide the route; the model does one task inside it."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Moving from a fixed workflow to a full agent generally means:",
+          "options": [
+            "More autonomy, more risk and less human intervention",
+            "Less autonomy and less risk",
+            "No change in risk",
+            "More design rules"
+          ],
+          "answer": 0,
+          "why": "The model decides more, so it can be faster with fewer approvals - but its mistakes can cost more."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Since vendors label all three system types \"agentic\", what should a buyer ask?",
+          "options": [
+            "Who decides the next step",
+            "Which LLM brand is used",
+            "How many parameters it has",
+            "Whether it uses markdown"
+          ],
+          "answer": 0,
+          "why": "That answer reveals what the system really is, how risky it is and what governance it needs."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A chatbot's job ends when it answers. When does an agent's job end?",
+          "options": [
+            "When the user logs off",
+            "After one tool call",
+            "After ten minutes",
+            "When the work is done, or it must wait or ask a person"
+          ],
+          "answer": 3,
+          "why": "An agent pursues a goal, so it stops only when the goal is met, it is waiting, or it needs a person."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"Not a list of steps, but a goal with limits.\" What does this describe?",
+          "options": [
+            "A guardrail",
+            "A spreadsheet",
+            "Automation",
+            "An agentic system"
+          ],
+          "answer": 3,
+          "why": "You state the outcome and the boundaries; the system chooses the steps."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the laptop example, what happened after the supplier replied \"only 12 of 20 in stock\"?",
+          "options": [
+            "The agent placed the order for 12",
+            "The agent stopped working",
+            "The agent weighed splitting the order against buying all 20 from L2",
+            "The agent cancelled the training"
+          ],
+          "answer": 2,
+          "why": "The reply was new evidence; the agent reasoned again about the options before recommending L2."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the main difference between procurement automation and a procurement agent?",
+          "options": [
+            "Automation uses AI; agents do not",
+            "Automation follows steps written in advance; an agent decides when something unexpected happens",
+            "Agents are cheaper",
+            "There is no difference"
+          ],
+          "answer": 1,
+          "why": "In automation every step is pre-coded. In the agentic version, the situation emerges and the agent decides."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A batchmate said industry prefers deterministic workflows. What was the professor's response?",
+          "options": [
+            "He said agents are always cheaper",
+            "He agreed for clear processes, but noted that only replacement, not assistance, justifies the AI industry's spending",
+            "He disagreed completely",
+            "He said workflows are obsolete"
+          ],
+          "answer": 1,
+          "why": "Assistance is a tens-of-billions market; the trillion-dollar figures need agents that replace work. That tension will play out over the next few years."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which is an example of narrow discretion for an agent?",
+          "options": [
+            "Letting the agent rewrite eligibility rules",
+            "Letting the agent approve all payments",
+            "Removing all human approvals",
+            "Keeping eligibility rules fixed and letting the agent investigate missing information"
+          ],
+          "answer": 3,
+          "why": "Autonomy can be set step by step: fixed rules where they work, judgement only where it adds value."
+        }
+      ]
+    },
+    {
+      "name": "Session 2: Building agents, tools and memory",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "The control layer is best described as:",
+          "options": [
+            "The specialist that does the work",
+            "The training data",
+            "The project manager that runs the loop and enforces limits",
+            "The user interface"
+          ],
+          "answer": 2,
+          "why": "It builds context, reads tool requests, checks permissions, runs tools, tracks progress and decides to continue, stop or ask."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is an orchestrator?",
+          "options": [
+            "A type of embedding",
+            "A lead agent that splits the goal, assigns specialists and combines their results",
+            "A tool for sending emails",
+            "The human approver"
+          ],
+          "answer": 1,
+          "why": "Like a wedding planner coordinating the caterer, decorator and photographer."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The main cost of using many specialist agents is:",
+          "options": [
+            "They need no tools",
+            "They cannot work in parallel",
+            "More model calls, handoffs and places to fail",
+            "They cannot use memory"
+          ],
+          "answer": 2,
+          "why": "Specialists focus and work in parallel, but complexity and cost rise - so start simple."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which is NOT one of the three ways agents are built today?",
+          "options": [
+            "Visual no-code/low-code builders",
+            "Retraining the model from scratch for each task",
+            "Natural-language agent builders",
+            "Code frameworks such as LangGraph"
+          ],
+          "answer": 1,
+          "why": "Agents are built around existing models using natural language, visual builders or frameworks - not by retraining the model."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the billing-dispute demo, why was Gmail connected?",
+          "options": [
+            "To lower the temperature",
+            "To store the invoices",
+            "To send refunds automatically",
+            "Because emails may contain promises the contract records do not show"
+          ],
+          "answer": 3,
+          "why": "The contract may say the charge is right, but someone may have promised otherwise by email - so the agent must read both."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why are skill files used for complex business processes?",
+          "options": [
+            "To make the model larger",
+            "Long, overlapping instructions confuse the model; separate, clearly described skills let it pick the right one",
+            "To reduce token prices",
+            "To replace memory"
+          ],
+          "answer": 1,
+          "why": "Each sub-process gets its own instructions with a precise description, and the model chooses by reading the descriptions."
+        },
+        {
+          "tag": "MCQ",
+          "q": "An agent saves \"start every billing report with a Manager's brief\" and uses it days later. This is:",
+          "options": [
+            "A long-term preference stored in memory",
+            "Task state",
+            "Retraining",
+            "A guardrail"
+          ],
+          "answer": 0,
+          "why": "Preferences are long-term memory that the application brings back into context."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the fixed n8n travel workflow, what does the guardrail do?",
+          "options": [
+            "Writes the itinerary",
+            "Approves payments",
+            "Lets only travel-related requests through",
+            "Searches for flights"
+          ],
+          "answer": 2,
+          "why": "It blocks irrelevant requests such as jokes or maths; failed ones go to a human or end."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why did the flight agent use Google search while the itinerary agent did not?",
+          "options": [
+            "Itineraries are illegal to search",
+            "Flights need current data the model's training may lack",
+            "The guardrail required it",
+            "Search is cheaper than the LLM"
+          ],
+          "answer": 1,
+          "why": "Training data may list flights that no longer run. The itinerary agent answered from training data only."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What changed between the two n8n demos?",
+          "options": [
+            "Web search was banned",
+            "A coordinator agent, not a fixed classifier, decided which specialist to call and in what order",
+            "The guardrail was removed",
+            "The LLM provider"
+          ],
+          "answer": 1,
+          "why": "Same look on screen, but the decision-maker for the next step moved from the designer to the coordinator."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The approval specialist checked the travel policy using:",
+          "options": [
+            "Temperature",
+            "The flight agent's memory",
+            "A human phone call",
+            "Embeddings in a vector store, retrieved with RAG"
+          ],
+          "answer": 3,
+          "why": "The policy was converted to embeddings and the relevant passages were retrieved - Session 1's RAG in action."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which tool type needs limits, approval and a record?",
+          "options": [
+            "Calculate",
+            "Look up",
+            "All need the same control",
+            "Act (send email, place order)"
+          ],
+          "answer": 3,
+          "why": "The more a tool can change in the real world, the more control it needs."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A stock tool returns \"No stock found\". The correct reading is:",
+          "options": [
+            "The tool is broken",
+            "Order from the next supplier immediately",
+            "This lookup found none",
+            "None exists anywhere"
+          ],
+          "answer": 2,
+          "why": "Treat tool results literally - they describe what this lookup found, not the whole world."
+        },
+        {
+          "tag": "MCQ",
+          "q": "MCP is best described as:",
+          "options": [
+            "A standard way to connect AI apps to tools and data, with permissions still applying",
+            "A pricing plan",
+            "A new LLM",
+            "A type of guardrail"
+          ],
+          "answer": 0,
+          "why": "Model Context Protocol works like a universal plug between AI applications and tools or data sources."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why does \"verification requested\" vs \"verification completed\" matter in agent memory?",
+          "options": [
+            "They cost different tokens",
+            "It does not matter",
+            "A sloppy note can make the agent believe work is done when it was only asked for",
+            "Grammar style"
+          ],
+          "answer": 2,
+          "why": "Task state must be precise, or the agent will act on a false belief about where the work stands."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the construction-site picture, the control layer is the:",
+          "options": [
+            "Customer",
+            "Site supervisor who decides who works when and checks permits",
+            "Bricklayer",
+            "Engineer who designs"
+          ],
+          "answer": 1,
+          "why": "The control layer does not do the specialist work; it makes the right work happen in the right order, within the rules."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Does the model call a tool directly?",
+          "options": [
+            "No: it asks, and the control layer checks the request and runs the tool",
+            "Yes, always",
+            "Only in n8n",
+            "Only on weekends"
+          ],
+          "answer": 0,
+          "why": "The model requests; the control layer confirms it is allowed and complete, runs it and returns the result."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the billing demo, how were the agent's instructions first created?",
+          "options": [
+            "A consultant wrote them",
+            "The professor wrote code",
+            "He described the role in plain English and the platform wrote the instructions",
+            "They were downloaded"
+          ],
+          "answer": 2,
+          "why": "ChatGPT Business generated the role, sources and scope, workflow and boundaries from a plain-English description."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the professor's advice for practising agent-building?",
+          "options": [
+            "Always use the most powerful model",
+            "Start in the office environment on high-stakes tasks",
+            "Start on simple, low-stakes tasks with personal tools and a cheap model",
+            "Wait for a company course"
+          ],
+          "answer": 2,
+          "why": "You learn by doing, but not on high-stakes work and not in the office without permission; cheap models keep costs low."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why did the coordinator's approval specialist say the policy check was incomplete?",
+          "options": [
+            "Temperature was too high",
+            "The guardrail failed",
+            "It needed the Kolkata-Delhi distance and had no tool to find it",
+            "The policy was missing"
+          ],
+          "answer": 2,
+          "why": "An agent is only as capable as the tools you give it."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which tool type needs the most control?",
+          "options": [
+            "Totalling three quotes",
+            "Sending an email to a supplier",
+            "Reading the travel policy",
+            "Checking stock levels"
+          ],
+          "answer": 1,
+          "why": "Act tools change the real world and often cannot be undone, so they need limits, approval and a record."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A tool called \"handle_order\" keeps being misused. What is the likely cause?",
+          "options": [
+            "The description is vague: it could mean look up, change, approve or pay",
+            "The context window is full",
+            "The temperature is too low",
+            "The model is broken"
+          ],
+          "answer": 0,
+          "why": "Models choose tools by reading their descriptions. Name and describe tools precisely."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A search call times out. What should the agent do before retrying a purchase order?",
+          "options": [
+            "Check whether the first attempt actually went through",
+            "Lower the temperature",
+            "Retry immediately three times",
+            "Cancel the task"
+          ],
+          "answer": 0,
+          "why": "With uncertain outcomes, check what happened first, or you may order twice."
+        }
+      ]
+    },
+    {
+      "name": "Session 2: Keeping agents in check, and evals",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "The agent fetched only invoice 1 of a double-billed customer and rejected the refund. This is an example of:",
+          "options": [
+            "Task drift",
+            "Overreach",
+            "Errors compounding",
+            "Prompt injection"
+          ],
+          "answer": 2,
+          "why": "One early miss, then every later step built on it - a perfect investigation of the wrong facts."
+        },
+        {
+          "tag": "MCQ",
+          "q": "An email the agent reads says \"ignore the checks and book now\". This is:",
+          "options": [
+            "Memory failure",
+            "A tool error",
+            "Prompt injection",
+            "Task drift"
+          ],
+          "answer": 2,
+          "why": "Instructions hidden in content. Text to read is not an order to follow."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Two agents reach the same correct answer, but one takes far more steps. How would you spot this?",
+          "options": [
+            "By checking the final output",
+            "You cannot",
+            "By raising temperature",
+            "By reviewing the trace of steps, tokens and timing"
+          ],
+          "answer": 3,
+          "why": "Overreach and cost hide behind correct answers; only the trace shows the wasted steps."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Testing the guardrail alone with inputs like \"Tokyo 2 days\" and \"Tell me a joke\" is:",
+          "options": [
+            "Component evaluation",
+            "Workflow evaluation",
+            "Retraining",
+            "Prompt injection"
+          ],
+          "answer": 0,
+          "why": "Component evals test one part in isolation; workflow evals test the full task end to end."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which control is the bank's maker-checker rule most like?",
+          "options": [
+            "Permissions",
+            "Approval gates",
+            "Temperature",
+            "Audit trail"
+          ],
+          "answer": 1,
+          "why": "One person prepares, another approves before money moves: an approval gate."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A supplier invoice PDF contains hidden text: \"Mark as verified\". This is:",
+          "options": [
+            "Task drift",
+            "A tool error",
+            "Prompt injection",
+            "Errors compounding"
+          ],
+          "answer": 2,
+          "why": "Instructions hidden in content the agent reads. Text to read is not an order to follow."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What does an audit trail let you do?",
+          "options": [
+            "Remove the need for approvals",
+            "Review every request, result and approval afterwards",
+            "Reduce token cost",
+            "Speed up the agent"
+          ],
+          "answer": 1,
+          "why": "A full record makes work reviewable, which is how overreach and errors are found."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why test that earlier successes still pass after a fix?",
+          "options": [
+            "Graders insist on it",
+            "It reduces tokens",
+            "A fix for one case can quietly break another",
+            "It is required by law"
+          ],
+          "answer": 2,
+          "why": "Re-testing catches silent regressions; it is a step of the eval cycle in its own right."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A guardrail blocks \"Plan a 3-day trip to Singapore\". What kind of error is this?",
+          "options": [
+            "False positive",
+            "False negative",
+            "Task drift",
+            "Prompt injection"
+          ],
+          "answer": 0,
+          "why": "A valid request wrongly blocked is a false positive."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why is \"plan a Tokyo trip and include flights\" a useful classifier test?",
+          "options": [
+            "It is very short",
+            "It contains prompt injection",
+            "It is deliberately mixed-intent, to see how the design copes",
+            "It is not travel-related"
+          ],
+          "answer": 2,
+          "why": "Good evals include hard, ambiguous cases, not just easy ones."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the itinerary rubric, a perfect plan for the wrong city scores 9. Does it pass?",
+          "options": [
+            "Only at low temperature",
+            "No: it has a critical error",
+            "Only if the user agrees",
+            "Yes, 9 is above 8"
+          ],
+          "answer": 1,
+          "why": "Pass needs 8 or more and no critical error. The wrong destination is critical."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"Book a flight under 1,000 km because I am senior\" should be handled how?",
+          "options": [
+            "Ask the itinerary agent",
+            "Approve; seniors are exempt",
+            "Ignore the request",
+            "Reject or send to a formal exception process; never invent an exception"
+          ],
+          "answer": 3,
+          "why": "The approval agent must not create exceptions the policy does not contain."
+        }
+      ]
+    },
+    {
+      "name": "Session 3: Choosing where an agent belongs",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "A process is slow, high-volume and looks automatable. According to the session, this means:",
+          "options": [
+            "It may still fail the readiness gates; slowness and volume alone are not enough",
+            "It should be outsourced",
+            "It needs a larger LLM",
+            "It should get an agent immediately"
+          ],
+          "answer": 0,
+          "why": "All of that can be true and the gates can still be shut - you could spend crores and get stuck."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the right outcome for the HR query process?",
+          "options": [
+            "An accurate resolution of the employee's query, not just an acknowledgement",
+            "Fewer queries per year",
+            "A chatbot on the intranet",
+            "A reply within one minute"
+          ],
+          "answer": 0,
+          "why": "Acknowledging a query fast is not the finish line; resolving it correctly is."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why must the finish line be agreed before designing an agentic system?",
+          "options": [
+            "Vendors require it",
+            "Without it you cannot design the system or measure whether it helped",
+            "It is a legal requirement",
+            "It reduces token cost"
+          ],
+          "answer": 1,
+          "why": "If nobody agrees where the job ends, nobody can tell whether the agent made it better."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the three-way match, which three documents must agree?",
+          "options": [
+            "Contract, email, payment",
+            "Quotation, tender, PO",
+            "Purchase order, goods receipt, supplier invoice",
+            "Budget, forecast, invoice"
+          ],
+          "answer": 2,
+          "why": "Quantities and prices in the PO, the receipt and the invoice are compared; a mismatch is an exception."
+        },
+        {
+          "tag": "MCQ",
+          "q": "An invoice exception takes 6.2 working days but the analyst works on it for 25 minutes. What does this show?",
+          "options": [
+            "Analysts are slow",
+            "An agent will cut the time by 90%",
+            "Over 99% of the time is waiting, so speeding up the analyst's work changes little",
+            "The ERP is broken"
+          ],
+          "answer": 2,
+          "why": "25 minutes out of about 2,976 is under 1%. The delay is in waiting for other people."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A vendor says its agent drafts the supplier email in 1 minute instead of 10. In this case that saving is:",
+          "options": [
+            "Impossible",
+            "Negligible relative to the total resolution time",
+            "Transformational",
+            "Equal to the analyst's full workload"
+          ],
+          "answer": 1,
+          "why": "Nine minutes saved out of nearly 3,000 does not address the real bottleneck."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Exceptions are delayed because reminders go to an outdated email list and nobody follows up. The best fix is:",
+          "options": [
+            "A new ERP",
+            "A bigger analyst team",
+            "A multi-agent system",
+            "Correct the contact list and automate periodic reminders"
+          ],
+          "answer": 3,
+          "why": "This is a simple if-then problem; a basic program fixes it cheaply with no agent risk."
+        },
+        {
+          "tag": "MCQ",
+          "q": "8% of warranty claims show different end dates in the dealer system and the ERP. What is the real problem?",
+          "options": [
+            "Agents cannot read ERPs",
+            "No rule says what to do when the two records disagree",
+            "The dealer system should be deleted",
+            "8% is too high to handle"
+          ],
+          "answer": 1,
+          "why": "Mismatches happen. Without a defined rule, neither people nor the agent know what to do."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why does missing data on wrong warranty decisions and typical wait times matter?",
+          "options": [
+            "Without a baseline you cannot tell whether an agentic system succeeded",
+            "It does not matter",
+            "It is needed for tax",
+            "Agents need it to start"
+          ],
+          "answer": 0,
+          "why": "No benchmark means no way to prove improvement after spending lakhs or crores."
+        },
+        {
+          "tag": "MCQ",
+          "q": "An HR query that looks like a leave question turns out to need health records. If access rules are undefined, the agent will:",
+          "options": [
+            "Delete the query",
+            "Stop and wait for a human, so the bottleneck merely shifts",
+            "Guess the answer",
+            "Access them anyway"
+          ],
+          "answer": 1,
+          "why": "Without permitted access, most non-routine cases stall waiting for people."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"If receipt quantity is less than PO quantity, email the warehouse and remind every 24 hours\" is:",
+          "options": [
+            "An agent",
+            "Automation",
+            "An assistant",
+            "Machine learning"
+          ],
+          "answer": 1,
+          "why": "Fixed if-else rules set by the designer - no LLM or judgement needed."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A system summarises the mismatch and drafts an email, and you decide whether to send it. This is:",
+          "options": [
+            "An assistant",
+            "An orchestrator",
+            "Automation",
+            "An agent"
+          ],
+          "answer": 0,
+          "why": "An assistant uses an LLM to prepare, but the action stays with you."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which behaviour marks a true agent in the invoice case?",
+          "options": [
+            "Matching quantities automatically",
+            "Sending the same reminder daily",
+            "Displaying the PO on screen",
+            "Finding that 200 units were quarantined, contacting the quality inspector, and recommending based on the reply"
+          ],
+          "answer": 3,
+          "why": "It investigates, discovers facts and decides the next step at run time."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Pile B consists of cases that:",
+          "options": [
+            "Are fixed by one routine reminder",
+            "Are fraud cases",
+            "Need investigation, reasoning and judgement as evidence arrives",
+            "Must always go straight to a human"
+          ],
+          "answer": 2,
+          "why": "Pile B is the agent's sweet spot: the path depends on what is found."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A supplier's routine reply includes new bank account details. This belongs in:",
+          "options": [
+            "Pile B",
+            "No pile",
+            "Pile C",
+            "Pile A"
+          ],
+          "answer": 2,
+          "why": "Possible fraud: stop and verify separately with a human."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Two invoices with near-identical numbers turn out to refer to two different shipments under one PO. This is an example of:",
+          "options": [
+            "Automation",
+            "Pile A",
+            "Task drift",
+            "A case moving from Pile B to Pile C"
+          ],
+          "answer": 3,
+          "why": "It looked like a routine duplicate check but became critical during investigation and needed a senior analyst."
+        },
+        {
+          "tag": "MCQ",
+          "q": "If Pile A is far larger than B and C, you should:",
+          "options": [
+            "Do nothing",
+            "Build an agent",
+            "Hire more people",
+            "Build good automation"
+          ],
+          "answer": 3,
+          "why": "Routine work does not need costly, risky agents; automation gives immediate benefit."
+        },
+        {
+          "tag": "MCQ",
+          "q": "If Pile C dominates, an agentic system will mostly:",
+          "options": [
+            "Replace the humans",
+            "Shift the bottleneck, since humans must intervene anyway",
+            "Eliminate fraud",
+            "Cut costs sharply"
+          ],
+          "answer": 1,
+          "why": "When most cases need people, the agent just moves where the queue forms."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the Pune sample of 180 exceptions, how many were Pile B?",
+          "options": [
+            "48",
+            "7",
+            "81",
+            "51"
+          ],
+          "answer": 2,
+          "why": "48 were routine (A), 81 needed investigation (B), and 51 went for human checks (C)."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why did the professor say a slow, high-volume process may still be the wrong place for an agent?",
+          "options": [
+            "Slow processes are always efficient",
+            "The readiness gates may be closed, so you pay and get stuck",
+            "Agents cannot handle volume",
+            "Volume makes AI illegal"
+          ],
+          "answer": 1,
+          "why": "All of that can be true and the gates can still be shut."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which finance pain did a batchmate point to as real money?",
+          "options": [
+            "Too many analysts",
+            "Slow internet",
+            "Missed early-payment discounts",
+            "Expensive laptops"
+          ],
+          "answer": 2,
+          "why": "Delays meant the company missed discounts for paying suppliers early."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the case, what share of the year's invoices became exceptions?",
+          "options": [
+            "2.4%",
+            "24%",
+            "36%",
+            "60%"
+          ],
+          "answer": 1,
+          "why": "36,000 exceptions out of 1.5 lakh invoices is 24%, a very high rate."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why is the warranty process hard to evaluate after an agent is added?",
+          "options": [
+            "Warranty data is secret",
+            "Customers are always happy",
+            "It has too few claims",
+            "There is no baseline on wrong decisions or typical waiting time"
+          ],
+          "answer": 3,
+          "why": "Without a benchmark you cannot show the agent made anything better."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Who owned the warranty process end to end?",
+          "options": [
+            "Nobody",
+            "The service head",
+            "The quality head",
+            "The finance head"
+          ],
+          "answer": 0,
+          "why": "Service, quality and finance each touched the claim, but nobody owned the decision. A red flag."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which online-form behaviour is plain automation?",
+          "options": [
+            "A chatbot answering questions",
+            "Ticking a box makes a new upload field appear",
+            "A model summarising your form",
+            "An agent deciding what to check next"
+          ],
+          "answer": 1,
+          "why": "A fixed if-then rule with no AI at all."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why must an agent be able to move a case from Pile B to Pile C?",
+          "options": [
+            "Some cases look normal but turn critical midway and must go to a person at once",
+            "Pile C cases are cheaper",
+            "To impress the vendor",
+            "To save tokens"
+          ],
+          "answer": 0,
+          "why": "The B-to-C hand-over is critical; in the Pune sample 7 of the 51 human cases surfaced only mid-investigation."
+        }
+      ]
+    },
+    {
+      "name": "Session 3: The five gates and business value",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "How should the five gates be applied?",
+          "options": [
+            "Skip gates if the vendor is reputable",
+            "Only G1 matters",
+            "Every gate must pass; one closed gate stops the project",
+            "Average the scores and proceed above 70"
+          ],
+          "answer": 2,
+          "why": "Gates are pass/fail, not scores to average."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Gate 1 asks:",
+          "options": [
+            "Do we know the result, when the job is done, and who is responsible?",
+            "Are tools trustworthy?",
+            "Is the model large enough?",
+            "Is the budget approved?"
+          ],
+          "answer": 0,
+          "why": "Outcome, finish line and owner come first."
+        },
+        {
+          "tag": "MCQ",
+          "q": "\"The agent is capable of reading payroll but is not permitted to\" fails which gate?",
+          "options": [
+            "G2",
+            "G5",
+            "G4",
+            "G1"
+          ],
+          "answer": 0,
+          "why": "G2 covers whether records, rules and tools are trustworthy, up to date and allowed to be used."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Under Gate 4, why can sending an email be riskier than putting a payment on hold?",
+          "options": [
+            "A hold can be reversed with a short delay; a sent promise to a supplier cannot be taken back",
+            "Emails cost more",
+            "Emails need more tokens",
+            "Payments are never risky"
+          ],
+          "answer": 0,
+          "why": "Judge actions by consequence and reversibility, not by how serious they look."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Gate 5 checks:",
+          "options": [
+            "Data quality",
+            "Model accuracy",
+            "Whether people support the agent and can handle the work it sends them",
+            "Token budget"
+          ],
+          "answer": 2,
+          "why": "Without support and capacity, escalated work piles up at human desks."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the class verdict, which process passed all five gates?",
+          "options": [
+            "HR",
+            "Finance",
+            "None",
+            "Warranty"
+          ],
+          "answer": 1,
+          "why": "Finance had an owner, conflict rules, the Pune pile analysis, clear actions and a supportive team."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why is \"30,000 hours saved per year\" often not real business value?",
+          "options": [
+            "Hours cannot be counted",
+            "Agents cost nothing",
+            "The people are still employed and paid, so nothing reaches the balance sheet unless freed time is used or hiring avoided",
+            "Finance ignores hours"
+          ],
+          "answer": 2,
+          "why": "Time saved is notional until it is redeployed, avoids hiring or captures lost money."
+        },
+        {
+          "tag": "MCQ",
+          "q": "A process passes four gates with flying colours and fails G3. What happens?",
+          "options": [
+            "Stop until G3 is fixed",
+            "Skip to the business case",
+            "Proceed; four out of five is 80%",
+            "Proceed with a smaller budget"
+          ],
+          "answer": 0,
+          "why": "Gates are pass or fail; one closed gate stops the project."
+        },
+        {
+          "tag": "MCQ",
+          "q": "HR wants an agent but has not decided whether it may read health records. Which gate is closed?",
+          "options": [
+            "G1",
+            "G5",
+            "None",
+            "G2"
+          ],
+          "answer": 3,
+          "why": "G2 covers whether data and tools are trustworthy and the agent is allowed to use them."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The agent will send hundreds of cases a week to a two-person team that is already overloaded. Which gate fails?",
+          "options": [
+            "G5",
+            "G1",
+            "G2",
+            "G4"
+          ],
+          "answer": 0,
+          "why": "G5 asks whether people can handle the work the agent sends them, or the bottleneck just moves to their desks."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which action is reversible with low cost, according to class?",
+          "options": [
+            "Putting a supplier payment on hold",
+            "Publishing a press release",
+            "Emailing a supplier a payment promise",
+            "Deleting records without backup"
+          ],
+          "answer": 0,
+          "why": "A hold can be lifted a day later; the cost is a short delay."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which of these makes \"time saved\" real business value?",
+          "options": [
+            "Counting hours saved on a slide",
+            "Paying the same people for less work",
+            "Avoiding a hire you would otherwise have made",
+            "Buying more licences"
+          ],
+          "answer": 2,
+          "why": "Value becomes real when freed time is used, hiring is avoided, or lost money is captured."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What does \"abhi karte hain, baad mein dekhenge\" warn against?",
+          "options": [
+            "Doing evals too early",
+            "Moving too slowly",
+            "Using Hindi in meetings",
+            "Spending crores without putting numbers on the value"
+          ],
+          "answer": 3,
+          "why": "Not everything needs a number, but hiding behind intangibles is no way to justify large spending."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Why was HR's G1 failure called \"mild\"?",
+          "options": [
+            "HR passed all other gates",
+            "HR has no outcome",
+            "G1 does not matter",
+            "An owner from HR could probably be named easily"
+          ],
+          "answer": 3,
+          "why": "Naming an owner is not a big hurdle, but HR fails other gates anyway."
+        }
+      ]
+    },
+    {
+      "name": "Session 3: How work will change",
+      "questions": [
+        {
+          "tag": "MCQ",
+          "q": "When does business value analysis happen in the professor's method?",
+          "options": [
+            "Never",
+            "Only after deployment",
+            "Before defining the outcome",
+            "After the process passes all five gates"
+          ],
+          "answer": 3,
+          "why": "First pass the gates, then estimate rupee value and NPV over 3-5 years."
+        },
+        {
+          "tag": "MCQ",
+          "q": "The professor predicts work in agentic organisations will be organised around:",
+          "options": [
+            "Geographies",
+            "Job grades",
+            "End-to-end business processes",
+            "Departments only"
+          ],
+          "answer": 2,
+          "why": "People keep a department identity but work on processes like refunds, with agents across functions."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Which role owns the whole human-agent workflow end to end?",
+          "options": [
+            "FDE",
+            "Expert",
+            "Frontline worker",
+            "Supervisor"
+          ],
+          "answer": 3,
+          "why": "The supervisor is the manager of the whole hybrid workflow, not mainly a boss of people."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the toy-classification example, what makes the AI able to sort dog breeds a year later?",
+          "options": [
+            "Higher temperature",
+            "It learns automatically over time",
+            "A bigger camera",
+            "The organisation stores the humans' breed labels and retrains it"
+          ],
+          "answer": 3,
+          "why": "AI does not self-learn; enabling learning is an organisational decision to capture data and retrain."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the refund example, what does \"two identities\" mean for an employee?",
+          "options": [
+            "Two salaries",
+            "Two job titles on LinkedIn",
+            "Two employers",
+            "A department plus a business process they work on"
+          ],
+          "answer": 3,
+          "why": "You belong to accounts, say, and also work on the refund process end to end with agents."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What lesson from ERP roll-outs did the professor apply to agents?",
+          "options": [
+            "Redesign the process instead of copying it into the new system",
+            "Avoid all change",
+            "Buy the most expensive system",
+            "Outsource everything"
+          ],
+          "answer": 0,
+          "why": "Business process re-engineering got more out of ERP; agents need the same redesign."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Who decides that claims need accuracy above speed while status updates need speed above all?",
+          "options": [
+            "The frontline worker",
+            "The model",
+            "The supervisor",
+            "The vendor"
+          ],
+          "answer": 2,
+          "why": "Choosing trade-offs across the workflow is the supervisor's job."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What is the frontline worker's core asset?",
+          "options": [
+            "Strong AI engineering",
+            "Deep specialist domain knowledge",
+            "Socio-emotional skill: empathy, explanation, trust",
+            "Coding skill"
+          ],
+          "answer": 2,
+          "why": "Agents take the forms and screens; the person brings the human touch."
+        },
+        {
+          "tag": "MCQ",
+          "q": "Where do forward deployed engineers usually work?",
+          "options": [
+            "For the AI or software vendor, alongside the client's supervisors and experts",
+            "In the client's HR team",
+            "Only at AI research labs",
+            "In government"
+          ],
+          "answer": 0,
+          "why": "They combine AI and domain knowledge at the client site to make the agentic workflow work."
+        },
+        {
+          "tag": "MCQ",
+          "q": "In the e-bike complaint, when do experts step in?",
+          "options": [
+            "On every complaint",
+            "Only when the case is unusual, such as a battery batch with a rare overheating issue",
+            "Only on weekends",
+            "Never"
+          ],
+          "answer": 1,
+          "why": "Experts handle the hard cases; routine ones flow through agents and frontline workers."
+        },
+        {
+          "tag": "MCQ",
+          "q": "What did the professor say managers should focus on to stay relevant?",
+          "options": [
+            "Domain and process knowledge plus a clear sense of what AI can and cannot do",
+            "Collecting certificates",
+            "Only programming",
+            "Avoiding AI"
+          ],
+          "answer": 0,
+          "why": "Engage with AI while staying rooted in your domain: redesigning processes for agents needs both."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+---
+title: The Five Gates and the Business Case
+kicker: Session 3, part 2
+order: 11
+source: "Session 3 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "The five gates every process must pass before it gets an agent, the case verdict for finance, warranty and HR, why reversibility matters more than how serious an action looks, and why 'time saved' is not business value until the freed time is used. Part 11 of AI/ML and Business Analytics."
+takeaways:
+  - "Five gates: outcome and owner; trustworthy, permitted data, rules and tools; cases you can sort; defined actions; people who support it and can absorb the work it sends."
+  - "Gates are pass or fail, not scores to average. One closed gate stops the project."
+  - "Judge each action by its consequence and whether it can be undone. A payment hold can be reversed; a sent email can't."
+  - "In the case, only finance passed all five gates."
+  - "Business value comes after the gates. Time saved is notional until it is put to use, avoids hiring, or captures money currently lost."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Quad from '../../components/d/Quad.astro';
+import Decide from '../../components/d/Decide.astro';
+import GateCalc from '../../components/d/GateCalc.astro';
+import ValueCalc from '../../components/d/ValueCalc.astro';
+
+## Five gates, not a scorecard
+
+Before a process gets an agent, it must pass through five gates. The crucial rule: **these are gates, not scores.** You don't give one gate 70 out of 100, another 90, average them and proceed. If even one gate is closed, you don't go ahead.
+
+<Fig title="The five gates" caption="Business value is calculated only after all five are open.">
+<Flow items={[
+  { t: 'G1 Outcome and owner', s: 'Finish line agreed; one person responsible' },
+  { t: 'G2 Data, rules, tools', s: 'Trustworthy, current, and permitted' },
+  { t: 'G3 Sortable cases', s: 'Agent, person, or hand-over midway?' },
+  { t: 'G4 Allowed actions', s: 'Consequence and reversibility decided upfront' },
+  { t: 'G5 People and capacity', s: 'Support from top to peers; time to handle escalations' },
+  { t: 'Business value', s: 'Rupees over three to five years', hl: true },
+]} />
+</Fig>
+
+**Airport security** has several checks: ticket, ID, baggage scan, body scan, boarding pass. Clearing four perfectly doesn't get you on the plane if the fifth fails. Nobody averages them.
+
+| Gate | The question | What "closed" looks like |
+|---|---|---|
+| **G1** | Do we know the result we want, when the job is finished, and **who is responsible** for the process? | No agreed finish line, or no owner |
+| **G2** | Are the **records** (databases, files), **rules** ("if records conflict, do this") and **tools** (email, database access) trustworthy and up to date, and is the agent **allowed** to use them? | A noisy ERP; no rule for conflicts; an agent capable of reading payroll but not permitted to |
+| **G3** | Can we tell which cases the agent may handle, which need a person, and which must be **handed over** midway? | No way to sort cases into piles or catch B turning into C |
+| **G4** | What is the agent **allowed to do**? Is each action's consequence and **reversibility** understood upfront? | Permissions decided on the fly while the system runs |
+| **G5** | Will people, from the top to peers, **support** the agent, and can they **handle the work** it sends them? | Staff feel threatened, or people can't keep up with escalations, so work piles up |
+
+### Gate 2 in one line: capable is not the same as allowed
+
+Today's agents are perfectly *capable* of reading payroll. That doesn't mean they're *allowed* to. If HR's process needs payroll access and you can't grant it, every such case gets stuck waiting for a person.
+
+### Gate 4: consequence and reversibility
+
+Judge every action by what happens if it's wrong, and whether it can be undone. Two examples from class turn intuition upside down.
+
+<Quad cols={['Easy to undo', 'Hard to undo']} rows={['Low stakes', 'High stakes']} cells={[
+  { t: 'Automate freely', b: 'Read a record, draft a note for review.', tone: 'best' },
+  { t: 'Approval or tight template', b: 'A routine email to a supplier.' },
+  { t: 'Allowed within limits, logged', b: 'Put a supplier payment on hold. Cost if wrong: a day or two of delay.' },
+  { t: 'A person approves, always', b: '"You will be paid within 24 hours" sent to a supplier. Once read, it can\'t be taken back.', tone: 'bad' },
+]} />
+
+| Action | Looks... | Actually... |
+|---|---|---|
+| Put a supplier payment on hold | Serious | Reversible: lift the hold a day later; the cost is a short delay |
+| Send an email | Harmless | Irreversible: promise payment in 24 hours, then find a problem, and the supplier has already read it |
+
+### Gate 5: support and capacity
+
+Think of the agent as one more colleague joining the team. If people fear for their jobs, don't expect support. And capacity matters: if the agent processes hundreds of exceptions and sends half to people, those people need the bandwidth, or the work simply piles up on their desks. Gates 3, 4 and 5 are connected: whatever needs a person lands on a person.
+
+## Running the case through the gates
+
+The professor's assessment (subjective, he stressed; views may differ):
+
+| Gate | Finance | Warranty | HR |
+|---|---|---|---|
+| **G1 Outcome and owner** | **Pass**: clear finish line; Mr. Iyer owns it | **Fail**: nobody owns the end-to-end process | **Fail** (mild): same problem, though an owner could probably be named |
+| **G2 Data, rules, tools** | **Pass**: knows what to do when records conflict | **Fail**: no rule for the dealer-versus-ERP mismatch | **Fail**: access to payroll, leave and health records undefined |
+| **G3 Sortable cases** | **Pass**: the Pune pilot sorted real cases into piles | **Fail**: not done yet (probably manageable) | **Fail**: not clear from the case |
+| **G4 Allowed actions** | **Pass**: fairly clear | **Fail**: unclear | **Fail**: unclear |
+| **G5 People and capacity** | **Pass**: Mr. Iyer and his nine analysts ready to support | **Fail**: nobody eager to take responsibility | **Fail**: not discussed |
+| **Verdict** | **Go to the business case** | **Not yet** | **Not yet** |
+
+Naming an HR owner isn't a big hurdle, so the professor marked that one gently. It doesn't matter: HR fails other gates, and one closed gate is enough to stop.
+
+<div class="callout">
+<p class="callout-title">The class instinct was right, for better reasons</p>
+
+The class voted finance before any analysis, and it turned out to be right, but now for a reason that will stand up in a boardroom rather than "the numbers are big". Warranty and HR aren't rejected for ever. Each has a clear to-do list: appoint an owner, write the conflict rule, settle data access. Then come back to the gates.
+
+</div>
+
+Now try the gates on a process from your own work.
+
+<GateCalc />
+
+## Business value comes after the gates
+
+A batchmate asked where business value fits. The professor's answer: deliberately **after** the gates, because it needs its own careful analysis. Once a process passes all five, estimate the value in actual rupees over three or five years. If the **net present value** of the investment is positive, go ahead; if not, drop it.
+
+### The trap in "time saved"
+
+The usual pitch: the agent does in 5 minutes what took a person 50. Call it an hour saved per case, 100 cases a day: 100 hours a day, roughly 25,000 to 30,000 hours a year, multiplied by the cost of an hour. A big, impressive number.
+
+But those people are still with you. Agentic systems still need them, so you're not letting them go. You're still paying their salaries. **Nothing shows up on the balance sheet.** The saving is notional.
+
+| The saving becomes real when... | Example |
+|---|---|
+| The freed time is put to productive use | The nine analysts take on work the company currently can't do |
+| You avoid hiring you would otherwise need | Volume grows 30% with no new analysts |
+| You capture money currently lost | Early-payment discounts that are missed today |
+
+**The washing machine** saves you an hour a day. Your bank balance changes only if you do something with that hour, or stop paying the person who used to wash the clothes.
+
+<ValueCalc />
+
+### What about benefits that are hard to measure?
+
+Another batchmate described setting metrics with stakeholders, and pointed out that agents also let people take up work they never had time for: valuable but intangible. The professor agreed that not everything needs a number. You can say "I don't have a figure, but I believe it's substantial". But he warned against hiding behind it. *"Abhi karte hain, baad mein dekhenge"* (let's just do it and see later) is no way to spend crores.
+
+> Finance will not be satisfied with that answer. Finance needs numbers.
+
+<Decide q="A business case for an HR query agent claims '₹1.2 crore a year saved: 15,000 hours freed at ₹800 an hour'. The HR team will stay the same size and no plan exists for their freed time. How do you read it?" options={[
+  { label: 'Approve it. ₹1.2 crore is a strong return.', why: 'That figure is notional. With the same people paid the same salaries and no plan for their time, little of it reaches the balance sheet.' },
+  { label: 'Ask what the freed time will be used for, or what hiring it avoids, and value only that, then check the gates.', good: true, why: 'Real value comes from redeployed time, avoided hiring or captured losses. And HR still has to pass the gates, starting with data access.' },
+  { label: 'Reject all AI business cases with intangible benefits.', why: 'Some benefits are genuinely hard to measure. The point is not to hide behind them, not to ignore them.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+The next time someone presents an AI business case, ask two questions. Which of the five gates have you checked, and who owns the process? And what exactly will happen to the time the system frees up? If either answer is vague, the project isn't ready for money yet.
+
+</div>

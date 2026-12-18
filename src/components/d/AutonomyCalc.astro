@@ -1,0 +1,47 @@
+---
+// Three settings of the autonomy dial, using the laptop purchase.
+const modes = [
+  { b: 'Fixed workflow', who: "The designer's if-else rules", ex: '"If the quote has expired, request a new one; otherwise place the order." Same path every time.', risk: 15, effort: 90, speed: 30,
+    use: 'Clear, repeatable process you fully understand. Cheapest and safest. No LLM needed except perhaps to read the request.' },
+  { b: 'LLM inside a workflow', who: "Designer's rules; the LLM does one task", ex: 'The LLM summarises the quotes and checks them against policy ("no advance payments"). Software still decides the sequence.', risk: 45, effort: 60, speed: 60,
+    use: 'The steps are known, but one step needs reading or judging text. The LLM may miss something, so its step is checked.' },
+  { b: 'Agent', who: 'The model, within limits', ex: 'The model chooses what to check next. It might contact L1 about the expired quote, or skip straight to L2 - a gap of several lakh.', risk: 85, effort: 25, speed: 90,
+    use: 'The path cannot be written in advance and the work needs investigation. Wrap it in permissions, approvals and an audit trail.' },
+];
+---
+<div class="calc auto" data-auto>
+  <div class="calc-in">
+    <div class="seg" role="group" aria-label="Choose a setting">
+      {modes.map((m, i) => <button type="button" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m.b}</button>)}
+    </div>
+    <div class="kv one"><div><span>Who decides the next step</span><b data-v="who"></b></div><div><span>In the laptop purchase</span><b data-v="ex"></b></div></div>
+    <div class="pool-bars">
+      <div><span>Risk if something goes wrong</span><i data-bar="risk"></i><em data-p="risk"></em></div>
+      <div><span>Design effort and human checking</span><i data-bar="effort"></i><em data-p="effort"></em></div>
+      <div><span>Speed with little intervention</span><i data-bar="speed"></i><em data-p="speed"></em></div>
+    </div>
+  </div>
+  <div class="calc-out"><span>Use it when</span><span class="calc-note" data-v="use"></span></div>
+</div>
+<style>.auto .kv.one{grid-template-columns:1fr}.auto .kv b{font-size:14px;line-height:1.4}.auto .calc-out .calc-note{font-weight:500}</style>
+<script is:inline define:vars={{ modes }}>
+(function () {
+  document.querySelectorAll('[data-auto]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var btns = root.querySelectorAll('[data-i]');
+    function show(i) {
+      var m = modes[i];
+      btns.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+      root.querySelector('[data-v="who"]').textContent = m.who;
+      root.querySelector('[data-v="ex"]').textContent = m.ex;
+      root.querySelector('[data-v="use"]').textContent = m.use;
+      ['risk', 'effort', 'speed'].forEach(function (k) {
+        var bar = root.querySelector('[data-bar="' + k + '"]'); bar.style.width = m[k] + '%'; bar.classList.toggle('on', m[k] >= 60);
+        root.querySelector('[data-p="' + k + '"]').textContent = m[k] >= 70 ? 'High' : m[k] >= 40 ? 'Medium' : 'Low';
+      });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+    show(0);
+  });
+})();
+</script>

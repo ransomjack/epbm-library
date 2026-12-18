@@ -1,0 +1,34 @@
+---
+// Notional vs real value of time saved by an agent. Real value counts only time put to use.
+---
+<div class="calc" data-val>
+  <div class="calc-in">
+    <label class="ctl"><span>Cases a day</span><input type="range" min="10" max="1000" step="10" value="100" data-k="n" /><output data-o="n"></output></label>
+    <label class="ctl"><span>Minutes saved per case</span><input type="range" min="5" max="120" step="5" value="45" data-k="m" /><output data-o="m"></output></label>
+    <label class="ctl"><span>Cost of an hour of staff time (₹)</span><input type="range" min="200" max="3000" step="50" value="800" data-k="c" /><output data-o="c"></output></label>
+    <label class="ctl hl"><span>Share of freed time actually put to use</span><input type="range" min="0" max="100" step="5" value="30" data-k="r" /><output data-o="r"></output></label>
+    <label class="ctl"><span>Agent running cost a year (₹ lakh)</span><input type="range" min="0" max="200" step="5" value="20" data-k="a" /><output data-o="a"></output></label>
+    <div class="kv"><div><span>Hours freed a year (250 working days)</span><b data-v="h"></b></div><div><span>Notional value of those hours</span><b data-v="nv"></b></div></div>
+  </div>
+  <div class="calc-out"><span>Real value a year, after the agent's cost</span><b data-v="net"></b><span class="calc-note" data-v="note"></span></div>
+</div>
+<script is:inline>
+(function () {
+  function inr(x) { var s = x < 0 ? '−' : ''; x = Math.abs(x); return s + (x >= 1e7 ? '₹' + (x / 1e7).toFixed(2) + ' cr' : '₹' + (x / 1e5).toFixed(1) + ' lakh'); }
+  document.querySelectorAll('[data-val]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var q = function (k) { return +root.querySelector('[data-k="' + k + '"]').value; };
+    function run() {
+      var n = q('n'), m = q('m'), c = q('c'), r = q('r') / 100, a = q('a') * 1e5;
+      var hours = n * m / 60 * 250, notional = hours * c, real = notional * r, net = real - a;
+      ['n', 'm', 'c', 'a'].forEach(function (k) { root.querySelector('[data-o="' + k + '"]').textContent = q(k).toLocaleString('en-IN'); });
+      root.querySelector('[data-o="r"]').textContent = Math.round(r * 100) + '%';
+      root.querySelector('[data-v="h"]').textContent = Math.round(hours).toLocaleString('en-IN');
+      root.querySelector('[data-v="nv"]').textContent = inr(notional);
+      root.querySelector('[data-v="net"]').textContent = inr(net);
+      root.querySelector('[data-v="note"]').textContent = r === 0 ? 'Nothing reaches the balance sheet: the same people are paid to do less. The saving is only on paper.' : net < 0 ? 'The agent costs more than the value you actually capture. Find more productive use for the freed time, or reconsider.' : 'Only the time put to productive use (or hiring avoided) counts. The rest of the ' + inr(notional) + ' is notional.';
+    }
+    root.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', run); }); run();
+  });
+})();
+</script>

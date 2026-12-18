@@ -1,0 +1,138 @@
+---
+title: Why Everyone Is Talking About Agents
+kicker: Session 1, part 1
+order: 1
+source: "Session 1 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "Why the AI industry needs agents to work, how generative AI differs from the predictive AI that came before it, and the idea of buying intelligence as a service. Part 1 of AI/ML and Business Analytics."
+takeaways:
+  - "Chat assistants make individuals more productive. Agents automate whole processes. The industry's economics only work if the second story comes true."
+  - "Predictive AI tells you where to look (a score, a label, a forecast). Generative AI creates the content you need to act."
+  - "An LLM is intelligence as a service: your program sends it part of the work and pays per use, the way a factory buys electricity."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Cards from '../../components/d/Cards.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## Where this book is going
+
+This module had three sessions, and they tell one story. It is worth seeing the whole arc before we start, because every chapter is a step along it.
+
+<Fig title="The story of this module" caption="Session 1 explains the engine. Session 2 puts the engine to work as an agent. Session 3 decides where in a company that worker belongs, and what happens to everyone else's job.">
+<Flow items={[
+  { t: 'The engine', s: 'Session 1: how a large language model learns, answers, costs money and makes mistakes' },
+  { t: 'The worker', s: 'Session 2: how an agent uses that engine, tools and memory to get work done' },
+  { t: 'The organisation', s: 'Session 3: which processes deserve an agent, and how jobs change', hl: true },
+]} links={['give it tools and memory', 'decide where it belongs']} />
+</Fig>
+
+You don't need any technical background. If you have used ChatGPT, Claude or Gemini to write an email, you already have everything you need. Where a technical idea appears, it comes with an everyday picture first.
+
+## The session opened with money, not technology
+
+Prof. Soumyakanti Chakraborty didn't begin with neural networks. He began with a question every manager should be asking: where is the money going to come from?
+
+All of us have felt the productivity jump. A report that took ten days now takes two or three. Nobody in the class doubted that. But building these models is staggeringly expensive. The class was held days after Anthropic's record-setting stock market listing, and the professor pointed at the scale of it all: AI companies planning to spend hundreds of billions of dollars on data centres over the next few years, on the promise that their revenue will multiply several times over.
+
+His argument was simple. **Individual subscriptions and corporate copilot seats cannot produce those numbers.** Twenty dollars a month from every professional on earth still doesn't pay for the build-out. The money has to come from somewhere much bigger: from **automating entire workflows and business processes**. Not "help my employee write faster" but "can a group of AI agents do the work a team of humans does?"
+
+That is why agentic AI is the centre of gravity of this module, and of the industry.
+
+**An everyday picture.** Think of a new metro line built at enormous cost. A few thousand early commuters buying tickets will never pay it back. It only makes economic sense if it becomes the way the whole city moves. Generative AI is in the same position. Chat-style productivity is the first few commuters. Automated business processes are the city.
+
+> What is going on across the world at this moment is nothing short of a giant economic experiment. We do not know if it is going to work.
+
+If it doesn't work, the professor warned, the fallout could be more serious than the dot-com bust or the 2008 crisis. If it does, every organisation will be pushed hard to adopt agents. Either way, managers will be asked to judge, fund and govern these systems. That is why the rest of this book builds the foundation from first principles.
+
+<div class="callout">
+<p class="callout-title">The one idea to carry through the whole book</p>
+
+Chat assistants are a **productivity** story for individuals. Agents are an **automation** story for organisations. The economics of the AI industry only work if the second story comes true, so expect enormous pressure on your organisation to adopt agents, whether or not a particular process is ready. Session 3 is about telling the difference.
+
+</div>
+
+## From predicting to creating
+
+Before November 2022, when ChatGPT arrived, most business AI was **predictive**. It looked at data and gave you a score, a category or a forecast. Will this customer leave? Will this one buy? Should we lend to this person? The answer tells you *where to direct attention*, but a human still has to decide what to do, and do it.
+
+**Generative AI** goes one step further. It creates the content needed to act.
+
+| | Predictive AI | Generative AI |
+|---|---|---|
+| **The output** | A number, label or forecast: "80%: this customer is likely to leave" | New content: "Draft the reply to this customer" |
+| **What it does** | Tells you where to look | Summarises the complaint, finds the main concern, proposes a next step using the policy you supplied |
+| **Typical uses** | Churn, fraud, credit default, demand forecasting | Emails, reports, summaries, translations, images, video, code |
+| **Mainstream since** | Over a decade | Late 2022 |
+
+**The bank branch.** The risk team's model flags that Mr. Sharma has an 80% chance of closing his account. That is predictive AI. The relationship manager then writes him a warm, specific letter about his complaint on late cheque clearing. That is the work generative AI can now draft. The professor added a teaser that the next chapter resolves: generative AI is itself a form of prediction.
+
+<Sort title="Try it: predictive or generative?" choices={['Predictive', 'Generative']} items={[
+  { text: 'A model scores each loan application from 1 to 100 for default risk.', answer: 'Predictive', why: 'It produces a score that tells you where to look. It creates nothing new.' },
+  { text: 'A tool drafts a reply to a customer complaint using the refund policy.', answer: 'Generative', why: 'It creates new content you can act on.' },
+  { text: 'A system forecasts next month\'s demand for each product.', answer: 'Predictive', why: 'A forecast is a prediction, not new content.' },
+  { text: 'An app turns a meeting recording into minutes with action items.', answer: 'Generative', why: 'It writes a new document from the recording.' },
+  { text: 'A model flags which transactions look fraudulent.', answer: 'Predictive', why: 'A label on existing data.' },
+]} />
+
+## What generative AI can make
+
+Generative AI covers systems that create high-quality **text, images, audio and video**. The class saw three prompts that turned a few lines of plain English into finished visuals:
+
+| Tool | Prompt shown in class | What to notice |
+|---|---|---|
+| DALL-E 3 (image) | "A digital illustration of a steampunk computer laboratory with clockwork machines, 4k, detailed, fantasy vivid colors" | Subject, setting, style and quality cues |
+| DALL-E 3 (image) | "A car chase, one Ambassador blue and a Maruti Suzuki Dzire, in the Thar desert, dusk, lot of dust" | Very Indian, very specific, and it works |
+| Sora (video) | A tabby cat darting through a dense garden, ground-level camera, warm cinematic tones, shallow depth of field | It reads like a film director's shot list |
+
+A good prompt is a good brief. Whatever makes a brief to an advertising agency work (clear subject, context, style, constraints, format) makes a prompt work. This matters even more once we build agents, because every agent runs on carefully written instructions.
+
+## Intelligence as a service
+
+Generative AI is also a tool for people who build software, and it shows up in two very different ways.
+
+| Way | What happens | Example |
+|---|---|---|
+| **1. AI writes the code** | You describe in plain English what the system should do; the AI writes fairly accurate code | "Write a Python program that reads our sales Excel and flags regions below target" |
+| **2. Your code calls the AI** | Your own program sends part of its work to an AI model and uses the answer | A program reads Amazon reviews of an iPhone, sends each to an AI model, gets back "positive", "negative" or "neutral", and routes the negative ones to customer support |
+
+The second way is the important one. Judging the tone of thousands of reviews by hand would take months. Instead, the "thinking" part is **outsourced to the AI model**. Your program sends the review, the model returns a verdict, and your program takes the next step.
+
+**The electricity grid.** A factory doesn't build its own power plant. It plugs into the grid and pays for the units it uses. In the same way, a company without the money or skills to build intelligence can plug into OpenAI, Anthropic or Google and pay per use. We had software as a service; an AI model is **intelligence as a service**. And just as electricity is metered in units, intelligence is metered in **tokens**, which chapter 3 explains.
+
+This is what a call to a model looks like inside a program. You don't need to code; reading it once removes the mystery.
+
+```python
+response = client.chat.completions.create(
+    model = "gpt-3.5-turbo",   # which model to rent: drives quality and cost
+    messages = messages,       # the instructions and the review
+    temperature = 0,           # how adventurous the wording may be (chapter 4)
+    max_tokens = 500)          # a cap on the reply, which also caps the bill
+answer = response.choices[0].message.content
+```
+
+<div class="callout">
+<p class="callout-title">Why this matters for the rest of the book</p>
+
+A program that decides when to ask an AI model for "intelligence" and then acts on the answer is the seed of agentic AI. Give that program a goal, a set of tools and a memory, and you have an agent. Chapter 6 picks up exactly here.
+
+</div>
+
+<Cards items={[
+  { k: 'In a bank', title: 'Complaint triage', body: 'A script sends each complaint to a model: "Summarise in one line, name the product, rate urgency." Urgent ones jump the queue.' },
+  { k: 'In retail', title: 'Review mining', body: 'Thousands of reviews a week, each tagged by a model for sentiment and the feature complained about.' },
+  { k: 'In a SOC', title: 'Alert summaries', body: 'Each raw security alert goes to a model: "Summarise in one line, suggest a severity." Analysts see the high-severity ones first.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+Look at your own week. Which task is "read something and make a judgement about it" done over and over: tagging emails, checking documents against a policy, sorting requests? That is where intelligence as a service fits first. Keep the list. Chapter 10 will help you judge whether it needs a simple tool, an assistant or an agent.
+
+</div>
+
+<Decide q="Your team spends two days a month reading 3,000 customer survey comments to find the top complaints. What is the most sensible first use of AI here?" options={[
+  { label: 'Build an autonomous agent that also emails each unhappy customer.', why: 'That jumps to actions with real consequences before the simple, safe part has been proven. Start smaller.' },
+  { label: 'A short program that sends each comment to a model to tag the complaint theme, then counts the tags.', good: true, why: 'This is intelligence as a service at its simplest: the model does the reading and judging, your program does the counting. Cheap, fast to check, and nothing goes out to customers.' },
+  { label: 'Wait until the company trains its own AI model.', why: 'Very few companies can afford to build a model. Renting one is the whole point.' },
+]} />

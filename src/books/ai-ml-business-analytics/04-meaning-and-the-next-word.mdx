@@ -1,0 +1,147 @@
+---
+title: How a Model Understands and Answers
+kicker: Session 1, part 4
+order: 4
+source: "Session 1 by Prof. Soumyakanti Chakraborty, with a question from the start of Session 2 · AI/ML and Business Analytics"
+description: "Embeddings (meaning as numbers), how a company document is searched by meaning, how a model writes one word at a time, and what temperature and top-p really control. Part 4 of AI/ML and Business Analytics."
+takeaways:
+  - "Embeddings turn words and passages into lists of numbers placed so that similar meanings sit close together."
+  - "Text embeddings let a system find the passages of a policy that answer a question, even when the wording differs. This is retrieval (RAG)."
+  - "A model scores every possible next word, picks one, adds it, and repeats. It doesn't always pick the top word, so the same prompt can give different answers."
+  - "Weights produce the probabilities; temperature reshapes them afterwards. Low temperature is predictable, high is adventurous, and neither guarantees truth."
+---
+import Fig from '../../components/d/Fig.astro';
+import Flow from '../../components/d/Flow.astro';
+import Steps from '../../components/d/Steps.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+import TempCalc from '../../components/d/TempCalc.astro';
+
+## From labels to meaning
+
+In the last chapter, text became token IDs: "Please" is 101, "review" is 205. But an ID only says *which* piece of text it is, not what it means. Nothing about the number 205 says "review" is related to "check" or "examine". So how does a model understand that a customer who writes "my machine has stopped working" has the same problem as one who writes "equipment malfunction"?
+
+Through **embeddings**.
+
+## Embeddings: a map of meaning
+
+Each word is represented by a **long list of numbers**, around 500 of them, often more.
+
+| Word | Its embedding (the first few of ~500 numbers) |
+|---|---|
+| good | 0.01, −0.02, 0.37, 0.11, ... |
+| great | 0.05, 0.09, 0.35, 0.14, ... |
+| college | −0.42, 0.61, −0.08, 0.27, ... |
+
+These numbers are chosen during training so that **words with similar meanings get similar numbers**. Measure the distance between the lists and "good" and "great" turn out close together, while "college" is far away. Remember school geometry: the distance between two points is the square root of (x₂ − x₁)² + (y₂ − y₁)². Something similar is worked out across all 500 numbers. (In practice systems often use an angle-based measure called cosine similarity, but the idea is the same.)
+
+**A city map.** On Google Maps, Dadar and Parel sit next to each other; Dadar and Guwahati are far apart. Embeddings give every word a location on a map of meaning, so words that mean similar things live in the same neighbourhood: good, great and excellent in one; school, college and university in another; machine, equipment and device in a third; travel, hotel and reimbursement somewhere else.
+
+That is why the model knows **"My machine has stopped working"** and **"equipment malfunction"** describe the same problem, though they share no words: "machine" and "equipment" are neighbours. Neither is anywhere near **"travel reimbursement"**.
+
+<Sort title="Try it: close in meaning, or far apart?" choices={['Close', 'Far']} items={[
+  { text: '"Refund my money" and "I want my payment back"', answer: 'Close', why: 'Different words, same meaning. Their embeddings sit near each other.' },
+  { text: '"Server is down" and "system outage"', answer: 'Close', why: 'Both describe the same situation.' },
+  { text: '"Annual leave policy" and "laptop purchase order"', answer: 'Far', why: 'Different topics, different neighbourhoods.' },
+  { text: '"Bank" in "river bank" and "bank" in "bank loan"', answer: 'Far', why: 'Same word, different meanings. The next section explains how the model tells them apart.' },
+]} />
+
+### Two kinds of embeddings
+
+| Type | What gets embedded | What it is used for |
+|---|---|---|
+| **Token embeddings** | Individual words or pieces | The starting point of the model's calculations. They become sensitive to context through a mechanism called **attention** |
+| **Text embeddings** | Whole sentences, paragraphs or passages | Comparing meaning and finding related text, such as searching a policy by meaning rather than keywords |
+
+**Attention, in one line.** The word "bank" starts with the same embedding in "river bank" and "bank loan". Attention lets the surrounding words adjust it, so the model ends up with the right meaning in each sentence.
+
+## Searching a company document by meaning
+
+Here is text embeddings at work, and it powers most company AI assistants you will meet.
+
+<Fig title="How a policy assistant finds the answer" caption="Known as retrieval-augmented generation, or RAG. The model answers from your document, not from its memory of the internet.">
+<Flow items={[
+  { t: 'Store', s: 'The travel policy is cut into passages; each is turned into numbers' },
+  { t: 'Ask', s: '"Can I claim a cab to the airport?" is turned into numbers the same way' },
+  { t: 'Match', s: 'Find the passages whose numbers are closest' },
+  { t: 'Answer', s: 'The model answers using those passages', hl: true },
+]} />
+</Fig>
+
+This is the "retrieved information" layer of the application from chapter 3, and it is how you ground a model in your own data instead of trusting what it half-remembers. A security operations centre uses the same trick to find past incidents that resemble a new alert even when the wording differs. Session 2's travel agent used exactly this to check a company travel policy.
+
+## How a reply gets written, one word at a time
+
+Send the model "I saw him walking" and ask for the next word. It doesn't produce one word. It works out a **probability for every word in its vocabulary**:
+
+| Next word | beside | down | up | along | park | a | school | mountain | giraffe | pizza |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Probability** | 0.20 | 0.15 | 0.12 | 0.10 | 0.05 | 0.02 | 0.004 | 0.003 | 0.001 | 0.001 |
+
+(These are the illustrative numbers from class. Thousands of other words share the rest.)
+
+Then comes the twist that explains a lot of AI behaviour: by design, the model **doesn't always pick the most likely word**. It draws from the likely candidates according to their probabilities, like a weighted lucky draw. That's why models are **stochastic** (probabilistic) rather than deterministic.
+
+<Fig title="The generation loop" caption="The growing text becomes the context for the next pick, so early words steer everything that follows.">
+<Steps items={[
+  { title: 'Read the prompt', body: 'The instruction arrives as tokens.' },
+  { title: 'Estimate', body: 'Assign a probability to every possible next token.' },
+  { title: 'Select', body: 'Draw one, weighted by probability, and add it to the text.' },
+  { title: 'Repeat', body: 'The longer text becomes the input for the next pick.' },
+]} />
+</Fig>
+
+**Watch the loop.** Prompt: "Give me a slogan for an EV." Suppose the first word drawn is **Drive**. "Drive" joins the context and shapes the next pick: **the**. Then **future**. Result: "Drive the future". Had the first pick been **Power**, a completely different slogan would have unfolded. It's like the story game where each person adds one word: the first few words decide where the story goes.
+
+**Why does something so simple work so well?** Because predicting text well across every form (essays, code, contracts, jokes, recipes) forces the model to learn grammar, facts, relationships and styles. Next-word prediction is the task; capability is the by-product.
+
+## Temperature and top-p: the creativity controls
+
+Besides the prompt, two settings shape the answer. You can't change them on the chatgpt.com website, but you can when your program calls the model through the API, or when you build agents in tools such as n8n.
+
+**Temperature** usually runs from **0 to 2**. It reshapes the probabilities just before a word is drawn. **Low temperature** sharpens them: the top words dominate and the output becomes predictable. **High temperature** flattens them: unlikely words get a real chance, so unusual combinations appear. In the professor's drawing, the hill of probabilities gets squeezed tall and narrow at low temperature (if about 50 words were in the running at 1, maybe 12 are now) and flattened at high temperature (perhaps 150 words).
+
+**Top-p** puts a cut-off on the **running total**. Sort words from most to least likely and add up: beside 0.20, down 0.35, up 0.47, along 0.57. With top-p at 0.5, in the class illustration only beside, down and up stay eligible. Raise top-p and the basket of words grows; at 1, nothing is cut.
+
+Move the sliders and watch the next word's chances change.
+
+<TempCalc />
+
+**An everyday picture.** Low temperature is the corner tea stall that makes the same cutting chai every single day: reliable, never surprising. High temperature is the experimental café trying rose-cardamom-chocolate chai: sometimes brilliant, sometimes undrinkable. The model doesn't become cleverer at high temperature. It simply draws from a wider range of words.
+
+| Situation | Typical setting | Why |
+|---|---|---|
+| An agent drafting a vendor email or classifying an invoice | Temperature close to 0 | You want consistency, not creativity |
+| An app helping marketers brainstorm taglines | Higher (around 0.8 to 1.2) | You want many varied, novel options |
+| General practice | Leave top-p at 1; adjust only temperature | Two levers moving at once are hard to control |
+
+### A question that opened Session 2: temperature or weights?
+
+A batchmate asked how temperature differs from the weights inside the model. The answer is the cleanest summary of this chapter.
+
+| | Weights (parameters) | Temperature |
+|---|---|---|
+| **What it is** | Hundreds of billions of numbers learnt in training | One setting you choose when you use the model |
+| **Who sets it** | The AI company, during training | You or the system designer, per call |
+| **What it does** | Turns your input into a probability for every next word | Squeezes or stretches those probabilities before a word is drawn |
+| **Everyday picture** | A cook's years of experience | How adventurous the cook feels today |
+
+<div class="callout trap">
+<p class="callout-title">Low temperature does not mean correct</p>
+
+Temperature controls how many words are in the running, nothing more. A low-temperature model can still confidently produce a wrong answer, and even at temperature 0 the same prompt run a thousand times is not guaranteed to give the identical answer every time. Accuracy and creativity are different things. Do not confuse them.
+
+</div>
+
+<Decide q="You are setting up a tool that reads leave applications and checks them against HR policy. What temperature?" options={[
+  { label: 'High (around 1.5), so it can think creatively about edge cases.', why: 'Creativity is the last thing you want when applying a policy. High temperature invites unusual, inconsistent wording and reasoning.' },
+  { label: 'Close to 0, and ground it in the policy document.', good: true, why: 'Low temperature for consistency, plus retrieval from the actual policy so the answer has a basis. Then still check the answers: low temperature is not a guarantee of truth.' },
+  { label: 'Temperature doesn\'t matter if the prompt is good.', why: 'The prompt matters a lot, but temperature still changes how predictable the wording and reasoning are.' },
+]} />
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+If your company is building a "chat with our policies" assistant, ask two questions. Is it retrieving the actual passages (RAG), or answering from the model's general knowledge? And can it show you which passage it used? An answer with its source attached can be checked. An answer without one is a guess, however fluent.
+
+</div>

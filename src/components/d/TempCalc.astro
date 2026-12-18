@@ -1,0 +1,50 @@
+---
+// Next-word probabilities from class ("I saw him walking ___"), reshaped by temperature and cut by top-p.
+// Uses the class illustration of top-p: words stay eligible while the running total stays within top-p.
+---
+<div class="calc tcalc" data-tcalc>
+  <div class="calc-in">
+    <label class="ctl hl"><span>Temperature (how adventurous)</span><input type="range" min="0.1" max="2" step="0.1" value="1" data-k="t" /><output data-o="t"></output></label>
+    <label class="ctl"><span>Top-p (cut-off on the running total)</span><input type="range" min="0.1" max="1" step="0.05" value="1" data-k="p" /><output data-o="p"></output></label>
+    <div class="pool-bars" data-bars></div>
+    <p class="calc-cap">“I saw him walking ___”. Probabilities from class; the last bar groups thousands of other words. Teal bars can be picked; grey bars are cut off by top-p.</p>
+  </div>
+  <div class="calc-out"><span>Words in the running</span><b data-v="n"></b><span class="calc-note" data-v="note"></span></div>
+</div>
+<script is:inline>
+(function () {
+  var words = [['beside', .20], ['down', .15], ['up', .12], ['along', .10], ['park', .05], ['a', .02], ['school', .004], ['mountain', .003], ['giraffe', .001], ['pizza', .001]];
+  var rest = 1 - words.reduce(function (a, w) { return a + w[1]; }, 0), nHidden = 60;
+  document.querySelectorAll('[data-tcalc]').forEach(function (root) {
+    if (root.dataset.ready) return; root.dataset.ready = '1';
+    var bars = root.querySelector('[data-bars]');
+    var rows = words.concat([['thousands of other words', rest]]);
+    rows.forEach(function (w) { var d = document.createElement('div'); d.innerHTML = '<span></span><i></i><em></em>'; d.querySelector('span').textContent = w[0]; bars.appendChild(d); });
+    var t = root.querySelector('[data-k="t"]'), p = root.querySelector('[data-k="p"]');
+    function run() {
+      var T = +t.value, P = +p.value;
+      var all = words.map(function (w) { return { w: w[0], l: Math.log(w[1]) }; });
+      for (var k = 0; k < nHidden; k++) all.push({ w: '_', l: Math.log(rest / nHidden) });
+      var m = Math.max.apply(null, all.map(function (a) { return a.l / T; }));
+      var z = 0; all.forEach(function (a) { a.q = Math.exp(a.l / T - m); z += a.q; });
+      all.forEach(function (a) { a.q /= z; });
+      var sorted = all.slice().sort(function (a, b) { return b.q - a.q; }), run = 0;
+      sorted.forEach(function (a, i) { run += a.q; a.ok = i === 0 || run <= P + 1e-9 || P >= 0.999; });
+      var count = sorted.filter(function (a) { return a.ok; }).length;
+      var els = bars.children, hiddenQ = 0, hiddenOk = false;
+      all.forEach(function (a, i) { if (i >= words.length) { hiddenQ += a.q; hiddenOk = hiddenOk || a.ok; } });
+      var vals = all.slice(0, words.length).map(function (a) { return [a.q, a.ok]; }).concat([[hiddenQ, hiddenOk]]);
+      var mx = Math.max.apply(null, vals.map(function (v) { return v[0]; }));
+      vals.forEach(function (v, i) { var e = els[i]; e.querySelector('i').style.width = Math.max(1, v[0] / mx * 100) + '%'; e.querySelector('i').classList.toggle('on', v[1]); e.querySelector('em').textContent = (v[0] * 100 < 1 ? (v[0] * 100).toFixed(1) : Math.round(v[0] * 100)) + '%'; e.style.opacity = v[1] ? 1 : .45; });
+      root.querySelector('[data-o="t"]').textContent = T.toFixed(1);
+      root.querySelector('[data-o="p"]').textContent = P.toFixed(2);
+      var nShow = count > 15 ? 'Thousands' : String(count);
+      root.querySelector('[data-v="n"]').textContent = nShow;
+      var note = T <= 0.3 ? 'Near zero: "beside" almost always wins. Predictable and conventional - good for policies and procurement.' : T >= 1.5 ? 'Flattened: rare words like "giraffe" now get a real chance. Novel - good for taglines, risky for facts.' : 'Close to the trained shape: mostly likely words, with some variety.';
+      if (P < 0.999) note += ' Top-p ' + P.toFixed(2) + ' removes everything beyond the cut-off.';
+      root.querySelector('[data-v="note"]').textContent = note;
+    }
+    t.addEventListener('input', run); p.addEventListener('input', run); run();
+  });
+})();
+</script>

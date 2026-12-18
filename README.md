@@ -41,9 +41,10 @@ There is no tracking. Anything the site saves (your theme and text size, your re
 | Operational Excellence | 6 | 199 |
 | Digital Transformation | 7 | 130 |
 | Marketing Management | 16 | 302 |
-| **Total** | **60** | **1,904** |
+| AI/ML and Business Analytics | 13 | 155 |
+| **Total** | **73** | **2,059** |
 
-That adds up to 210 interactive exercises across the eight books. AI/ML and Business Analytics shows as "Coming soon" and will be added after that module.
+That adds up to 241 interactive exercises across the nine books, covering every module of the programme.
 
 Every book ends with a **Quick Reference** chapter: the formulas, frameworks and one-line summaries from the whole subject in one place.
 
@@ -62,7 +63,7 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 **Learning by doing**
 - **Decide:** a scenario from class with two or three options. Pick one and see why it's right or wrong.
 - **Sort:** classify a set of items (for example, motivator or hygiene factor) and get feedback on each.
-- **Calculators:** sliders for the models taught in class, such as break-even, EOQ, the newsvendor model, Little's Law, queues, confidence intervals, regression, Bayes, real interest rates, CPI and hedging.
+- **Calculators:** sliders for the models taught in class, such as AI token cost, temperature, break-even, EOQ, the newsvendor model, Little's Law, queues, confidence intervals, regression, Bayes, real interest rates, CPI and hedging.
 - **Visual explainers:** decision trees, flows, value chains, quadrants, timelines, waterfalls and similar diagrams built in code, so they stay sharp on any screen.
 
 **Practice and sharing**
@@ -116,7 +117,7 @@ epbm-library/
     ├── components/
     │   ├── Cover.astro       Book cover shown on the home page
     │   ├── Share.astro       WhatsApp / LinkedIn / copy-link row
-    │   └── d/                73 diagram, exercise and calculator components
+    │   └── d/                80 diagram, exercise and calculator components
     ├── data/
     │   ├── daily.js          The "Thought for today" lines, one per day in rotation
     │   ├── subjects.js       Subject list, order, colours, blurbs, PDF and image paths
@@ -176,12 +177,12 @@ A subject appears as a book on the home page as soon as its folder has at least 
 
 ## Interactive components
 
-All 73 live in `src/components/d/`. The main types:
+All 80 live in `src/components/d/`. The main types:
 
 | Type | Examples | Use |
 |---|---|---|
 | Exercises | `Decide`, `Sort` | Apply a concept to a scenario and get instant feedback |
-| Calculators | `BreakEven`, `EoqCalc`, `Newsvendor`, `LittleCalc`, `QueueCalc`, `CiCalc`, `RegCalc`, `BayesCalc`, `RealRate`, `CpiCalc`, `HedgeCalc`, `ClvCalc`, `BonusCalc`, `DistCalc`, `StallCalc` | Move the sliders and watch the model respond |
+| Calculators | `TokenCalc`, `TempCalc`, `WaitCalc`, `GateCalc`, `ValueCalc`, `BreakEven`, `EoqCalc`, `Newsvendor`, `LittleCalc`, `QueueCalc`, `CiCalc`, `RegCalc`, `BayesCalc`, `RealRate`, `CpiCalc`, `HedgeCalc`, `ClvCalc`, `BonusCalc`, `DistCalc`, `StallCalc` | Move the sliders and watch the model respond |
 | Diagrams | `Fig`, `Flow`, `Steps`, `Tree`, `Quad`, `Bars`, `Timeline`, `Waterfall`, `Pyramid`, `ValueChain`, `Scatter`, `LifeCycle`, `Circles3`, `CumProfit` | Explain structure, sequence or comparison |
 | Layout | `Cards`, `Tabs` | Group related ideas without long lists |
 

@@ -57,5 +57,11 @@ export const subjects = [
     pdf: '/pdf/digital-transformation-master-notes.pdf',
     og: '/og/digital-transformation.png',
   },
-  { slug: 'ai-ml-business-analytics', color: '#45306B', name: 'AI/ML and Business Analytics' },
+  {
+    slug: 'ai-ml-business-analytics', color: '#45306B',
+    name: 'AI/ML and Business Analytics',
+    blurb: "How generative AI works, how agents get real work done, and how to decide where an agent belongs and how jobs will change.",
+    pdf: '/pdf/ai-ml-business-analytics-master-notes.pdf',
+    og: '/og/ai-ml-business-analytics.png',
+  },
 ];

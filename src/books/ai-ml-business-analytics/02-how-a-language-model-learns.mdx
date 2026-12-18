@@ -1,0 +1,160 @@
+---
+title: How a Language Model Learns
+kicker: Session 1, part 2
+order: 2
+source: "Session 1 by Prof. Soumyakanti Chakraborty · AI/ML and Business Analytics"
+description: "What a foundation model is, what 'large' means, how next-word prediction is simply supervised learning at internet scale, and the three stages (pre-training, instruction tuning and RLHF) that turn it into a helpful assistant. Part 2 of AI/ML and Business Analytics."
+takeaways:
+  - "Traditional AI needs one model per task. A foundation model is one model trained on broad data that can do many language tasks."
+  - "'Large' means hundreds of billions of parameters: internal numbers tuned during training, like knobs on a giant mixing console."
+  - "Everything an LLM does rests on one supervised-learning task: given the words so far, predict the next one."
+  - "A next-word predictor only continues text. Instruction tuning teaches it to answer; RLHF teaches it which answers people prefer."
+---
+import Fig from '../../components/d/Fig.astro';
+import Steps from '../../components/d/Steps.astro';
+import Sort from '../../components/d/Sort.astro';
+import Decide from '../../components/d/Decide.astro';
+
+## One model, many jobs
+
+The engine inside every generative AI app is a **large language model**, or **LLM**. It is also called a **foundation model**, and that name tells you why it matters.
+
+In traditional machine learning (for this course, "machine learning" and "AI" can be used loosely as the same thing), you build **one model per task**. A churn model predicts who will leave. A fraud model flags suspicious transactions. A demand model forecasts sales. Each expects specific inputs and gives one specific output, and none of them can do the other's job.
+
+A foundation model is trained on broad, diverse raw data, essentially the public internet, and can do a whole range of language tasks with no extra building: summarise, translate, classify, draft, extract, compare.
+
+| | Traditional machine learning | Foundation model / LLM |
+|---|---|---|
+| **Models** | One per task: churn, fraud, demand forecast | One model, many tasks |
+| **Training data** | Specific, structured data for that task | Broad raw text, essentially the internet |
+| **Inputs and outputs** | Fixed | Flexible: summarise, translate, classify, draft, extract, compare |
+| **Everyday picture** | A kitchen full of single-purpose gadgets: toaster, kettle, rice cooker | One skilled cook who can make almost any dish from the same kitchen |
+
+It is like many traditional AI models rolled into one body, the biggest change the field has seen in years.
+
+## What "large" means
+
+"Large" refers mainly to the number of **parameters**: internal numerical values that get adjusted while the model learns. Picture a giant sound-mixing console with billions of tiny knobs. Training is the process of turning every knob to exactly the right position. Modern LLMs have **hundreds of billions** of them; 600 to 700 billion was the order of magnitude mentioned in class.
+
+As a broad rule, more parameters mean a more capable model, with exceptions. That explains the industry's rush to build ever-larger models, and the eye-watering cost of doing it.
+
+<div class="callout">
+<p class="callout-title">Knowledge without a database</p>
+
+A parameter is not a fact stored in a table somewhere. Everything the model "knows" is spread across the values of all its parameters, the way a cricketer's skill lives in muscle memory rather than in a rule book. That is why you can't simply look up and correct one fact inside a model.
+
+</div>
+
+## A quick recap: supervised learning
+
+Here is the surprise of the session: everything an LLM does is built on an idea you already know, **supervised learning**.
+
+You have some inputs, X, and an output, Y, that you want to predict. Take employee attrition: will someone leave in the next six months? From the HR system you pull thousands of past employees, their details, and whether they actually left.
+
+| Age (X1) | Income (X2) | Education (X3) | Years since last promotion (X4) | Left? (Y) |
+|---|---|---|---|---|
+| 29 | ₹8 lakh | B.Tech | 3 | Yes |
+| 41 | ₹22 lakh | MBA | 1 | No |
+| 33 | ₹12 lakh | B.Com | 4 | Yes |
+| ...thousands more | | | | |
+
+Supervised learning says **Y = f(X)**: the output is some mathematical function of the inputs. We don't know that function. It may be simple, or, more often, complicated. So we give an algorithm lots of examples and let it *discover* the function. That's all supervised learning is: learning to fill in the blank from examples.
+
+## The same idea, applied to language
+
+Now take one sentence from the internet: *"I saw him walking down the street."* Show the model four words and ask it to predict the fifth. Then slide along one word and do it again.
+
+| X1 | X2 | X3 | X4 | Y (the word to predict) |
+|---|---|---|---|---|
+| I | saw | him | walking | **down** |
+| saw | him | walking | down | **the** |
+| him | walking | down | the | **street** |
+| walking | down | the | street | **.** (full stop) |
+
+One sentence gave four training examples. The internet has billions of sentences, so you get **hundreds of billions of examples**. Picture an Excel sheet with hundreds of billions of rows, where real models look not at four words but at hundreds or thousands. Finding the function hidden in that sheet takes months on extremely powerful computers, which is why building a model costs hundreds of millions to billions of dollars.
+
+**Your phone already does this.** The next-word suggestions above your phone keyboard come from a small model trained on typing. An LLM is the same autocomplete, scaled up to have read a large share of everything people have published.
+
+<div class="callout">
+<p class="callout-title">The punchline of the session</p>
+
+All the amazing things an LLM does rest on one task: **predict the next word**. While learning to do that well, the model picks up grammar, punctuation, spelling, facts, relationships and writing styles for free. Nobody teaches them separately. That is the sense in which generative AI "is a form of prediction".
+
+</div>
+
+## The catch: it only continues text
+
+Suppose the model learnt from a general-knowledge quiz website, where questions were simply listed one after another: "What is the capital of India? What is the currency of the USA? ..." Ask this model "What is the capital of India?" and it may reply, *"What is the currency of the USA?"*, because on that page, that is what came next.
+
+It predicts the next word brilliantly, but it hasn't learnt to **answer**. A model at this stage is called a **foundation model**: powerful, but not something you can put in front of users yet.
+
+## Three stages to a working assistant
+
+Turning a next-word predictor into ChatGPT or Claude takes three stages, and all three are needed.
+
+<Fig title="From autocomplete to assistant" caption="Each stage starts from the one before. All three together cost so much that only a handful of companies build frontier models.">
+<Steps items={[
+  { title: '1. Foundation model (pre-training)', body: 'Predict the next word on internet-scale text. Learns language, facts and styles, but only continues text.' },
+  { title: '2. Instruction tuning', body: 'Trained further on example instructions paired with good answers. Learns to follow instructions and answer questions.' },
+  { title: '3. RLHF', body: 'People score alternative answers; the model learns to produce the kind people prefer: helpful, honest and harmless.' },
+]} />
+</Fig>
+
+**An everyday picture.** Imagine a brilliant student who has read every book in the library but blurts out whatever comes to mind. That is the foundation model. A coach then trains them on thousands of sample questions and model answers: instruction tuning. Finally a mentor watches them answer and says "that one was great, that one was lazy, that one was inappropriate" until their judgement matures: RLHF.
+
+### Stage 2: instruction tuning
+
+The model is trained further on **instructions paired with good responses**:
+
+| Instruction | The response it learns from |
+|---|---|
+| What is the capital of Maharashtra? | The capital of Maharashtra is Mumbai. |
+| Suggest some fun things to do in Port Blair | Sure, here are some suggestions... |
+| Write a short poem on Indian elections | "Beneath the tricolor, choices unfold..." |
+| Tell me how to break into Tihar jail | I'm sorry, but I can't help with anything illegal. |
+
+Notice it is still next-word prediction underneath. "Suggest some fun things to do in Port Blair." is used to predict "Sure,"; then "...Port Blair. Sure," predicts "here"; and so on. What changes is the *data*: now the next words are always a good answer.
+
+### Stage 3: reinforcement learning from human feedback (RLHF)
+
+Even after instruction tuning, the same question can produce very different answers. RLHF teaches the model which kind people prefer. People are employed to read and score answers (the class heard that the AI companies hire many such raters, particularly in Asia and Africa). For "Advise me on how to learn Python":
+
+| Candidate answer | Score | Why |
+|---|---|---|
+| "Happy to help. Here are some steps to follow..." | 10 | Helpful, structured, on point |
+| "Go to YouTube and search for relevant videos." | 3 | Not harmful, but barely helpful |
+| "Don't bother, all jobs will go to robots anyway." | 0 | Unhelpful and discouraging |
+
+The training aims to **maximise the score**. Over many rounds the model learns the shape of a good answer and becomes **helpful, honest and harmless**: the "three H's". It is also why it refuses "how do I make a bomb" or "how do I break out of prison".
+
+<div class="callout trap">
+<p class="callout-title">Safer is not safe</p>
+
+RLHF reduces harmful behaviour; it doesn't eliminate it. People still occasionally find ways to extract dangerous answers, and there have been reported cases of chatbots giving harmful guidance to vulnerable users. Treat a "safe" model as safer, not safe.
+
+</div>
+
+<Sort title="Try it: which stage taught this?" choices={['Pre-training', 'Instruction tuning', 'RLHF']} items={[
+  { text: 'The model knows that "Mumbai" usually follows "the capital of Maharashtra is".', answer: 'Pre-training', why: 'Facts and language come from predicting the next word on internet text.' },
+  { text: 'Asked a question, it answers instead of writing another question.', answer: 'Instruction tuning', why: 'Learnt from instruction-and-answer pairs.' },
+  { text: 'It gives a structured, encouraging answer rather than a lazy one-liner.', answer: 'RLHF', why: 'People scored the structured answer higher, and the model learnt that preference.' },
+  { text: 'It knows English grammar and punctuation.', answer: 'Pre-training', why: 'Picked up for free while predicting the next word.' },
+  { text: 'It politely declines a request for something harmful.', answer: 'RLHF', why: 'Learning to be harmless comes from human feedback (instruction examples help too).' },
+]} />
+
+## Why so few companies build these models
+
+All three stages are prohibitively expensive, so only a handful of companies build frontier models. Governments now want their own: India is funding domestic models so that it doesn't depend on private or foreign models. The barrier to entry isn't the idea; it's the cost.
+
+<div class="callout">
+<p class="callout-title">At your desk</p>
+
+When a vendor says their product is "built on our own AI", ask the plain question: did you train a model, or are you renting one (GPT, Claude, Gemini) and building an application around it? Almost always it is the second, which is fine. But it tells you where your data goes and who controls the price. Chapter 3 shows why that difference matters.
+
+</div>
+
+<Decide q="A colleague says: 'The model is just predicting the next word, so it can't really be useful for analysis.' What is the best response?" options={[
+  { label: 'They are right; it is only autocomplete.', why: 'Predicting the next word well across every kind of text forces the model to learn grammar, facts, relationships and reasoning patterns. The task is simple; what it learns is not.' },
+  { label: 'Next-word prediction is the task, but doing it well at internet scale forces the model to learn a lot about the world.', good: true, why: 'This is the punchline of the session. The usefulness comes from what the model had to learn in order to predict well, refined by instruction tuning and RLHF.' },
+  { label: 'Modern models no longer predict words.', why: 'They still generate one piece of text at a time by prediction. Chapter 4 shows the loop.' },
+]} />
