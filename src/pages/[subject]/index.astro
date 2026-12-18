@@ -46,6 +46,12 @@ const grouped = groups.some((g) => g.items.length > 1);
     </div>
   </header>
 
+  <section class="sb-marks" id="sb-marks" hidden>
+    <h2>Your bookmarks in this book</h2>
+    <ul></ul>
+    <p><a href="/shelf/">See everything on your shelf</a></p>
+  </section>
+
   <section class="sb-list">
     <div class="sb-list-head">
       <h2>Chapters</h2>
@@ -129,11 +135,33 @@ const grouped = groups.some((g) => g.items.length > 1);
   var isRead = function (a) { return a.classList.contains('is-read'); };
   var lastRead = -1; rows.forEach(function (a, i) { if (isRead(a)) lastRead = i; });
   firstUnread = rows.slice(lastRead + 1).filter(function (a) { return !isRead(a); })[0] || rows.filter(function (a) { return !isRead(a); })[0] || null;
+  // Chapters you are part-way through show how far you got.
+  var allPos = st.allPos(), mid = null;
+  rows.forEach(function (a) {
+    var p = allPos[a.dataset.ch];
+    if (!p || isRead(a) || p.p < 4 || p.p > 96) return;
+    var chip = document.createElement('span'); chip.className = 'sb-pct'; chip.textContent = p.p + '% read';
+    a.querySelector('.sb-side').prepend(chip);
+    if (!mid || p.ts > mid.p.ts) mid = { a: a, p: p };
+  });
+  var go = document.getElementById('sb-go');
+  if (mid) { go.href = mid.a.getAttribute('href') + '#resume'; go.textContent = 'Continue chapter ' + (rows.indexOf(mid.a) + 1) + ' where you stopped'; }
+  // Sections you bookmarked in this book.
+  var pre = location.pathname, mine = st.marks().filter(function (m) { return m.u.indexOf(pre) === 0; });
+  if (mine.length) {
+    var box = document.getElementById('sb-marks'), list = box.querySelector('ul');
+    mine.slice().reverse().forEach(function (m) {
+      var li = document.createElement('li'), l = document.createElement('a'), sm = document.createElement('span');
+      l.href = m.u + '#' + m.hid; l.textContent = m.t; sm.textContent = m.c;
+      li.appendChild(l); li.appendChild(sm); list.appendChild(li);
+    });
+    box.hidden = false;
+  }
   if (!n) return;
   document.getElementById('sb-prog').hidden = false;
   document.getElementById('sb-prog-t').textContent = n + ' of ' + rows.length + ' read';
   document.getElementById('sb-bar').style.width = (100 * n / rows.length) + '%';
-  var go = document.getElementById('sb-go');
+  if (mid) return;
   if (firstUnread) { go.href = firstUnread.getAttribute('href'); go.textContent = 'Continue: chapter ' + (rows.indexOf(firstUnread) + 1); }
   else { go.textContent = 'Read again from the start'; }
 })();
@@ -173,6 +201,17 @@ const grouped = groups.some((g) => g.items.length > 1);
 .sb-d{font-size:15px;line-height:1.5;color:var(--body);max-width:40em}
 .sb-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-top:4px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .sb-try{padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sb-pct{padding:2px 9px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-weight:600}
+.sb-marks{margin:0 0 36px;padding:20px 24px;border-radius:14px;background:var(--surface);max-width:740px}
+.sb-marks[hidden]{display:none}
+.sb-marks h2{margin:0 0 10px;font:600 13px var(--sans);letter-spacing:.02em;color:var(--accent)}
+.sb-marks ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.sb-marks li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.sb-marks li:first-child{border-top:0}
+.sb-marks li a{font-family:var(--display);font-size:18px;font-weight:500;color:var(--ink);text-decoration:none}
+.sb-marks li a:hover{color:var(--accent)}
+.sb-marks li span{font-size:13px;color:var(--muted)}
+.sb-marks p{margin:10px 0 0;font-size:14px}
 .sb-quiz{display:grid;grid-template-columns:40px minmax(0,1fr);gap:18px;align-items:center;margin-top:28px;padding:22px 20px;border-radius:14px;background:var(--accent-soft);text-decoration:none;color:var(--accent)}
 .sb-quiz > span{display:flex;flex-direction:column;gap:3px}
 .sb-quiz:hover{color:var(--accent);outline:1.5px solid var(--accent)}

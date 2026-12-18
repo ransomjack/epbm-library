@@ -41,6 +41,9 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <span class="hm-resume-s" id="resume-subject"></span>
     </a>
   </section>
+  <section class="wrap" id="shelf-note" hidden>
+    <a class="hm-shelfnote" href="/shelf/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span id="shelf-note-t"></span></a>
+  </section>
 
   <section class="wrap hm-how" aria-label="How the library works">
     <div class="hm-way">
@@ -57,6 +60,11 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>
       <h2>Practise</h2>
       <p>Every subject ends with practice questions. Pick an answer and see straight away whether it's right, and why.</p>
+    </div>
+    <div class="hm-way">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+      <h2>Keep your place</h2>
+      <p>The library remembers where you stopped in every chapter. Bookmark a section or highlight a line, and find them all on <a href="/shelf/">your shelf</a>.</p>
     </div>
   </section>
 
@@ -213,6 +221,11 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
         var done = book.c.filter(function (c) { return read.indexOf(c.u) !== -1; }).length;
         if (go) go.s = book.n + (done ? ', ' + done + ' of ' + book.c.length + ' chapters read' : '');
       } else go.s = last.s;
+      // Still part-way through that chapter: go back to the exact spot.
+      if (go && go.u === last.u && last.p >= 4 && last.p <= 96) {
+        go.u += '#resume';
+        go.s += ' · you stopped ' + (last.h ? 'at "' + last.h + '", ' : '') + last.p + '% through';
+      }
       if (go) {
         document.getElementById('resume').hidden = false;
         document.getElementById('resume-link').href = go.u;
@@ -220,6 +233,15 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
         document.getElementById('resume-title').textContent = go.t;
         document.getElementById('resume-subject').textContent = go.s;
       }
+    }
+    var nb = st.marks().length, nh = st.hls().length;
+    if (nb || nh) {
+      var bits = [];
+      if (nb) bits.push(nb + (nb === 1 ? ' bookmark' : ' bookmarks'));
+      if (nh) bits.push(nh + (nh === 1 ? ' highlight' : ' highlights'));
+      document.getElementById('shelf-note-t').textContent = 'Your shelf: ' + bits.join(' and ');
+      document.getElementById('shelf-note').hidden = false;
+      document.getElementById('resume').classList.add('has-note');
     }
     document.querySelectorAll('[data-book]').forEach(function (b) {
       var pre = '/' + b.dataset.book + '/', n = read.filter(function (u) { return u.indexOf(pre) === 0; }).length, tot = +b.dataset.n;
@@ -266,7 +288,10 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .hm-resume-l{grid-row:1 / span 2;align-self:center;font-size:14px;font-weight:600;color:var(--accent)}
 .hm-resume-t{font-family:var(--display);font-size:21px;font-weight:500;line-height:1.25}
 .hm-resume-s{font-size:14px;color:var(--muted)}
-.hm-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-top:0;padding-bottom:0}
+.hm-how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:0;padding-bottom:0}
+.hm-shelfnote{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:-32px 0 40px;font-size:15px;font-weight:600;color:var(--accent);text-decoration:none}
+.hm-shelfnote:hover{color:var(--ink)}
+@media (max-width:1000px) and (min-width:601px){.hm-how{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-how .hm-way:nth-child(3){padding-left:0;border-left:0;border-top:0}.hm-how .hm-way:nth-child(4){border-top:0}}
 .hm-way{padding:28px 28px 28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hm-way + .hm-way{padding-left:28px;border-left:1px solid var(--line)}
 .hm-way svg{color:var(--accent)}

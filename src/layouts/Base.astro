@@ -5,6 +5,7 @@ const {
   pdf,
   description = 'The EPBM-32 class notes in plain English: full session write-ups, interactive worked examples, practice questions and downloadable PDFs.',
   image = '/og/default.png',
+  noindex = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · EPBM Library` : 'EPBM Library';
 const site = Astro.site ?? new URL('https://library.girder.in');
@@ -27,6 +28,7 @@ const themes = [
 <title>{pageTitle}</title>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
+{noindex && <meta name="robots" content="noindex">}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EPBM Library">
@@ -53,13 +55,32 @@ const themes = [
   d.dataset.theme = t; if (s) d.dataset.size = s; if (f) d.dataset.font = f;
   function get(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function arr(k) { var r = get(k, []); return Array.isArray(r) ? r : []; }
   window.EPBM = {
-    read: function () { var r = get('read', []); return Array.isArray(r) ? r : []; },
+    read: function () { return arr('read'); },
     markRead: function (u) { var r = this.read(); if (r.indexOf(u) === -1) { r.push(u); put('read', r); } },
     last: function () { return get('last', null); },
-    setLast: function (o) { put('last', o); }
-  };
-})();
+    setLast: function (o) { put('last', o); },
+    // Where the reader stopped in each chapter: { url: { b, o, p, h, hid, ts } }
+    allPos: function () { var p = get('pos', {}); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; },
+    pos: function (u) { return this.allPos()[u] || null; },
+    setPos: function (u, o) { var p = this.allPos(); p[u] = o; put('pos', p); },
+    // Bookmarked sections: [{ id, u, hid, t, c, s, ts }]
+    marks: function () { return arr('marks'); },
+    hasMark: function (u, hid) { return this.marks().some(function (m) { return m.u === u && m.hid === hid; }); },
+    toggleMark: function (m) {
+      var all = this.marks(), keep = all.filter(function (x) { return !(x.u === m.u && x.hid === m.hid); });
+      if (keep.length !== all.length) { put('marks', keep); return false; }
+      m.id = uid('b'); m.ts = Date.now(); keep.push(m); put('marks', keep.slice(-300)); return true;
+    },
+    removeMark: function (id) { put('marks', this.marks().filter(function (x) { return x.id !== id; })); },
+    // Highlighted passages: [{ id, u, bi, a, q, c, s, h, hid, ts }]
+    hls: function (u) { var all = arr('hls'); return u ? all.filter(function (h) { return h.u === u; }) : all; },
+    addHl: function (h) { var all = arr('hls'); h.id = uid('h'); h.ts = Date.now(); all.push(h); put('hls', all.slice(-500)); return h; },
+    removeHl: function (id) { put('hls', arr('hls').filter(function (x) { return x.id !== id; })); },
+    clearAll: function () { ['read', 'last', 'pos', 'marks', 'hls'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
+  };})();
 </script>
 <style is:global>
 :root{
@@ -102,7 +123,9 @@ h1,h2,h3{font-family:var(--display);color:var(--ink);font-optical-sizing:auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:600;font-size:14px}
 .btn:hover{color:var(--on-accent);filter:brightness(1.08)}
 @media (max-width:600px){.nav-editor{display:none}.btn .lbl,.iconbtn .lbl{display:none}.btn{padding:0 12px}.brand{font-size:19px;gap:8px}.navlink{padding:0 6px}.tools{gap:6px}}
-@media (max-width:359px){.top .wrap{padding-left:14px;padding-right:14px;gap:8px}.brand{font-size:17px;gap:6px}.brand svg{width:20px;height:20px}.iconbtn{min-width:40px;padding:0 8px}.btn{padding:0 10px}.tools{gap:4px}}
+@media (max-width:480px){.iconbtn{min-width:42px;padding:0 9px}.btn{padding:0 11px}.tools{gap:5px}.top .wrap{gap:10px}}
+@media (max-width:399px){.brand svg{display:none}}
+@media (max-width:359px){.top .wrap{padding-left:14px;padding-right:14px;gap:8px}.brand{font-size:17px;gap:6px}.brand svg{display:none}.iconbtn{min-width:40px;padding:0 8px}.btn{padding:0 10px}.tools{gap:4px}}
 .top{position:sticky;top:0;z-index:15;background:var(--bg)}
 html{scroll-padding-top:84px}
 
@@ -159,6 +182,7 @@ html{scroll-padding-top:84px}
     <div class="tools">
       {!back && <a class="navlink nav-editor" href="/editor/">Editor</a>}
       <a class="iconbtn" href="/#search" aria-label="Search the library"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+      <a class="iconbtn" href="/shelf/" aria-label="Your shelf: bookmarks, highlights and where you stopped"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span class="lbl">Shelf</span></a>
       <details class="disp">
         <summary class="iconbtn" aria-label="Reading settings"><span aria-hidden="true" style="font-family:var(--display);font-size:17px;font-weight:600">Aa</span><span class="lbl">Display</span></summary>
         <div class="panel">

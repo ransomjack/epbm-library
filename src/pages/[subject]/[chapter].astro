@@ -2,24 +2,26 @@
 import Base from '../../layouts/Base.astro';
 import { library } from '../../lib/books.js';
 import Share from '../../components/Share.astro';
+import Reader from '../../components/Reader.astro';
 import '../../styles/diagrams.css';
 
 export function getStaticPaths() {
   return library.flatMap((s) =>
     s.chapters.map((c, i) => ({
       params: { subject: s.slug, chapter: c.slug },
-      props: { s, c, prev: s.chapters[i - 1], next: s.chapters[i + 1] },
+      props: { s, c, prev: s.chapters[i - 1], next: s.chapters[i + 1], n: i + 1 },
     }))
   );
 }
-const { s, c, prev, next } = Astro.props;
+const { s, c, prev, next, n } = Astro.props;
 const { Content } = c;
 ---
 <Base title={`${c.title} · ${s.name}`} back={{ href: `/${s.slug}/`, label: s.name }} pdf={s.pdf} description={c.description} image={s.og}>
 <div class="rp" aria-hidden="true"><i id="rp"></i></div>
-<main class="wrap page" data-url={`/${s.slug}/${c.slug}/`} data-title={`${c.kicker}: ${c.title}`} data-subject={s.name}>
+<main class="wrap page" data-url={`/${s.slug}/${c.slug}/`} data-title={`${c.kicker}: ${c.title}`} data-subject={s.name} data-minutes={c.minutes}>
   <nav class="toc" aria-label="On this page">
     <div class="toc-title">On this page</div>
+    <div class="toc-prog" id="toc-prog" aria-hidden="true"></div>
     {c.headings.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
   </nav>
 
@@ -29,11 +31,14 @@ const { Content } = c;
       <div class="kicker" data-pagefind-ignore>{c.kicker} <span class="of">of {s.name}</span></div>
       <h1>{c.title}</h1>
       <p class="facts" data-pagefind-ignore>
+        <span>Chapter {n} of {s.chapters.length}</span>
         <span>{c.minutes} min read</span>
         {c.tools > 0 && <span class="facts-try">{c.tools} {c.tools === 1 ? 'thing' : 'things'} to try</span>}
       </p>
       {c.source && <p class="source" data-pagefind-ignore>{c.source}</p>}
     </header>
+
+    <Reader headings={c.headings} />
 
     {c.headings.length > 1 && (
       <details class="mtoc" data-pagefind-ignore>
@@ -71,7 +76,6 @@ const { Content } = c;
 <script is:inline>
 (function () {
   var page = document.querySelector('.page'), st = window.EPBM;
-  if (st) st.setLast({ u: page.dataset.url, t: page.dataset.title, s: page.dataset.subject });
 
   var bar = document.getElementById('rp'), art = document.querySelector('.prose'), tick = false;
   function prog() {

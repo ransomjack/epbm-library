@@ -56,6 +56,12 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - Reading time and the number of exercises are shown for every chapter.
 - Light, sepia and dark themes, adjustable text size and a choice of serif or sans-serif text.
 - Reading progress is remembered: finished chapters are ticked, each subject shows how many chapters you've read, and the home page offers "Continue reading" with the next chapter to open.
+- **Your place is kept.** The library remembers the line where you stopped in every chapter. Come back and it offers "Continue from there"; the Continue cards on the home page, the subject page and your shelf take you straight to the spot.
+- **Bookmarks.** A bookmark button sits beside every section heading. Bookmarked sections are flagged in the section list and collected on your shelf.
+- **Highlights.** Select a sentence and tap Highlight. Highlights reappear whenever you reopen the chapter, and can be copied out together from your shelf.
+- **Your shelf** (`/shelf/`): one page with the books you have opened, where you stopped in each, your bookmarks and your highlights.
+- **Reading bar on phones:** scroll up a little and a bar appears with the section list, a bookmark button, how far you are and roughly how many minutes are left.
+- All of this is stored in the reader's own browser (`localStorage`); there are no accounts and nothing is sent to a server.
 - Full-text search across every chapter: any word or phrase, from any paragraph, table, diagram or exercise. Each result opens the exact section where the words appear, with a short highlighted snippet. Exact matches come first; if there are none, close matches are shown. The search icon in the header opens it from any page.
 - A short "Thought for today" on the home page: a two-line nudge to keep reading, which changes every day (Indian time).
 - A downloadable PDF of the full notes for each subject.
@@ -117,6 +123,7 @@ epbm-library/
     ├── components/
     │   ├── Cover.astro       Book cover shown on the home page
     │   ├── Share.astro       WhatsApp / LinkedIn / copy-link row
+    │   ├── Reader.astro      Resume-where-you-stopped, bookmarks, highlights and the phone reading bar
     │   └── d/                85 diagram, exercise and calculator components
     ├── data/
     │   ├── daily.js          The "Thought for today" lines, one per day in rotation
@@ -126,6 +133,7 @@ epbm-library/
     ├── lib/books.js          Loads chapters, reading time and exercise counts
     ├── pages/
     │   ├── index.astro       Home page with search and the bookshelf
+    │   ├── shelf.astro       Your shelf: where you stopped, bookmarks and highlights (read from the browser)
     │   ├── editor.astro      About the editor
     │   ├── [subject]/index.astro     Subject page (table of contents)
     │   ├── [subject]/[chapter].astro Chapter page
@@ -255,7 +263,8 @@ The site is hosted on **Cloudflare Pages**, connected to this repository.
 
 Before each release the whole site was checked with a headless browser (Playwright):
 
-- All 78 pages at five widths (360, 390, 768, 1024 and 1440 px): every page loads, nothing overflows sideways, and no script errors appear.
+- All 94 pages at fourteen widths from 320 to 1280 px: every page loads, nothing overflows sideways, and no script errors appear.
+- The reading features are run on all 73 chapters at phone and desktop widths: bookmark a section, highlight a paragraph, stop part-way, leave, come back, and confirm the bookmark and highlight are restored and "Continue from there" lands within a few lines of where the reader stopped.
 - Every Decide and Sort exercise is clicked through to confirm it responds.
 - Every calculator slider is pushed to its minimum, middle and maximum to confirm no result breaks (no "NaN"), and calculator results are checked against the worked examples in the notes.
 - Every internal link is checked.
