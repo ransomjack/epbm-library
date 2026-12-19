@@ -1,6 +1,6 @@
 # EPBM Library
 
-**Live site: [library.girder.in](https://library.girder.in)**
+**Live site: [library.abhinavroy.us](https://library.abhinavroy.us)**
 
 EPBM Library holds the class notes from the Executive Programme in Business Management at IIM Calcutta (EPBM-32), turned into one online book per subject. Each class session is a chapter. Every chapter keeps the professor's examples and the class discussion, and adds diagrams and short exercises you can try in the browser. Each subject also has a practice-question set and a downloadable PDF.
 
@@ -148,7 +148,7 @@ Each chapter is one MDX file in `src/books/<subject-slug>/`. The number in the f
 
 ```
 src/books/operational-excellence/03-inventory.mdx
-→ https://library.girder.in/operational-excellence/inventory/
+→ https://library.abhinavroy.us/operational-excellence/inventory/
 ```
 
 Every chapter starts with frontmatter:
@@ -255,7 +255,8 @@ python3 scripts/make_og.py
 The site is hosted on **Cloudflare Pages**, connected to this repository.
 
 - Every push to `main` triggers a build (`npm run build`, which builds the pages and then the search index), and Cloudflare publishes `dist/` worldwide in about two minutes.
-- The custom domain `library.girder.in` points to the Pages project.
+- The custom domain `library.abhinavroy.us` points to the Pages project.
+- Keep the former Pages hostname attached for old links. The Cloudflare redirect preserves paths and query strings except for `/move-shelf/`. That page lets readers use **Copy my old shelf** on the new shelf page in the same browser. The copy runs locally between the two exact origins and leaves the original data in place.
 - Renamed or removed pages are redirected through `public/_redirects`, so old links keep working.
 - `sitemap.xml` and `robots.txt` are generated so search engines can index every chapter.
 
@@ -293,7 +294,7 @@ Before each release the whole site was checked with a headless browser (Playwrig
 
 Edited by **Abhinav Roy**, EPBM-32, IIM Calcutta. Abhinav works in OT/ICS cybersecurity and also edits [Industrial Cyber Brief](https://brief.girder.in).
 
-More about the editor: [library.girder.in/editor](https://library.girder.in/editor/)
+More about the editor: [library.abhinavroy.us/editor](https://library.abhinavroy.us/editor/)
 
 These are personal class notes, shared to help batchmates and anyone studying the same topics. If you spot a mistake, please get in touch through the editor page.
 

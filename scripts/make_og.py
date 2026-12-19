@@ -22,7 +22,7 @@ def page(title, sub, highlight=None, small=False):
     size = 'font-size:64px' if small else ''
     return f"""<!doctype html><html><head><meta charset=utf-8>{FONTS}<style>{CSS}</style></head><body>
 <div class=l><div class=brand><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E3A857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>EPBM Library</div>
-<h1 style="{size}">{title}</h1><p>{sub}</p></div><div class=url>library.girder.in</div><div class=base></div><div class=shelf>{sp}</div></body></html>"""
+<h1 style="{size}">{title}</h1><p>{sub}</p></div><div class=url>library.abhinavroy.us</div><div class=base></div><div class=shelf>{sp}</div></body></html>"""
 jobs = [
  ('default', page('Study notes, made readable.', 'Plain-English notes, diagrams and practice quizzes for EPBM-32.')),
  ('global-political-economy', page('Global Political Economy', 'Stakeholders and trust · FDI and PEST · Geopolitical risk · 96 practice MCQs', 'Global Political Economy', small=True)),
@@ -35,7 +35,7 @@ jobs = [
  ('ai-ml-business-analytics', page('AI/ML and Business Analytics', 'How LLMs work · Tokens and cost · Agents and evals · Where agents belong · 155 practice questions', 'AI/ML', small=True)),
  ('macroeconomic-policies', page('Market Economies & Macroeconomic Policies', 'GDP and inflation · How money is made · Demand and supply · Exchange rates · 217 practice questions', 'Macro', small=True)),
 ]
-out = sys.argv[1]
+out = sys.argv[1] if len(sys.argv) > 1 else 'public/og'
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--no-sandbox'])
     pg = b.new_page(viewport={'width':1200,'height':630})

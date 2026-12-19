@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://library.girder.in/sitemap.xml
+Sitemap: https://library.abhinavroy.us/sitemap.xml
