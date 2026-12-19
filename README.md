@@ -256,7 +256,7 @@ The site is hosted on **Cloudflare Pages**, connected to this repository.
 
 - Every push to `main` triggers a build (`npm run build`, which builds the pages and then the search index), and Cloudflare publishes `dist/` worldwide in about two minutes.
 - The custom domain `library.abhinavroy.us` points to the Pages project.
-- Keep the former Pages hostname attached for old links. The Cloudflare redirect preserves paths and query strings except for `/move-shelf/`. That page lets readers use **Copy my old shelf** on the new shelf page in the same browser. The copy runs locally between the two exact origins and leaves the original data in place.
+- Use only `library.abhinavroy.us` for the live library. Reading progress stays in the reader’s browser on this origin.
 - Renamed or removed pages are redirected through `public/_redirects`, so old links keep working.
 - `sitemap.xml` and `robots.txt` are generated so search engines can index every chapter.
 
@@ -292,7 +292,7 @@ Before each release the whole site was checked with a headless browser (Playwrig
 
 ## Editor
 
-Edited by **Abhinav Roy**, EPBM-32, IIM Calcutta. Abhinav works in OT/ICS cybersecurity and also edits [Industrial Cyber Brief](https://brief.girder.in).
+Edited by **Abhinav Roy**, EPBM-32, IIM Calcutta. Abhinav works in OT/ICS cybersecurity.
 
 More about the editor: [library.abhinavroy.us/editor](https://library.abhinavroy.us/editor/)
 

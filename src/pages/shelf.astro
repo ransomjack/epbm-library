@@ -13,11 +13,6 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     <p class="sh-k">Your shelf</p>
     <h1>Pick up where you left off</h1>
     <p class="sh-lede">Your place in every chapter, the sections you bookmarked and the lines you highlighted. All of it is kept in this browser, on this device.</p>
-    <div id="move-shelf" hidden>
-      <p>Used the previous site? Copy your progress, bookmarks, highlights and display settings from this browser. Your existing shelf stays intact.</p>
-      <button type="button" class="sh-btn" id="copy-old">Copy my old shelf</button>
-      <p role="status" id="copy-status"></p>
-    </div>
   </header>
 
   <section class="sh-sec" id="sh-continue" hidden>
@@ -59,72 +54,6 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
   </section>
 </main>
 
-<script is:inline>
-(function () {
-  if (location.origin !== 'https://library.abhinavroy.us' || window.top !== window) return;
-  const from = 'https://library.girder.in';
-  const button = document.getElementById('copy-old');
-  const status = document.getElementById('copy-status');
-  const shelf = window.EPBM;
-  if (!shelf) return;
-  document.getElementById('move-shelf').hidden = false;
-  try {
-    if (localStorage.getItem('epbm-copied')) {
-      status.textContent = 'Your old shelf was copied to this browser.';
-      button.parentElement.querySelector('p').hidden = true;
-      button.hidden = true;
-      return;
-    }
-  } catch { return; }
-  button.onclick = function () {
-    const popup = window.open(from + '/move-shelf/', '_blank', 'popup,width=480,height=300');
-    if (!popup) { status.textContent = 'Allow pop-ups for this site and try again.'; return; }
-    button.disabled = true;
-    status.textContent = 'Checking your old shelf…';
-    const timeout = setTimeout(() => finish('Could not reach the old site. Please try again.'), 20000);
-    function finish(message) {
-      clearTimeout(timeout);
-      window.removeEventListener('message', receive);
-      popup.close();
-      button.disabled = false;
-      status.textContent = message;
-    }
-    function receive(event) {
-      if (event.origin !== from || event.source !== popup || event.data?.type !== 'epbm-shelf') return;
-      const data = event.data.items;
-      try {
-        if (!data) throw new Error();
-        if (!Object.values(data).some(Boolean)) return finish('No old shelf found. Try the browser and device you used before.');
-        const previous = shelf.snapshot();
-        const merge = (key, id) => {
-          const entries = [...JSON.parse(data[key] || '[]'), ...JSON.parse(previous[key] || '[]')];
-          return JSON.stringify([...new Map(entries.map(item => [id(item), item])).values()]);
-        };
-        const combined = {
-          read: merge('read', url => url),
-          marks: merge('marks', m => JSON.stringify([m.u, m.hid])),
-          hls: merge('hls', h => h.id),
-          pos: JSON.stringify({...JSON.parse(data.pos || '{}'), ...shelf.allPos()}),
-          last: previous.last || data.last
-        };
-        for (const k of ['theme', 'size', 'font']) {
-          if (data[k] && localStorage.getItem(k) === null) localStorage.setItem(k, data[k]);
-        }
-        // Keep the original intact. Retrying a partial copy does not duplicate entries.
-        for (const [key, value] of Object.entries(combined)) {
-          if (value !== null) localStorage.setItem(key, value);
-        }
-        localStorage.setItem('epbm-copied', '1');
-        finish('Shelf copied.');
-        location.reload();
-      } catch {
-        finish('Could not finish copying. Check browser storage and try again. The original shelf is unchanged.');
-      }
-    }
-    window.addEventListener('message', receive);
-  };
-})();
-</script>
 <script type="application/json" id="book-order" set:html={JSON.stringify(order)}></script>
 <script is:inline>
 (function () {
@@ -233,8 +162,6 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .shelf{max-width:860px;padding-top:48px;padding-bottom:40px}
 .sh-k{margin:0;font-size:14px;font-weight:600;color:var(--accent)}
 .sh-head h1{margin:8px 0 0;font-weight:500;font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-0.012em}
-#move-shelf{margin-top:20px;max-width:620px;line-height:1.5;color:var(--body)}
-#move-shelf button{margin-top:10px}
 .sh-lede{margin:14px 0 0;max-width:620px;font-size:17px;line-height:1.55;color:var(--body)}
 .sh-sec{margin-top:48px}
 .sh-sec[hidden],.sh-foot[hidden]{display:none}
