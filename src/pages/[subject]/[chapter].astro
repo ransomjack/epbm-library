@@ -57,7 +57,7 @@ const { Content } = c;
     <div class="prose"><Content /></div>
 
     <div data-pagefind-ignore>
-    <p class="done" id="done" hidden>Chapter finished. It's ticked off on the subject page.</p>
+    <p class="done" id="done" hidden>Chapter finished. It's ticked off on the subject page.<span class="done-sync" data-signin-nudge hidden> <a href="/signin/">Sign in</a> to keep your progress on every device.</span></p>
 
     <Share text={`${c.title} (${s.name}), explained simply:`} label="Found this useful? Share it" />
 
@@ -156,6 +156,7 @@ h1{margin:8px 0 0;font-weight:500;font-size:clamp(32px,5vw,52px);line-height:1.0
 .tk-title{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
 .takeaways ul{margin:0;padding-left:1.1em;font-size:16px;line-height:1.55;color:var(--ink)}
 .takeaways li{margin-bottom:6px}.takeaways li:last-child{margin-bottom:0}
+.done-sync{font-weight:500;color:var(--body)}
 .done{margin:40px 0 0;padding:14px 18px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px}
 .pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}
 .pg{display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:76px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}

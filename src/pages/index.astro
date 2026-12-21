@@ -40,6 +40,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <span class="hm-resume-t" id="resume-title"></span>
       <span class="hm-resume-s" id="resume-subject"></span>
     </a>
+    <p class="hm-sync" data-signin-nudge hidden>Reading on more than one phone or computer? <a href="/signin/?next=/">Sign in</a> and your place follows you.</p>
   </section>
   <section class="wrap" id="shelf-note" hidden>
     <a class="hm-shelfnote" href="/shelf/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span id="shelf-note-t"></span></a>
@@ -204,7 +205,13 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     document.getElementById('day').hidden = false;
   } catch (e) {}
   var st = window.EPBM;
-  if (st) {
+  // Drawn again when a signed-in reader's shelf arrives from another device.
+  function shelf() {
+    if (!st) return;
+    document.getElementById('resume').hidden = true;
+    document.getElementById('shelf-note').hidden = true;
+    document.getElementById('resume').classList.remove('has-note');
+    document.querySelectorAll('.hm-book-prog').forEach(function (p) { p.hidden = true; });
     var read = st.read(), last = st.last(), order = {};
     try { order = JSON.parse(document.getElementById('book-order').textContent); } catch (e) {}
     if (last && last.u) {
@@ -251,6 +258,8 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       p.querySelector('.hm-book-pt').textContent = n >= tot ? 'All ' + tot + ' read' : n + ' of ' + tot + ' read';
     });
   }
+  shelf();
+  window.addEventListener('epbm:sync', shelf);
 })();
 </script>
 
@@ -289,6 +298,8 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .hm-resume-t{font-family:var(--display);font-size:21px;font-weight:500;line-height:1.25}
 .hm-resume-s{font-size:14px;color:var(--muted)}
 .hm-how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:0;padding-bottom:0}
+.hm-sync{margin:-34px 0 40px;font-size:15px;line-height:1.5;color:var(--muted)}
+.hm-sync a{font-weight:600}
 .hm-shelfnote{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:-32px 0 40px;font-size:15px;font-weight:600;color:var(--accent);text-decoration:none}
 .hm-shelfnote:hover{color:var(--ink)}
 @media (max-width:1000px) and (min-width:601px){.hm-how{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-how .hm-way:nth-child(3){padding-left:0;border-left:0;border-top:0}.hm-how .hm-way:nth-child(4){border-top:0}}

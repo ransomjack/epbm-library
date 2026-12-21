@@ -124,12 +124,24 @@ const grouped = groups.some((g) => g.items.length > 1);
 <script is:inline>
 (function () {
   var st = window.EPBM; if (!st) return;
+  // Drawn again when a signed-in reader's shelf arrives from another device.
+  var rows0 = Array.prototype.slice.call(document.querySelectorAll('[data-ch]')), go0 = document.getElementById('sb-go');
+  rows0.forEach(function (a) { var b = a.querySelector('.sb-n'); b.dataset.n = b.textContent; });
+  var goHref = go0.getAttribute('href'), goText = go0.textContent;
+  function draw() {
+  rows0.forEach(function (a) {
+    a.classList.remove('is-read'); var b = a.querySelector('.sb-n'); b.textContent = b.dataset.n;
+    a.querySelectorAll('.sb-rd, .sb-pct').forEach(function (x) { x.remove(); });
+  });
+  go0.setAttribute('href', goHref); go0.textContent = goText;
+  var mbox = document.getElementById('sb-marks'); mbox.hidden = true; mbox.querySelector('ul').textContent = '';
+  document.getElementById('sb-prog').hidden = true;
   var read = st.read(), rows = Array.prototype.slice.call(document.querySelectorAll('[data-ch]')), n = 0, firstUnread = null;
   rows.forEach(function (a) {
     if (read.indexOf(a.dataset.ch) !== -1) {
       n++; a.classList.add('is-read');
       var b = a.querySelector('.sb-n'); b.textContent = '✓';
-      var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = 'Read. '; a.querySelector('.sb-ch').prepend(sr);
+      var sr = document.createElement('span'); sr.className = 'sr sb-rd'; sr.textContent = 'Read. '; a.querySelector('.sb-ch').prepend(sr);
     }
   });
   var isRead = function (a) { return a.classList.contains('is-read'); };
@@ -164,6 +176,9 @@ const grouped = groups.some((g) => g.items.length > 1);
   if (mid) return;
   if (firstUnread) { go.href = firstUnread.getAttribute('href'); go.textContent = 'Continue: chapter ' + (rows.indexOf(firstUnread) + 1); }
   else { go.textContent = 'Read again from the start'; }
+  }
+  draw();
+  window.addEventListener('epbm:sync', draw);
 })();
 </script>
 

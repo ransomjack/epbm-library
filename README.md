@@ -4,7 +4,7 @@
 
 EPBM Library holds the class notes from the Executive Programme in Business Management at IIM Calcutta (EPBM-32), turned into one online book per subject. Each class session is a chapter. Every chapter keeps the professor's examples and the class discussion, and adds diagrams and short exercises you can try in the browser. Each subject also has a practice-question set and a downloadable PDF.
 
-There is no tracking. Anything the site saves (your theme and text size, your reading progress, and the name on your score card) stays in your own browser.
+Anything the site saves (your theme and text size, your reading progress, and the name on your score card) stays in your own browser. Readers can choose to sign in with their email: their reading progress is then also saved to their account, so it follows them to every phone and computer, and the editor can see how far each signed-in reader has read.
 
 ---
 
@@ -57,6 +57,7 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - Light, sepia and dark themes, adjustable text size and a choice of serif or sans-serif text.
 - Reading progress is remembered: finished chapters are ticked, each subject shows how many chapters you've read, and the home page offers "Continue reading" with the next chapter to open.
 - **Your place is kept.** The library remembers the line where you stopped in every chapter. Come back and it offers "Continue from there"; the Continue cards on the home page, the subject page and your shelf take you straight to the spot.
+- **Reader accounts (optional).** Sign in with an emailed 6-digit code or one-tap link, no password. Your place, finished chapters, bookmarks and highlights then sync across devices. Signing out takes the shelf off that device; Delete my account on the shelf removes everything saved on the server.
 - **Bookmarks.** A bookmark button sits beside every section heading. Bookmarked sections are flagged in the section list and collected on your shelf.
 - **Highlights.** Select a sentence and tap Highlight. Highlights reappear whenever you reopen the chapter, and can be copied out together from your shelf.
 - **Your shelf** (`/shelf/`): one page with the books you have opened, where you stopped in each, your bookmarks and your highlights. Every book, bookmark and highlight has its own Remove button, and every removal (including "Clear my shelf") can be undone for a few seconds.
@@ -259,6 +260,25 @@ The site is hosted on **Cloudflare Pages**, connected to this repository.
 - Use only `library.abhinavroy.us` for the live library. Reading progress stays in the reader’s browser on this origin.
 - Renamed or removed pages are redirected through `public/_redirects`, so old links keep working.
 - `sitemap.xml` and `robots.txt` are generated so search engines can index every chapter.
+
+### Reader accounts: one-time setup
+
+Accounts run on Cloudflare Pages Functions (`functions/api/`) with a D1 database. Until the steps below are done, sign-in stays hidden and the site works exactly as before.
+
+1. **Database.** Cloudflare dashboard → Storage & Databases → D1 → Create database, name it `epbm-library`. The tables are created automatically on first use (`server/lib.js` holds the schema).
+2. **Bind it.** Workers & Pages → the library's Pages project → Settings → Bindings → Add → D1 database. Variable name `DB`, database `epbm-library`. Do this for Production (and Preview if you want to test on preview links).
+3. **Email.** Create a free account at resend.com, add the domain `abhinavroy.us` and add the DNS records it shows (Resend can add them to Cloudflare for you). Create an API key.
+4. **Variables.** Pages project → Settings → Variables and Secrets:
+   - `RESEND_API_KEY` (type: Secret): the Resend key
+   - `MAIL_FROM`: `EPBM Library <library@abhinavroy.us>`
+   - `ADMIN_EMAILS`: your email (comma-separate if more than one). These accounts can open `/readers/`.
+5. **Redeploy** (Deployments → Retry deployment, or push any commit) so the new bindings take effect.
+
+`/readers/` is the editor's page: every signed-in reader, when they were last active, chapters finished, where they are now, a chapter-by-chapter view and a CSV download. It is not linked anywhere and is not indexed.
+
+How sync works: the browser keeps its own copy as before; when signed in, changes are sent a few seconds later (and when the tab is closed), and each page load fetches the account copy. Both copies are merged item by item in `src/lib/sync-merge.js`, which the browser and the server share: the newer version of anything wins, and anything removed stays removed on every device unless it is saved again (Undo on the shelf counts as saving again).
+
+For local testing: `npx wrangler pages dev dist --d1 DB=local --binding DEV_MAIL=log --binding ADMIN_EMAILS=you@example.com` prints sign-in codes in the terminal instead of emailing them. Never set `DEV_MAIL` on the live site.
 
 ## Testing and checks
 

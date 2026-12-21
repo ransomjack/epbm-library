@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /readers/
+Disallow: /signin/
 
 Sitemap: https://library.abhinavroy.us/sitemap.xml

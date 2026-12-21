@@ -54,16 +54,23 @@ const themes = [
   if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   d.dataset.theme = t; if (s) d.dataset.size = s; if (f) d.dataset.font = f;
   function get(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
-  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (window.EPBMSync) window.EPBMSync.dirty(); }
   function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
   function arr(k) { var r = get(k, []); return Array.isArray(r) ? r : []; }
+  function map(k) { var r = get(k, {}); return r && typeof r === 'object' && !Array.isArray(r) ? r : {}; }
+  // Things the reader removed, with the time, so a signed-in reader's other devices don't bring them back.
+  function bury(keys) { if (!keys.length) return; var g = map('gone'), t = Date.now(); keys.forEach(function (k) { g[k] = t; }); put('gone', g); }
+  var SHELF = ['read', 'readAt', 'last', 'pos', 'marks', 'hls', 'gone'];
   window.EPBM = {
     read: function () { return arr('read'); },
-    markRead: function (u) { var r = this.read(); if (r.indexOf(u) === -1) { r.push(u); put('read', r); } },
+    markRead: function (u) {
+      var r = this.read(); if (r.indexOf(u) !== -1) return;
+      r.push(u); put('read', r); var ra = map('readAt'); ra[u] = Date.now(); put('readAt', ra);
+    },
     last: function () { return get('last', null); },
-    setLast: function (o) { put('last', o); },
+    setLast: function (o) { o.ts = Date.now(); put('last', o); },
     // Where the reader stopped in each chapter: { url: { b, o, p, h, hid, ts } }
-    allPos: function () { var p = get('pos', {}); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; },
+    allPos: function () { return map('pos'); },
     pos: function (u) { return this.allPos()[u] || null; },
     setPos: function (u, o) { var p = this.allPos(); p[u] = o; put('pos', p); },
     // Bookmarked sections: [{ id, u, hid, t, c, s, ts }]
@@ -71,27 +78,50 @@ const themes = [
     hasMark: function (u, hid) { return this.marks().some(function (m) { return m.u === u && m.hid === hid; }); },
     toggleMark: function (m) {
       var all = this.marks(), keep = all.filter(function (x) { return !(x.u === m.u && x.hid === m.hid); });
-      if (keep.length !== all.length) { put('marks', keep); return false; }
+      if (keep.length !== all.length) {
+        put('marks', keep);
+        bury(all.filter(function (x) { return keep.indexOf(x) === -1; }).map(function (x) { return x.id; }));
+        return false;
+      }
       m.id = uid('b'); m.ts = Date.now(); keep.push(m); put('marks', keep.slice(-300)); return true;
     },
-    removeMark: function (id) { put('marks', this.marks().filter(function (x) { return x.id !== id; })); },
+    removeMark: function (id) { put('marks', this.marks().filter(function (x) { return x.id !== id; })); bury([id]); },
     // Highlighted passages: [{ id, u, bi, a, q, c, s, h, hid, ts }]
     hls: function (u) { var all = arr('hls'); return u ? all.filter(function (h) { return h.u === u; }) : all; },
     addHl: function (h) { var all = arr('hls'); h.id = uid('h'); h.ts = Date.now(); all.push(h); put('hls', all.slice(-500)); return h; },
-    removeHl: function (id) { put('hls', arr('hls').filter(function (x) { return x.id !== id; })); },
-    clearAll: function () { ['read', 'last', 'pos', 'marks', 'hls'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); },
+    removeHl: function (id) { put('hls', arr('hls').filter(function (x) { return x.id !== id; })); bury([id]); },
+    clearAll: function () {
+      var keys = ['l'];
+      Object.keys(this.allPos()).forEach(function (u) { keys.push('p:' + u); });
+      this.read().forEach(function (u) { keys.push('r:' + u); });
+      this.marks().concat(this.hls()).forEach(function (x) { keys.push(x.id); });
+      ['read', 'readAt', 'last', 'pos', 'marks', 'hls'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      bury(keys);
+    },
     // Take one book off the shelf: its place in each chapter and its finished-chapter ticks.
     // Bookmarks and highlights in that book are kept; they are removed one by one.
     removeBook: function (slug) {
-      var pre = '/' + slug + '/', p = this.allPos(), last = this.last();
-      Object.keys(p).forEach(function (u) { if (u.indexOf(pre) === 0) delete p[u]; });
+      var pre = '/' + slug + '/', p = this.allPos(), last = this.last(), ra = map('readAt'), keys = [];
+      Object.keys(p).forEach(function (u) { if (u.indexOf(pre) === 0) { delete p[u]; keys.push('p:' + u); } });
       put('pos', p);
-      put('read', this.read().filter(function (u) { return u.indexOf(pre) !== 0; }));
-      if (last && last.u && last.u.indexOf(pre) === 0) { try { localStorage.removeItem('last'); } catch (e) {} }
+      put('read', this.read().filter(function (u) { if (u.indexOf(pre) === 0) { keys.push('r:' + u); delete ra[u]; return false; } return true; }));
+      put('readAt', ra);
+      if (last && last.u && last.u.indexOf(pre) === 0) { try { localStorage.removeItem('last'); } catch (e) {} keys.push('l'); }
+      bury(keys);
     },
     // A copy of everything on the shelf, so a removal can be undone.
-    snapshot: function () { var o = {}; ['read', 'last', 'pos', 'marks', 'hls'].forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) {} }); return o; },
-    restore: function (o) { Object.keys(o || {}).forEach(function (k) { try { if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); } catch (e) {} }); }
+    snapshot: function () { var o = {}; SHELF.forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) {} }); return o; },
+    // Put a copy back. Everything in it is saved again now, so it also comes back on other devices.
+    restore: function (o) {
+      Object.keys(o || {}).forEach(function (k) { try { if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); } catch (e) {} });
+      var t = Date.now(), p = this.allPos(), ra = map('readAt'), last = this.last();
+      Object.keys(p).forEach(function (u) { if (p[u]) p[u].r = t; });
+      this.read().forEach(function (u) { ra[u] = t; });
+      put('pos', p); put('readAt', ra);
+      if (last) { last.r = t; put('last', last); }
+      put('marks', this.marks().map(function (x) { x.r = t; return x; }));
+      put('hls', this.hls().map(function (x) { x.r = t; return x; }));
+    }
   };})();
 </script>
 <style is:global>
@@ -225,6 +255,8 @@ html{scroll-padding-top:84px}
 </header>
 
 <slot />
+
+<script>import '../lib/sync-client.js';</script>
 
 <footer class="foot">
   <div class="wrap">

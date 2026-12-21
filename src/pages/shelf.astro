@@ -1,6 +1,7 @@
 ---
-// Your shelf: where you stopped, your bookmarks and your highlights. Everything on this page
-// is read from the reader's own browser; nothing is stored on a server.
+// Your shelf: where you stopped, your bookmarks and your highlights. Everything on this page is read
+// from the reader's own browser. A reader who signs in also has it saved in their account, so it
+// follows them to other devices (see src/lib/sync-client.js).
 import Base from '../layouts/Base.astro';
 import { library } from '../lib/books.js';
 
@@ -12,8 +13,23 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
   <header class="sh-head">
     <p class="sh-k">Your shelf</p>
     <h1>Pick up where you left off</h1>
-    <p class="sh-lede">Your place in every chapter, the sections you bookmarked and the lines you highlighted. All of it is kept in this browser, on this device.</p>
+    <p class="sh-lede">Your place in every chapter, the sections you bookmarked and the lines you highlighted. <span id="sh-where">All of it is kept in this browser, on this device.</span></p>
   </header>
+
+  <section class="sh-acct" id="sh-acct" hidden>
+    <div id="sh-acct-out" hidden>
+      <div><b>Keep your shelf on every device</b><p>Sign in with your email. Your place in each chapter, your ticks, bookmarks and highlights then follow you to any phone or computer.</p></div>
+      <a class="btn" href="/signin/?next=/shelf/">Sign in</a>
+    </div>
+    <div id="sh-acct-in" hidden>
+      <div><b>Saved to your account</b><p>Signed in as <span id="sh-acct-who"></span>. Your shelf follows you to every device where you sign in.</p></div>
+      <div class="sh-acct-b">
+        <button type="button" class="sh-btn" id="sh-out">Sign out</button>
+        <button type="button" class="sh-btn sh-danger" id="sh-del">Delete my account</button>
+      </div>
+    </div>
+    <p class="sh-acct-msg" id="sh-acct-msg" role="status" aria-live="polite" hidden></p>
+  </section>
 
   <section class="sh-sec" id="sh-continue" hidden>
     <h2>Continue reading</h2>
@@ -49,7 +65,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
   </div>
 
   <section class="sh-foot" id="sh-foot" hidden>
-    <p>Kept in this browser only. If you clear your browsing data or switch to another phone or computer, your shelf starts empty there. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.</p>
+    <p id="sh-foot-t">Kept in this browser only. If you clear your browsing data or switch to another phone or computer, your shelf starts empty there. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.</p>
     <button type="button" class="sh-btn sh-danger" id="sh-clear">Clear my shelf</button>
   </section>
 </main>
@@ -154,8 +170,47 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     if (undoSnap) { st.restore(undoSnap); undoSnap = null; draw(); }
     clearTimeout(undoT); $('sh-undo').hidden = true;
   });
-  draw();
+
+  // Where the shelf lives depends on whether the reader is signed in.
+  function words() {
+    var a = window.EPBMSync && window.EPBMSync.account();
+    $('sh-where').textContent = a ? 'All of it is saved to your account, so it is the same on every device where you sign in.' : 'All of it is kept in this browser, on this device.';
+    $('sh-foot-t').textContent = a
+      ? 'Saved in your account and in this browser. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights, on every device where you are signed in.'
+      : 'Kept in this browser only. If you clear your browsing data or switch to another phone or computer, your shelf starts empty there. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.';
+  }
+  window.addEventListener('epbm:sync', draw);
+  window.addEventListener('epbm:account', words);
+  draw(); words();
 })();
+</script>
+
+<script>
+import { status, signOut, deleteAccount } from '../lib/sync-client.js';
+const $ = (id) => document.getElementById(id);
+const msg = (t) => { $('sh-acct-msg').textContent = t; $('sh-acct-msg').hidden = !t; };
+async function show(fresh) {
+  const s = await status(fresh);
+  $('sh-acct').hidden = !s.enabled && !s.user;
+  $('sh-acct-out').hidden = !!s.user;
+  $('sh-acct-in').hidden = !s.user;
+  if (s.user) $('sh-acct-who').textContent = (s.user.name ? s.user.name + ' (' + s.user.email + ')' : s.user.email);
+}
+$('sh-out').addEventListener('click', async () => {
+  $('sh-out').disabled = true;
+  await signOut();
+  $('sh-out').disabled = false;
+  msg('Signed out. Your shelf is safe in your account; sign in again to see it here.');
+  show(true);
+});
+$('sh-del').addEventListener('click', async () => {
+  if (!confirm('Delete your account? This removes your name, email and the shelf saved in your account, on every device. The copy in this browser stays until you clear it. This cannot be undone.')) return;
+  const r = await deleteAccount();
+  msg(r.ok ? 'Your account and everything saved in it are deleted.' : (r.j.error || 'That didn’t work. Please try again.'));
+  show(true);
+});
+window.addEventListener('epbm:account', () => show());
+show();
 </script>
 
 <style is:global>
@@ -205,6 +260,16 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 .sh-ways p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--body)}
 .sh-go{margin:28px 0 0}
 .sh-go[hidden]{display:none}
+.sh-acct{margin-top:32px;padding:18px 20px;border:1.5px solid var(--accent);border-radius:14px;background:var(--accent-soft)}
+.sh-acct[hidden]{display:none}
+.sh-acct > div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.sh-acct > div[hidden]{display:none}
+.sh-acct > div > div:first-child{flex:1 1 300px}
+.sh-acct b{display:block;font-size:16px;color:var(--ink)}
+.sh-acct p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--body)}
+.sh-acct-b{display:flex;flex-wrap:wrap;gap:8px}
+.sh-acct .sh-btn{background:var(--bg)}
+.sh-acct-msg{margin:12px 0 0!important;font-weight:600;color:var(--accent)!important}
 .sh-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:40px;padding:16px 20px;border-radius:12px;background:var(--surface)}
 .sh-foot p{flex:1 1 320px;margin:0;font-size:14px;line-height:1.5;color:var(--body)}
 .sh-danger{color:var(--bad)}

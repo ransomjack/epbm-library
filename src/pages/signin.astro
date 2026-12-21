@@ -1,0 +1,132 @@
+---
+// Sign in with an email code, so a reader's shelf follows them to every phone and computer.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Sign in" back={{ href: '/', label: 'EPBM Library' }} description="Sign in to keep your place in the EPBM Library on every device." noindex>
+<main class="wrap si" data-pagefind-ignore="all">
+  <p class="si-k">Your account</p>
+
+  <div id="si-wait"><h1>One moment…</h1></div>
+
+  <div id="si-off" hidden>
+    <h1>Sign-in isn’t available yet</h1>
+    <p class="si-lede">Your place, bookmarks and highlights are kept in this browser in the meantime.</p>
+    <p><a class="btn" href="/shelf/">Go to your shelf</a></p>
+  </div>
+
+  <div id="si-form" hidden>
+    <h1>Keep your place on every device</h1>
+    <p class="si-lede">Sign in with your email. Your place in each chapter, the chapters you’ve finished, your bookmarks and your highlights then follow you to any phone or computer. No password: we email you a code.</p>
+    <form id="si-f1" class="si-box" novalidate>
+      <label for="si-name">Your name</label>
+      <input id="si-name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="si-email">Email</label>
+      <input id="si-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
+      <p class="si-err" id="si-e1" role="alert" hidden></p>
+      <button type="submit" class="si-go" id="si-b1">Email me a sign-in code</button>
+    </form>
+    <p class="si-note">What gets saved: your name, your email and your shelf (where you stopped in each chapter, finished chapters, bookmarks and highlights). The editor can see how far each signed-in reader has read. You can delete your account from your shelf at any time.</p>
+  </div>
+
+  <div id="si-code" hidden>
+    <h1>Check your email</h1>
+    <p class="si-lede">We sent a 6-digit code to <b id="si-to"></b>. Type it here, or tap the button in the email. It works for 15 minutes.</p>
+    <form id="si-f2" class="si-box" novalidate>
+      <label for="si-c">Sign-in code</label>
+      <input id="si-c" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required class="si-code">
+      <p class="si-err" id="si-e2" role="alert" hidden></p>
+      <button type="submit" class="si-go" id="si-b2">Sign in</button>
+    </form>
+    <p class="si-alt">No email? Check your spam folder. <button type="button" class="si-link" id="si-again">Send a new code</button> or <button type="button" class="si-link" id="si-back">use another email</button>.</p>
+  </div>
+
+  <div id="si-in" hidden>
+    <h1>You’re signed in</h1>
+    <p class="si-lede">Signed in as <b id="si-who"></b>. Your shelf is saved to your account and follows you to every device where you sign in.</p>
+    <p class="si-acts"><a class="btn" id="si-next" href="/shelf/">Carry on reading</a> <a class="si-plain" href="/shelf/">Your shelf</a></p>
+  </div>
+</main>
+
+<script>
+import { status, requestCode, enterCode } from '../lib/sync-client.js';
+const $ = (id) => document.getElementById(id);
+const views = ['si-wait', 'si-off', 'si-form', 'si-code', 'si-in'];
+const view = (v) => views.forEach((x) => { $(x).hidden = x !== v; });
+const err = (id, t) => { $(id).textContent = t || ''; $(id).hidden = !t; };
+
+// Where to go after signing in: ?next=, or the page they came from on this site.
+let next = new URLSearchParams(location.search).get('next') || '';
+if (!next) { try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname !== '/signin/') next = r.pathname; } catch (e) {} }
+if (!/^\/(?!\/)/.test(next)) next = '/shelf/';
+$('si-next').href = next;
+
+let email = '', name = '';
+try { const a = JSON.parse(localStorage.getItem('si-last') || '{}'); $('si-name').value = a.n || ''; $('si-email').value = a.e || ''; } catch (e) {}
+
+function signedIn(u) { $('si-who').textContent = u.name ? `${u.name} (${u.email})` : u.email; view('si-in'); }
+
+async function start() {
+  const s = await status(true);
+  if (s.user) return signedIn(s.user);
+  view(s.enabled ? 'si-form' : 'si-off');
+}
+
+async function send(btn, errId) {
+  btn.disabled = true; err(errId, '');
+  const r = await requestCode(name, email, next).catch(() => ({ ok: false, j: { error: 'No connection. Check your internet and try again.' } }));
+  btn.disabled = false;
+  if (!r.ok) { err(errId, r.j.error || 'Something went wrong. Please try again.'); return false; }
+  try { localStorage.setItem('si-last', JSON.stringify({ n: name, e: email })); } catch (e) {}
+  return true;
+}
+
+$('si-f1').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  name = $('si-name').value.trim(); email = $('si-email').value.trim();
+  if (!name) return err('si-e1', 'Please type your name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('si-e1', 'That email address doesn’t look right.');
+  if (await send($('si-b1'), 'si-e1')) { $('si-to').textContent = email; $('si-c').value = ''; err('si-e2', ''); view('si-code'); $('si-c').focus(); }
+});
+
+$('si-f2').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = $('si-c').value.replace(/\D/g, '');
+  if (code.length !== 6) return err('si-e2', 'Type the 6-digit code from the email.');
+  $('si-b2').disabled = true; err('si-e2', '');
+  const r = await enterCode(email, code).catch(() => ({ ok: false, j: { error: 'No connection. Check your internet and try again.' } }));
+  $('si-b2').disabled = false;
+  if (!r.ok) return err('si-e2', r.j.error || 'Something went wrong. Please try again.');
+  if (r.j.next) { next = r.j.next; $('si-next').href = next; }
+  signedIn(r.j.user);
+});
+$('si-c').addEventListener('input', () => { const v = $('si-c').value.replace(/\D/g, '').slice(0, 6); $('si-c').value = v; if (v.length === 6) $('si-f2').requestSubmit(); });
+
+$('si-again').addEventListener('click', async () => { if (await send($('si-again'), 'si-e2')) err('si-e2', 'A new code is on its way. Use the newest email.'); });
+$('si-back').addEventListener('click', () => { view('si-form'); $('si-email').focus(); });
+
+// Signed in through the email link in another tab: show it here too.
+window.addEventListener('epbm:account', () => { if ($('si-code').hidden === false || $('si-form').hidden === false) start(); });
+start();
+</script>
+
+<style is:global>
+.si{max-width:620px;padding-top:48px;padding-bottom:56px}
+.si-k{margin:0;font-size:14px;font-weight:600;color:var(--accent)}
+.si h1{margin:8px 0 0;font-weight:500;font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.012em;text-wrap:balance}
+.si-lede{margin:14px 0 0;font-size:17px;line-height:1.55;color:var(--body)}
+.si-box{display:flex;flex-direction:column;gap:6px;margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.si-box label{margin-top:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.si-box label:first-child{margin-top:0}
+.si-box input{min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.si-box input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.si-code{max-width:220px;letter-spacing:.3em;font-size:24px!important;font-weight:600}
+.si-go{margin-top:16px;min-height:50px;padding:0 22px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font:600 16px var(--sans);cursor:pointer;align-self:flex-start}
+.si-go:disabled{opacity:.6;cursor:wait}
+.si-err{margin:8px 0 0;font-size:15px;font-weight:600;color:var(--bad)}
+.si-note{margin:16px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.si-alt{margin:16px 0 0;font-size:15px;line-height:1.6;color:var(--body)}
+.si-link{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.si-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:24px}
+.si-plain{font-weight:600}
+</style>
+</Base>
