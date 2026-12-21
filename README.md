@@ -4,7 +4,7 @@
 
 EPBM Library holds the class notes from the Executive Programme in Business Management at IIM Calcutta (EPBM-32), turned into one online book per subject. Each class session is a chapter. Every chapter keeps the professor's examples and the class discussion, and adds diagrams and short exercises you can try in the browser. Each subject also has a practice-question set and a downloadable PDF.
 
-Anything the site saves (your theme and text size, your reading progress, and the name on your score card) stays in your own browser. Readers can choose to sign in with their email: their reading progress is then also saved to their account, so it follows them to every phone and computer, and the editor can see how far each signed-in reader has read.
+You can read without an account. As a guest, your shelf stays in your browser. If you sign in, the library saves your name, email, reading progress, bookmarks and highlights to your account. The editor can see your name, email and reading progress. Display preferences and the name on your quiz score card stay in your browser.
 
 ---
 
@@ -54,7 +54,8 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - One book per subject, following the class sessions in the order they were taught. Where a session is long, it is split into parts, and the subject page groups the parts under their session.
 - Each chapter opens with a short summary and closes with its key takeaways.
 - Reading time and the number of exercises are shown for every chapter.
-- Light, sepia and dark themes, adjustable text size and a choice of serif or sans-serif text.
+- Choose from Light, Sepia, Night, Dark and Black themes, adjust text size, and switch between serif and sans-serif type. Chapters also offer relaxed line spacing.
+- **Focus mode** centres the chapter and hides the sidebar, floating controls and sharing prompts. Use Display to switch views or press Escape to leave focus mode. The browser remembers the view across chapters.
 - Reading progress is remembered: finished chapters are ticked, each subject shows how many chapters you've read, and the home page offers "Continue reading" with the next chapter to open.
 - **Your place is kept.** The library remembers the line where you stopped in every chapter. Come back and it offers "Continue from there"; the Continue cards on the home page, the subject page and your shelf take you straight to the spot.
 - **Reader accounts (optional).** Sign in with an emailed 6-digit code or one-tap link, no password. Your place, finished chapters, bookmarks and highlights then sync across devices. Signing out takes the shelf off that device; Delete my account on the shelf removes everything saved on the server.
@@ -62,7 +63,7 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - **Highlights.** Select a sentence and tap Highlight. Highlights reappear whenever you reopen the chapter, and can be copied out together from your shelf.
 - **Your shelf** (`/shelf/`): one page with the books you have opened, where you stopped in each, your bookmarks and your highlights. Every book, bookmark and highlight has its own Remove button, and every removal (including "Clear my shelf") can be undone for a few seconds.
 - **Reading bar on phones:** scroll up a little and a bar appears with the section list, a bookmark button, how far you are and roughly how many minutes are left.
-- All of this is stored in the reader's own browser (`localStorage`); there are no accounts and nothing is sent to a server.
+- The shelf shows sync status. Signing out waits for the server to confirm the save and logout before clearing this device’s shelf. A failed request leaves the local copy in place.
 - Full-text search across every chapter: any word or phrase, from any paragraph, table, diagram or exercise. Each result opens the exact section where the words appear, with a short highlighted snippet. Exact matches come first; if there are none, close matches are shown. The search icon in the header opens it from any page.
 - A short "Thought for today" on the home page: a two-line nudge to keep reading, which changes every day (Indian time).
 - A downloadable PDF of the full notes for each subject.
@@ -102,7 +103,7 @@ Most of the code and the chapter layout were written with Claude. The notes, the
 | Search | [Pagefind](https://pagefind.app) | Indexes every word at build time and loads only the small parts of the index each search needs, so search stays fast with no server |
 | Preview images | Python + Playwright (`scripts/make_og.py`) | Renders the 1200×630 share image for each subject |
 
-There is no backend, no database and no analytics script.
+The optional account features use Cloudflare Pages Functions and D1. There is no analytics script.
 
 ## Project structure
 
@@ -257,7 +258,7 @@ The site is hosted on **Cloudflare Pages**, connected to this repository.
 
 - Every push to `main` triggers a build (`npm run build`, which builds the pages and then the search index), and Cloudflare publishes `dist/` worldwide in about two minutes.
 - The custom domain `library.abhinavroy.us` points to the Pages project.
-- Use only `library.abhinavroy.us` for the live library. Reading progress stays in the reader’s browser on this origin.
+- Use only `library.abhinavroy.us` for the live library. Guest reading progress stays in the browser on this origin.
 - Renamed or removed pages are redirected through `public/_redirects`, so old links keep working.
 - `sitemap.xml` and `robots.txt` are generated so search engines can index every chapter.
 

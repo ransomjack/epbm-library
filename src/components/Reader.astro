@@ -84,6 +84,17 @@ const bm = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" f
     de.style.scrollBehavior = was;
   }
 
+  // Keep the same paragraph in view while type or column width changes.
+  var anchor;
+  window.addEventListener('epbm:before-layout', function () {
+    var r = art.getBoundingClientRect();
+    anchor = blocks.length && r.top < HEAD && r.bottom > HEAD ? where() : null;
+  });
+  window.addEventListener('epbm:layout', function () {
+    if (anchor) jump(anchor);
+    requestAnimationFrame(frame);
+  });
+
   // ---------- 1. remember the place, and offer to continue ----------
   var saved = st.pos(url), paused = false, hash = location.hash, mine = 0, touched = false;
   st.setLast({ u: url, t: title, s: subject, h: saved ? saved.h : '', p: saved ? saved.p : 0 });
@@ -156,6 +167,8 @@ const bm = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" f
     b.addEventListener('click', function () { toggle(h.id); });
     h.appendChild(b);
   });
+
+  window.addEventListener('epbm:sync', flags);
 
   // ---------- 3. reading bar, section sheet and progress ----------
   var rb = $('rb'), sheet = $('sheet'), tocProg = document.getElementById('toc-prog'), lastY = window.scrollY, ticking = false;
@@ -233,7 +246,17 @@ const bm = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" f
     if (b && (i = b.textContent.indexOf(h.q)) !== -1) return paint(b, i, h.q.length, h.id);
     for (var k = 0; k < hbs.length; k++) { i = hbs[k].textContent.indexOf(h.q); if (i !== -1) return paint(hbs[k], i, h.q.length, h.id); }
   }
-  try { st.hls(url).forEach(restore); } catch (err) {}
+  function refreshHighlights() {
+    var savedLines = st.hls(url), ids = new Set(savedLines.map(function (h) { return h.id; }));
+    var painted = new Set();
+    art.querySelectorAll('mark[data-hl]').forEach(function (m) {
+      if (ids.has(m.dataset.hl)) painted.add(m.dataset.hl);
+      else { var p = m.parentNode; m.replaceWith(...m.childNodes); p.normalize(); }
+    });
+    savedLines.forEach(function (h) { if (!painted.has(h.id)) restore(h); });
+  }
+  refreshHighlights();
+  window.addEventListener('epbm:sync', refreshHighlights);
   if (hash.indexOf('#hl-') === 0) {
     var target = art.querySelector('mark[data-hl="' + hash.slice(4) + '"]');
     if (target) { target.scrollIntoView({ block: 'center' }); target.classList.add('flash'); setTimeout(function () { target.classList.remove('flash'); }, 2200); }
