@@ -1,7 +1,8 @@
+import { embedReader } from './embed-reader.mjs';
 // Builds the Pagefind search index into dist/pagefind.
 // Pages are indexed from a temporary copy in which adjacent tags are separated by a space
 // (`</b><span>` becomes `</b> <span>`), so words from neighbouring elements don't run together
-// in search results. The published pages in dist/ are not changed.
+// in search results. The added spaces are only used for indexing.
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import * as pagefind from 'pagefind';
@@ -19,6 +20,7 @@ async function* htmlFiles(dir) {
 await rm(TMP, { recursive: true, force: true });
 let n = 0;
 for await (const f of htmlFiles(SRC)) {
+  await embedReader(f);
   const out = path.join(TMP, path.relative(SRC, f));
   await mkdir(path.dirname(out), { recursive: true });
   const html = (await readFile(f, 'utf8')).replace(/(<\/[a-zA-Z][\w-]*>|<br\s*\/?>)(?=<)/g, '$1 ');
@@ -34,10 +36,10 @@ await pagefind.close();
 await rm(TMP, { recursive: true, force: true });
 console.log(`Search index: ${page_count} pages indexed (from ${n} HTML files).`);
 
-// Build a public reading list for each book. Include the compiled shared chunks
-// used by the pages, but never account endpoints, editor reports or user data.
+// Build a public reading list for each book. Include the stylesheets
+// used by the pages. The initial reader scripts are already embedded in each page.
 const assets = (await readdir('dist/_astro'))
-  .filter(name => /\.(js|css)$/.test(name) && !/^(readers|signin)\./.test(name))
+  .filter(name => name.endsWith(".css") && !/^(readers|signin)\./.test(name))
   .map(name => '/_astro/' + name);
 const books = {};
 for (const dir of await readdir('dist', { withFileTypes: true })) {

@@ -12,6 +12,7 @@
     "astro": "^5.0.0"
   },
   "devDependencies": {
+    "esbuild": "0.27.7",
     "pagefind": "^1.6.0"
   }
 }

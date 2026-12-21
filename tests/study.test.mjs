@@ -59,3 +59,16 @@ test('offline manifest contains only book routes and compiled public assets', as
     }
   }
 });
+
+test('shelf, reader, account and quizzes work without separate JS chunks', async t => {
+  const file = 'dist/offline-books.json';
+  try { await access(file); } catch { return t.skip('Build the site to check page bundles'); }
+  const { books, assets } = JSON.parse(await readFile(file, 'utf8'));
+  assert.ok(assets.every(url => !url.endsWith('.js')));
+  for (const url of ['/', '/shelf/', '/signin/', ...Object.values(books).flat()]) {
+    const html = await readFile('dist' + url + 'index.html', 'utf8');
+    assert.doesNotMatch(html, /<script[^>]+src="\/_astro\//);
+    assert.equal(html.split("/api/me").length, 2, url);
+    if (url === '/shelf/' || url.endsWith('/quiz/')) assert.ok(html.includes('epbm-practice-v1:'), url);
+  }
+});
