@@ -1,0 +1,29 @@
+---
+// Decorative bookplate. The ink and paper follow the reader's theme.
+const rays = Array.from({ length: 33 }, (_, i) => i * 5.625);
+const lines = [0, 1, 2, 3, 4, 5];
+---
+<svg class="book-art" viewBox="0 0 420 240" fill="none" aria-hidden="true" focusable="false">
+  <circle cx="211" cy="128" r="92" fill="var(--accent-soft)" />
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <g opacity=".44">
+      {rays.map((a, i) => <path d={`M108 128h-${i % 2 ? 6 : 14}`} transform={`rotate(${a} 211 128)`} />)}
+    </g>
+    <path d="M158 97c14-3 24 3 29 10 2-9 10-17 24-20m27-24q8-3 15 3 3-8 13-11" stroke-width="2"/>
+    <path d="M27 205h365M63 213h126m67 0h95" opacity=".5"/>
+    <path d="M34 188q45-8 58-63 56 7 118 39 63-32 118-39 14 55 58 63v8q-99-10-165 8h-22q-66-18-165-8Z" fill="currentColor"/>
+    {[false, true].map((flip) => (
+      <g transform={flip ? 'translate(420 0) scale(-1 1)' : undefined}>
+        <path d="M210 199Q166 174 42 190L82 122Q161 108 210 153Z" fill="var(--bg)" stroke-width="2"/>
+        <path d="M210 196Q149 164 47 185M210 191Q153 157 52 179M210 185Q143 151 57 173"/>
+        <path d="M210 193Q150 143 56 173L94 106Q173 99 210 152Z" fill="var(--bg)" stroke-width="2"/>
+        {lines.map((i) => <path d={`M${102-i*4.5} ${117+i*7} Q151 ${113+i*4} 193 ${148+i*5}`} opacity=".62" />)}
+      </g>
+    ))}
+    <path d="M263 179q11 9 11 45l12-10 12 7q-2-36-15-46Z" fill="#CA8844" stroke-width="1.6"/>
+    <path d="M367 152q24-42 15-82m-1 50q24-9 22-33-18 10-22 33m3-21q-19-14-16-34 17 11 16 34m-9 38q-18-10-20-33 19 13 20 33m7-59q-10-15-3-32 11 17 3 32" fill="currentColor" stroke-width="2"/>
+  </g>
+</svg>
+<style>
+.book-art{display:block;width:100%;max-width:390px;margin:0 auto;color:var(--accent)}
+</style>

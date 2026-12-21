@@ -16,7 +16,7 @@ export function getStaticPaths() {
 const { s, c, prev, next, n } = Astro.props;
 const { Content } = c;
 ---
-<Base title={`${c.title} · ${s.name}`} back={{ href: `/${s.slug}/`, label: s.name }} pdf={s.pdf} description={c.description} image={s.og}>
+<Base chapter title={`${c.title} · ${s.name}`} back={{ href: `/${s.slug}/`, label: s.name }} pdf={s.pdf} description={c.description} image={s.og}>
 <div class="rp" aria-hidden="true"><i id="rp"></i></div>
 <main class="wrap page" data-url={`/${s.slug}/${c.slug}/`} data-title={`${c.kicker}: ${c.title}`} data-subject={s.name} data-minutes={c.minutes}>
   <nav class="toc" aria-label="On this page">
@@ -34,6 +34,10 @@ const { Content } = c;
         <span>Chapter {n} of {s.chapters.length}</span>
         <span>{c.minutes} min read</span>
         {c.tools > 0 && <span class="facts-try">{c.tools} {c.tools === 1 ? 'thing' : 'things'} to try</span>}
+        <button class="focus-start" type="button" id="focus-toggle" title="Hide the sidebar and reading tools">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 7V3h4m8 0h4v4M2 13v4h4m8 0h4v-4M6 8h8m-8 4h6"/></svg>
+          Focus mode
+        </button>
       </p>
       {c.source && <p class="source" data-pagefind-ignore>{c.source}</p>}
     </header>
@@ -57,7 +61,7 @@ const { Content } = c;
     <div class="prose"><Content /></div>
 
     <div data-pagefind-ignore>
-    <p class="done" id="done" hidden>Chapter finished. It's ticked off on the subject page.<span class="done-sync" data-signin-nudge hidden> <a href="/signin/">Sign in</a> to keep your progress on every device.</span></p>
+    <p class="done" id="done" hidden>Chapter finished. It's ticked off on the subject page.<span class="done-sync" data-signin-nudge hidden> <a href={`/signin/?next=/${s.slug}/${c.slug}/`}>Sign in</a> to keep your progress on every device.</span></p>
 
     <Share text={`${c.title} (${s.name}), explained simply:`} label="Found this useful? Share it" />
 
@@ -94,6 +98,7 @@ const { Content } = c;
     });
   }
   fitTables(); window.addEventListener('resize', fitTables);
+  window.addEventListener('epbm:layout', function () { fitTables(); requestAnimationFrame(prog); });
 
   var mt = document.querySelector('.mtoc');
   if (mt) mt.addEventListener('click', function (e) { if (e.target.tagName === 'A') mt.open = false; });
@@ -139,7 +144,9 @@ article{flex:999 1 560px;min-width:0;max-width:740px}
 .kicker{font-size:14px;font-weight:600;color:var(--accent)}
 .kicker .of{color:var(--muted);font-weight:500}
 h1{margin:8px 0 0;font-weight:500;font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-0.012em;text-wrap:balance}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.focus-start{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;color:var(--accent);border:none;background:transparent;font:600 14px var(--sans);cursor:pointer;border-radius:8px}
+.focus-start:hover{background:var(--accent-soft)}
+.facts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:16px 0 0}
 .facts span{padding:4px 11px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;color:var(--body)}
 .facts .facts-try{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .source{margin:12px 0 0;font-size:14px;color:var(--muted)}

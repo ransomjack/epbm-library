@@ -35,41 +35,68 @@ async function call(path, opts) {
 
 function lostSession() { if (account()) { setAccount(null); emit('epbm:account'); } }
 
-let timer = null, pending = false, busy = false, again = false;
+let timer = null, pending = false, saving = null, leavingAccount = false;
+let syncState = 'checking';
+export function syncLabel() {
+  return { checking: 'Checking your shelf…', saving: 'Saving changes…', saved: 'Shelf synced',
+    waiting: 'Changes on this device', offline: 'Sync paused. Your shelf is on this device.' }[syncState];
+}
+function report(state) { syncState = state; emit('epbm:sync-status'); }
 
-async function push(leaving) {
-  if (!account()) return;
-  if (busy) { again = true; return; }
-  busy = true; pending = false;
+async function saveShelf(leaving, owner) {
+  pending = false;
+  report('saving');
   try {
     const body = JSON.stringify({ data: readLocal() });
     const r = await fetch('/api/state', { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body, keepalive: !!leaving && body.length < 60000 });
-    if (r.status === 401) lostSession();
-    else if (r.ok && !leaving) take((await r.json()).data);
-    else if (!r.ok) pending = true;
-  } catch (e) { pending = true; }
-  busy = false;
-  if (again) { again = false; push(leaving); }
+    if (account()?.e !== owner) return false;
+    if (r.status === 401) { lostSession(); return false; }
+    if (r.ok) {
+      const result = await r.json();
+      if (account()?.e !== owner) return false;
+      if (result.data) {
+        if (!leaving) take(result.data);
+        // A different tab may have written to storage during this request.
+        if (!leaving && canon(readLocal()) !== canon(result.data)) pending = true;
+        report(pending ? 'waiting' : 'saved');
+        return true;
+      }
+    }
+  } catch (e) {}
+  if (account()?.e === owner) { pending = true; report('offline'); }
+  return false;
+}
+
+// Serialise writes so sign-out can wait for a save already in progress.
+async function push(leaving) {
+  if (saving) await saving;
+  const owner = account()?.e;
+  if (!owner || leavingAccount) return false;
+  if (saving) return saving;
+  saving = saveShelf(leaving, owner);
+  try { return await saving; } finally { saving = null; }
 }
 
 async function pull() {
-  if (!account()) return;
+  const owner = account()?.e;
+  if (!owner || leavingAccount) return;
   try {
     const r = await call('/api/state');
+    if (account()?.e !== owner || leavingAccount) return;
     if (r.status === 401) return lostSession();
-    if (!r.ok) return;
+    if (!r.ok || !r.j.data || r.j.user?.email !== owner) { report('offline'); return; }
     const a = account();
-    if (a && (a.n !== r.j.user.name || a.fresh)) setAccount(r.j.user);
+    if (a.n !== r.j.user.name || a.fresh) setAccount(r.j.user);
     const m = take(r.j.data);
-    // This browser had something the account didn't: send it up.
-    if (JSON.stringify(m) !== canon(r.j.data)) push();
-  } catch (e) {}
+    if (JSON.stringify(m) !== canon(r.j.data)) await push();
+    else if (!saving && !pending) report('saved');
+  } catch (e) { if (account()?.e === owner) report('offline'); }
 }
 
 // Called by window.EPBM whenever the shelf in this browser changes.
 function dirty() {
   if (!account()) return;
-  pending = true; clearTimeout(timer); timer = setTimeout(() => push(), 4000);
+  pending = true; report('waiting'); clearTimeout(timer); timer = setTimeout(() => push(), 4000);
 }
 function flush() { if (pending && account()) { clearTimeout(timer); push(true); } }
 
@@ -79,9 +106,13 @@ export async function status(fresh) {
   if (!fresh && !a) { try { const c = sessionStorage.getItem(CFG); if (c) return JSON.parse(c); } catch (e) {} }
   try {
     const r = await call('/api/me');
-    if (!r.ok) return { enabled: false, user: null };
+    if (!r.ok || typeof r.j.enabled !== 'boolean') throw new Error('Account status unavailable');
+    if (account()?.e !== a?.e) return status(true);
     if (!r.j.user && a) lostSession();
-    if (r.j.user && !a) { setAccount(r.j.user); emit('epbm:account'); }
+    if (r.j.user && !a) {
+      setAccount(r.j.user);
+      if (account()) { emit('epbm:account'); pull(); }
+    }
     if (!r.j.user) { try { sessionStorage.setItem(CFG, JSON.stringify({ enabled: r.j.enabled, user: null })); } catch (e) {} }
     return r.j;
   } catch (e) { return { enabled: false, user: a ? { email: a.e, name: a.n } : null, offline: true }; }
@@ -96,18 +127,32 @@ export async function enterCode(email, code) {
 }
 
 export async function signOut() {
-  if (pending) { clearTimeout(timer); await push(); }
-  await call('/api/auth/logout', { method: 'POST', body: '{}' }).catch(() => {});
-  setAccount(null);
-  // The shelf is safe in the account; take it off this device so the next person here doesn't see it.
-  KEYS.forEach((k) => lsSet(k, null));
-  try { sessionStorage.removeItem(CFG); } catch (e) {}
-  emit('epbm:sync'); emit('epbm:account');
+  const owner = account()?.e;
+  if (!owner || leavingAccount) return false;
+  leavingAccount = true;
+  clearTimeout(timer);
+  try {
+    if (saving) await saving;
+    // Another tab may have made changes even when this tab has no pending timer.
+    if (account()?.e !== owner || !await saveShelf(false, owner) || pending) return false;
+    const confirmed = canon(readLocal());
+    const r = await call('/api/auth/logout', { method: 'POST', body: '{}' });
+    if (!r.ok || !r.j.ok || account()?.e !== owner) return false;
+    setAccount(null);
+    // Keep edits made while the logout request was in flight.
+    const unchanged = confirmed === canon(readLocal());
+    if (unchanged) KEYS.forEach((k) => lsSet(k, null));
+    lsSet('si-last', null);
+    try { sessionStorage.removeItem(CFG); } catch (e) {}
+    emit('epbm:sync'); emit('epbm:account');
+    return unchanged ? 'signed-out' : 'kept-local';
+  } catch (e) { return false; }
+  finally { leavingAccount = false; }
 }
 
 export async function deleteAccount() {
   const r = await call('/api/account', { method: 'DELETE', body: '{}' });
-  if (r.ok) { setAccount(null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
+  if (r.ok) { setAccount(null); lsSet('si-last', null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
   return r;
 }
 
@@ -123,6 +168,15 @@ if (W && !W.EPBMSync) {
   W.EPBMSync = { dirty, flush, account, status };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   W.addEventListener('pagehide', flush);
+  W.addEventListener('online', pull);
+  W.addEventListener('storage', (event) => {
+    if (event.key !== ACCT) return;
+    try { sessionStorage.removeItem(CFG); } catch (e) {}
+    // The email link may have completed sign-in in another tab.
+    emit('epbm:account');
+    if (account()) pull();
+    else { clearTimeout(timer); pending = false; emit('epbm:sync'); }
+  });
   W.addEventListener('epbm:account', nudges);
   pull();
   nudges();
