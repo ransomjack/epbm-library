@@ -68,6 +68,13 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - A short "Thought for today" on the home page: a two-line nudge to keep reading, which changes every day (Indian time).
 - A downloadable PDF of the full notes for each subject.
 
+**Study tools on the shelf**
+
+- **Progress** shows the share of chapters finished across the library. Expand the subject list for individual totals. Partly read chapters retain their reading position.
+- **Revise** brings bookmarks and highlighted passages together, newest first. Filter by subject and open the original section from each card.
+- **Quiz history** keeps the 100 most recent attempts in this browser, including unfinished sets. Each answer updates the current attempt. The three topics with the lowest accuracy among missed topics link to their question sets. Guest and signed-in attempts are separate. Signing out clears the signed-in history on that device. Scores are excluded from shelf sync and editor reports.
+- **Offline** saves one subject at a time, including chapters and practice questions. Use Update to refresh a copy or Remove to free space. Browser storage limits apply. Full-library search, account actions and PDF downloads require a connection. Offline changes to a signed-in shelf sync once connected again.
+
 **Learning by doing**
 - **Decide:** a scenario from class with two or three options. Pick one and see why it's right or wrong.
 - **Sort:** classify a set of items (for example, motivator or hygiene factor) and get feedback on each.
@@ -282,6 +289,8 @@ How sync works: the browser keeps its own copy as before; when signed in, change
 For local testing: `npx wrangler pages dev dist --d1 DB=local --binding DEV_MAIL=log --binding ADMIN_EMAILS=you@example.com` prints sign-in codes in the terminal instead of emailing them. Never set `DEV_MAIL` on the live site.
 
 ## Testing and checks
+
+Run `npm run build` followed by `node --test tests/*.test.mjs` to check sign-out behaviour, quiz history and the offline manifest. Test offline mode on HTTPS or localhost with a production build. The browser registers the worker only after a reader requests an offline copy. The worker uses the network first and falls back to saved public pages and assets. It ignores API and account routes.
 
 Before each release the whole site was checked with a headless browser (Playwright):
 

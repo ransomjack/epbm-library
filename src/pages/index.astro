@@ -120,6 +120,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     <div class="hm-pitch">
       <h1>EPBM-32 <em>class notes</em></h1>
       <p class="hm-sub">Revisit the IIM Calcutta sessions with worked examples, interactive exercises and practice questions.</p>
+      <p id="hm-offline" hidden>Offline · <a href="/shelf/#offline">Open saved books</a></p>
       <form class="hm-search" role="search" onsubmit="return false">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <label class="sr" for="q">Search the library</label>
@@ -297,6 +298,14 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       });
     });
   }
+  function connection() {
+    document.getElementById('hm-offline').hidden = navigator.onLine;
+    q.disabled = !navigator.onLine;
+    q.placeholder = navigator.onLine ? 'Search the class notes' : 'Search needs a connection';
+  }
+  connection();
+  window.addEventListener('online', connection);
+  window.addEventListener('offline', connection);
   q.addEventListener('focus', load);
   q.addEventListener('input', function () { run(false); });
   var pre = new URLSearchParams(location.search).get('q');

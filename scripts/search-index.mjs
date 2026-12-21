@@ -33,3 +33,20 @@ await index.writeFiles({ outputPath: path.join(SRC, 'pagefind') });
 await pagefind.close();
 await rm(TMP, { recursive: true, force: true });
 console.log(`Search index: ${page_count} pages indexed (from ${n} HTML files).`);
+
+// Build a public reading list for each book. Include the compiled shared chunks
+// used by the pages, but never account endpoints, editor reports or user data.
+const assets = (await readdir('dist/_astro'))
+  .filter(name => /\.(js|css)$/.test(name) && !/^(readers|signin)\./.test(name))
+  .map(name => '/_astro/' + name);
+const books = {};
+for (const dir of await readdir('dist', { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue;
+  const root = path.join('dist', dir.name);
+  const pages = [];
+  for await (const page of htmlFiles(root)) {
+    if (page.endsWith('/index.html')) pages.push('/' + path.relative('dist', page).slice(0, -10));
+  }
+  if (pages.includes('/' + dir.name + '/quiz/')) books[dir.name] = pages;
+}
+await writeFile('dist/offline-books.json', JSON.stringify({ assets, books }));
