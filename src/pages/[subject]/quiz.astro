@@ -9,28 +9,35 @@ const { s } = Astro.props;
 const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
 ---
 <Base title={`Practice questions · ${s.name}`} back={{ href: `/${s.slug}/`, label: s.name }} image={s.og} description={`Test yourself on ${s.name}: ${total} practice questions with instant answers and explanations.`}>
-<main class="wrap quiz" data-subject={s.name} data-color={s.color}>
+<main class="wrap quiz" data-slug={s.slug} data-subject={s.name} data-color={s.color}>
   <header class="head">
     <div class="kicker">Practice</div>
     <h1>{total} practice questions</h1>
-    <p class="lede">Pick an answer to see whether it is right and why. Your score stays on your device. At the end you can share it, if you like.</p>
+    <p class="lede">Pick an answer to see whether it is right and why. Your <a href="/shelf/#practice">quiz history</a> stays on this device. You can share your score at the end.</p>
   </header>
 
   <div class="sets" role="group" aria-label="Question set" id="sets"></div>
 
+  <p id="practice-warning" role="status" hidden>History couldn’t be saved on this device. You can still finish the quiz.</p>
   <section id="card" class="card" aria-live="polite"></section>
   <noscript><p>This quiz needs JavaScript. The questions and answers are also in the PDF.</p></noscript>
 </main>
 
 <script type="application/json" id="quiz-data" set:html={JSON.stringify(s.quiz).replace(/</g, '\\u003c')}></script>
-<script is:inline>
+<script>
+import { practiceKey, record } from '../../lib/practice.js';
+
 (function () {
   var data = JSON.parse(document.getElementById('quiz-data').textContent);
   var sets = [{ name: 'All questions', questions: [].concat.apply([], data.sections.map(function (s) { return s.questions; })) }]
     .concat(data.sections);
   var tagText = { PPT: 'From the slides', READING: 'From the reading', NEW: 'Extra question', CROSS: 'Cross-topic', TF: 'True or false', MCQ: 'Multiple choice', BANK: 'Question bank', CLASS: 'From class discussion' };
   var setsEl = document.getElementById('sets'), card = document.getElementById('card');
-  var cur, i, score, answered;
+  var cur, i, score, answered, attempt, owner;
+  const sections = new Map();
+  data.sections.forEach((section, index) => {
+    section.questions.forEach(question => sections.set(question, index + 1));
+  });
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -43,6 +50,12 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
 
   function start(k) {
     cur = sets[k]; i = 0; score = 0;
+    owner = practiceKey();
+    attempt = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+      slug: document.querySelector('.quiz').dataset.slug, set: k, name: cur.name,
+      total: cur.questions.length, answered: 0, correct: 0, topics: {}
+    };
     Array.prototype.forEach.call(setsEl.children, function (b, j) { b.setAttribute('aria-pressed', String(j === k)); });
     show();
   }
@@ -70,6 +83,12 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
   function answer(k, list, q) {
     if (answered) return; answered = true;
     var right = k === q.answer; if (right) score++;
+    const section = sections.get(q);
+    const stats = attempt.topics[section] ||= { title: sets[section].name, answered: 0, correct: 0 };
+    stats.answered++;
+    if (right) stats.correct++;
+    Object.assign(attempt, { correct: score, answered: i + 1, time: Date.now() });
+    document.getElementById('practice-warning').hidden = owner === practiceKey() && record(attempt);
     Array.prototype.forEach.call(list.children, function (b, j) {
       b.disabled = true;
       if (j === q.answer) { b.classList.add('right'); b.appendChild(el('span', 'mark', 'Correct answer')); }
@@ -92,7 +111,7 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
     var pct = Math.round(100 * score / cur.questions.length);
     card.appendChild(el('p', 'pct', pct + '%' + (pct >= 80 ? ' · Strong result.' : pct >= 60 ? ' · Good going. Review the ones you missed.' : ' · Worth another read of the chapter, then try again.')));
     var again = el('button', 'next', 'Try this set again'); again.type = 'button';
-    again.addEventListener('click', function () { i = 0; score = 0; show(); });
+    again.addEventListener('click', function () { start(sets.indexOf(cur)); });
     card.appendChild(again);
     shareBlock(pct);
   }
@@ -177,7 +196,12 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
     card.appendChild(box);
   }
 
-  start(0);
+  const preset = Number(new URLSearchParams(location.search).get('set'));
+  start(Number.isInteger(preset) && sets[preset] ? preset : 0);
+  if (preset > 0 && cur === sets[preset]) {
+    const active = setsEl.children[preset];
+    setsEl.scrollLeft = Math.max(0, active.offsetLeft - setsEl.offsetLeft - 20);
+  }
 })();
 </script>
 

@@ -1,0 +1,269 @@
+---
+import { library } from '../lib/books.js';
+const books = library.filter(b => b.chapters.length);
+const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz history', offline: 'Offline' };
+---
+<div class="study" id="study" hidden>
+  <nav aria-label="Your shelf" class="study-nav">
+    {Object.entries(views).map(([id, label]) => <a href={'#' + id} data-view={id}>{label}</a>)}
+  </nav>
+
+  <section data-panel="overview" aria-label="Reading progress">
+    <div class="study-summary">
+      <div class="reading-ring"><strong id="study-percent"></strong></div>
+      <div>
+        <h2 id="study-done"></h2>
+        <p id="study-meta"></p>
+      </div>
+    </div>
+    <details class="by-book">
+      <summary>Progress by subject</summary>
+      {books.map(book => (
+        <a class="study-row" href={'/' + book.slug + '/'} data-progress={book.slug}>
+          <span>{book.name}</span>
+          <span class="study-meter" aria-hidden="true"><i style={'background:' + book.color}></i></span>
+          <span class="study-count"></span>
+        </a>
+      ))}
+    </details>
+  </section>
+
+  <div id="study-filter" hidden>
+    <label for="study-subject">Subject</label>
+    <select id="study-subject">
+      <option value="">All subjects</option>
+      {books.map(book => <option value={book.slug}>{book.name}</option>)}
+    </select>
+  </div>
+
+  <section data-panel="revision" hidden>
+    <h2>Review your saved passages</h2>
+    <p id="revision-empty">Bookmark a section or highlight a passage in a chapter to review it here.</p>
+    <div id="revision-body" hidden>
+      <div class="revision-card" aria-live="polite" aria-atomic="true">
+        <div class="revision-k" id="revision-counter"></div>
+        <p id="revision-text"></p>
+        <p id="revision-source"></p>
+        <a id="revision-open">Open in chapter →</a>
+      </div>
+      <div class="revision-controls">
+        <button type="button" class="sh-btn" id="revision-prev">Previous</button>
+        <button type="button" class="sh-btn" id="revision-next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="practice" hidden>
+    <h2>Quiz history</h2>
+    <p>Your last 100 attempts stay in this browser. Signing out clears signed-in attempts. Guest history stays separate.</p>
+    <div id="practice-empty">
+      <p>No attempts here yet. Answer a question to start your history.</p>
+      <a id="practice-start" href="/">Choose a subject</a>
+    </div>
+    <div id="practice-results" hidden>
+      <div id="practice-review">
+        <h3>Topics to revisit</h3>
+        <p>Sections with missed answers, lowest accuracy first. Choose a topic to practise it.</p>
+        <div id="practice-topics"></div>
+      </div>
+      <h3>Recent attempts</h3>
+      <div id="practice-list"></div>
+      <button class="sh-btn" id="practice-more" type="button">Show more</button>
+      <button class="sh-btn" id="practice-clear" type="button">Clear history</button>
+      <p role="status" id="practice-message"></p>
+    </div>
+  </section>
+
+  <section data-panel="offline" hidden>
+    <h2>Offline books</h2>
+    <p>Save a subject’s chapters and quiz on this device. Return to this shelf to read offline. PDFs and full-library search need a connection.</p>
+    <p id="offline-unsupported" hidden>This browser can’t save books offline. Download a PDF from the subject page instead.</p>
+    {books.map(book => (
+      <div class="offline-row" data-download={book.slug}>
+        <a href={'/' + book.slug + '/'}>{book.name}<small>{book.chapters.length} chapters</small></a>
+        <div class="offline-acts"></div>
+        <span role="status"></span>
+      </div>
+    ))}
+  </section>
+</div>
+
+<script>
+import { attempts, practiceKey, topicsToReview } from '../lib/practice.js';
+import { setupDownloads } from '../lib/downloads.js';
+
+const $ = id => document.getElementById(id);
+const books = JSON.parse($('book-order').textContent);
+const store = window.EPBM;
+const subject = $('study-subject');
+const rows = Object.entries(books);
+const total = rows.reduce((n, [,book]) => n + book.c.length, 0);
+const byUrl = new Map(rows.flatMap(([slug,book]) => book.c.map(c => [c.u, slug])));
+const tabs = [...document.querySelectorAll('[data-view]')];
+let view, index = 0, limit = 8, selectedId;
+
+function progress() {
+  const read = new Set(store.read());
+  const done = [...byUrl.keys()].filter(url => read.has(url)).length;
+  const pct = Math.round(done * 100 / total);
+  $('study-percent').textContent = pct + '%';
+  $('study-percent').parentElement.style.setProperty('--sweep', pct + '%');
+  $('study-done').textContent = done + ' of ' + total + ' chapters finished';
+  let complete = 0;
+  for (const row of document.querySelectorAll('[data-progress]')) {
+    const chapters = books[row.dataset.progress].c;
+    const n = chapters.filter(c => read.has(c.u)).length;
+    if (n === chapters.length) complete++;
+    row.querySelector('i').style.width = 100 * n / chapters.length + '%';
+    row.querySelector('.study-count').textContent = n + ' of ' + chapters.length;
+  }
+  const count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  $('study-meta').textContent = [count(complete, 'subject') + ' complete', count(store.marks().length, 'bookmark'), count(store.hls().length, 'highlight')].join(' · ');
+}
+
+function revision() {
+  const cards = [...store.marks(), ...store.hls()]
+    .filter(m => byUrl.has(m.u) && (!subject.value || byUrl.get(m.u) === subject.value))
+    .sort((a,b) => b.ts - a.ts);
+  $('revision-body').hidden = !cards.length;
+  $('revision-empty').hidden = !!cards.length;
+  if (!cards.length) {
+    for (const key of ['text','counter','source']) $('revision-' + key).textContent = '';
+    $('revision-open').removeAttribute('href');
+    return;
+  }
+  const found = cards.findIndex(m => m.id === selectedId);
+  index = found >= 0 ? found : Math.min(index, cards.length - 1);
+  const m = cards[index];
+  selectedId = m.id;
+  $('revision-counter').textContent = (m.q ? 'Highlight' : 'Bookmark') + ' · ' + (index + 1) + ' of ' + cards.length;
+  $('revision-text').textContent = m.q || m.t;
+  $('revision-source').textContent = [m.s, m.c, m.h].filter(Boolean).join(' · ');
+  $('revision-open').href = m.u + '#' + (m.q ? 'hl-' + m.id : m.hid);
+  $('revision-prev').disabled = index === 0;
+  $('revision-next').disabled = index === cards.length - 1;
+}
+function move(delta) { selectedId = null; index += delta; revision(); }
+$('revision-prev').onclick = () => move(-1);
+$('revision-next').onclick = () => move(1);
+
+function practiceRow(container, item, section, title, caption) {
+  const a = document.createElement('a');
+  a.href = '/' + item.slug + '/quiz/?set=' + Number(section);
+  a.className = 'history-row';
+  const body = document.createElement('span'), small = document.createElement('small');
+  body.textContent = title;
+  small.textContent = [books[item.slug].n, caption].filter(Boolean).join(' · ');
+  body.append(small);
+  const score = document.createElement('strong');
+  score.textContent = item.correct + '/' + item.answered + ' right';
+  a.append(body, score);
+  $(container).append(a);
+}
+
+function practice() {
+  const history = attempts().filter(r => Object.hasOwn(books, r.slug) && (!subject.value || r.slug === subject.value));
+  $('practice-start').href = subject.value ? '/' + subject.value + '/quiz/' : '/';
+  $('practice-start').textContent = subject.value ? 'Start a quiz' : 'Choose a subject';
+  $('practice-empty').hidden = !!history.length;
+  $('practice-results').hidden = !history.length;
+  $('practice-topics').replaceChildren();
+  $('practice-list').replaceChildren();
+  const topics = topicsToReview(history).slice(0, 3);
+  $('practice-review').hidden = !topics.length;
+  for (const t of topics) practiceRow('practice-topics', t, t.section, t.title, '');
+  for (const row of history.slice(0,limit)) {
+    const when = new Date(row.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const status = row.answered === row.total ? 'Finished' : row.answered + ' of ' + row.total + ' attempted';
+    practiceRow('practice-list', row, row.set, row.name, when + ' · ' + status);
+  }
+  $('practice-more').hidden = limit >= history.length;
+  $('practice-clear').textContent = subject.value ? 'Clear this subject’s history' : 'Clear all quiz history';
+}
+$('practice-more').onclick = () => { limit += 8; practice(); };
+$('practice-clear').onclick = () => {
+  const scope = subject.value ? books[subject.value].n : 'all subjects';
+  if (!confirm('Clear quiz history for ' + scope + ' in this browser? This cannot be undone.')) return;
+  try {
+    const keep = attempts().filter(r => subject.value && r.slug !== subject.value);
+    localStorage.setItem(practiceKey(), JSON.stringify(keep));
+    practice();
+  } catch { $('practice-message').textContent = 'Could not clear history. Check browser storage settings.'; }
+};
+
+function refresh() {
+  progress();
+  revision();
+  practice();
+}
+function switchView() {
+  view = tabs.find(a => a.hash === location.hash)?.dataset.view || 'overview';
+  for (const a of tabs) {
+    if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== view;
+  $('study-filter').hidden = !['revision','practice'].includes(view);
+  $('shelf-items').hidden = view !== 'overview';
+  if (view === 'offline') {
+    const book = new URLSearchParams(location.search).get('book');
+    setupDownloads(book);
+  }
+}
+subject.onchange = () => { selectedId = null; index = 0; limit = 8; refresh(); };
+window.addEventListener('hashchange', switchView);
+window.addEventListener('pageshow', () => { refresh(); switchView(); });
+window.addEventListener('storage', refresh);
+window.addEventListener('epbm:account', refresh);
+window.addEventListener('epbm:sync', refresh);
+window.addEventListener('epbm:shelf-draw', refresh);
+refresh(); switchView(); $('study').hidden = false;
+</script>
+
+<style is:global>
+.study{margin-top:26px;overflow-wrap:anywhere}
+.study-nav{display:flex;gap:26px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.study-nav a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:48px;border-bottom:3px solid transparent;color:var(--muted);font:600 15px var(--sans)}
+.study-nav a[aria-current],.study-nav a:hover{color:var(--accent);border-color:currentColor}
+.study h2,.study h3{margin:0;font-weight:500;font-size:clamp(21px,3vw,26px);line-height:1.24}
+.study h3{margin-top:28px;font-size:20px}
+.study p{margin:7px 0 12px;color:var(--muted);font-size:15px;line-height:1.55}
+.study-summary{display:flex;align-items:center;gap:22px;padding:22px;background:var(--surface);border-radius:14px}
+.study-summary p{margin-bottom:0}
+.reading-ring{display:grid;place-items:center;flex:none;width:86px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--sweep,0%),var(--line) 0)}
+.reading-ring strong{width:calc(100% - 12px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface);font:600 19px var(--sans);color:var(--accent)}
+.by-book summary{padding:16px 0;cursor:pointer;color:var(--accent);font-size:15px;font-weight:600}
+.study-row,.history-row,.offline-row{display:flex;align-items:center;gap:14px;min-height:54px;border-top:1px solid var(--line);text-decoration:none;font-size:15px;color:var(--ink);padding:12px 0}
+.study-row:hover,.history-row:hover{color:var(--accent)}
+.study-row span:first-child,.offline-row a,.history-row span{flex:1;min-width:0;font-weight:500}
+.study-meter{width:25%;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.study-meter i{display:block;height:100%}
+.study-count{min-width:60px;text-align:right;color:var(--muted);font-size:14px}
+#study-filter{display:flex;align-items:center;gap:12px;margin:0 0 24px;font:500 14px var(--sans)}
+#study-filter label{flex:none}
+#study-subject{background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:16px;padding:0 10px;min-width:0;max-width:100%;height:44px;border-radius:8px}
+.revision-card{margin-top:16px;padding:clamp(18px,4vw,32px);background:var(--surface);border-radius:14px}
+.revision-k,.revision-card a{color:var(--accent);font:600 14px var(--sans)}
+#revision-text{font:400 clamp(19px,2.4vw,24px)/1.6 var(--read-font);color:var(--ink);margin:18px 0}
+#revision-source{margin-bottom:22px}
+.revision-controls{display:flex;justify-content:space-between;margin-top:18px}
+.study button:disabled{opacity:.5;cursor:default}
+.study small{display:block;font-size:13px;color:var(--muted);margin-top:4px;font-weight:400}
+.history-row strong{color:var(--accent);font-size:14px;white-space:nowrap}
+#practice-results button{margin:14px 10px 0 0}
+.offline-row{flex-wrap:wrap;gap:6px 10px}
+.offline-row a{text-decoration:none;color:var(--ink);min-width:min(160px,100%)}
+.offline-row a:hover{text-decoration:underline}
+.offline-row [role=status]:not(:empty){flex-basis:100%;font-size:14px;color:var(--muted)}
+.offline-acts{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:540px){
+  .study{margin-top:14px}
+  .study-nav{justify-content:space-between;gap:6px;margin-bottom:18px}
+  .study-nav a{font-size:13px}
+  .study-summary{padding:16px;gap:14px}
+  .reading-ring{width:66px}.reading-ring strong{font-size:15px}
+  .study-summary p,.study-count{font-size:13px}
+  .study-row{gap:8px}.study-meter{width:18%}
+  .history-row{align-items:flex-start;flex-direction:column;gap:6px}
+}
+</style>

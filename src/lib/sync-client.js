@@ -4,6 +4,7 @@
 // Pages listen for:
 //   'epbm:sync'     the shelf in this browser changed because of another device: draw it again
 //   'epbm:account'  the reader signed in or out
+import { practiceKey } from './practice.js';
 import { merge, canon, KEYS } from './sync-merge.js';
 
 const ACCT = 'acct', CFG = 'epbm-cfg';
@@ -138,6 +139,7 @@ export async function signOut() {
     const confirmed = canon(readLocal());
     const r = await call('/api/auth/logout', { method: 'POST', body: '{}' });
     if (!r.ok || !r.j.ok || account()?.e !== owner) return false;
+    lsSet(practiceKey(), null);
     setAccount(null);
     // Keep edits made while the logout request was in flight.
     const unchanged = confirmed === canon(readLocal());
@@ -152,7 +154,7 @@ export async function signOut() {
 
 export async function deleteAccount() {
   const r = await call('/api/account', { method: 'DELETE', body: '{}' });
-  if (r.ok) { setAccount(null); lsSet('si-last', null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
+  if (r.ok) { lsSet(practiceKey(), null); setAccount(null); lsSet('si-last', null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
   return r;
 }
 

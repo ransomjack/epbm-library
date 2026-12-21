@@ -40,6 +40,7 @@ const grouped = groups.some((g) => g.items.length > 1);
         <a class="sb-go" id="sb-go" href={`/${s.slug}/${first.slug}/`}>Start reading</a>
         {s.quiz && <a class="sb-alt" href={`/${s.slug}/quiz/`}>Go to practice questions</a>}
       </div>
+      <a class="sb-offline" href={`/shelf/?book=${s.slug}#offline`}>Offline reading</a>
       <div class="sb-share">
         <Share label="Share this subject" text={`${s.name}: the EPBM-32 class notes in ${s.chapters.length} chapters${s.quiz ? `, with ${s.questions} practice questions` : ''}:`} />
       </div>
@@ -191,6 +192,7 @@ const grouped = groups.some((g) => g.items.length > 1);
 .sb-lede{margin:14px 0 0;font-size:18px;line-height:1.55;color:var(--body);max-width:36em}
 .sb-meta{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
 .sb-meta span{padding:4px 11px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;color:var(--body)}
+.sb-offline{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:500}
 .sb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:24px}
 .sb-go{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;text-decoration:none}
 .sb-go:hover{color:var(--on-accent);filter:brightness(1.08)}
