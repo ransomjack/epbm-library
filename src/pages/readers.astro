@@ -1,0 +1,200 @@
+---
+// Readers: how far each signed-in reader has read. Only opens for the emails in ADMIN_EMAILS.
+// Not linked from anywhere and not indexed.
+import Base from '../layouts/Base.astro';
+import { library } from '../lib/books.js';
+
+const books = library.filter((s) => s.chapters.length).map((s) => ({
+  slug: s.slug, n: s.name,
+  c: s.chapters.map((c) => ({ u: `/${s.slug}/${c.slug}/`, t: `${c.kicker}: ${c.title}` })),
+}));
+---
+<Base title="Readers" back={{ href: '/', label: 'EPBM Library' }} noindex>
+<main class="wrap rd" data-pagefind-ignore="all">
+  <p class="rd-k">Editor</p>
+  <h1>Readers</h1>
+  <p class="rd-lede" id="rd-msg">Loading…</p>
+
+  <div id="rd-body" hidden>
+    <div class="rd-stats" id="rd-stats"></div>
+    <div class="rd-bar">
+      <label class="sr" for="rd-q">Find a reader</label>
+      <input id="rd-q" type="search" placeholder="Find a reader by name or email" autocomplete="off">
+      <button type="button" class="sh-btn" id="rd-csv">Download as CSV</button>
+    </div>
+    <ul class="rd-list" id="rd-list"></ul>
+
+    <h2>By chapter</h2>
+    <p class="rd-hint">How many signed-in readers have finished each chapter, and how many are part-way through it.</p>
+    <div id="rd-ch"></div>
+  </div>
+</main>
+
+<script type="application/json" id="rd-books" set:html={JSON.stringify(books)}></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const books = JSON.parse($('rd-books').textContent);
+const all = books.flatMap((b) => b.c.map((c) => ({ ...c, b })));
+const total = all.length;
+const when = (t) => {
+  if (!t) return 'never';
+  const d = (Date.now() - t) / 864e5;
+  if (d < 1 / 24) return 'just now';
+  if (d < 1) return Math.round(d * 24) + 'h ago';
+  if (d < 2) return 'yesterday';
+  if (d < 30) return Math.round(d) + ' days ago';
+  return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const fmt = (t) => (t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+
+let readers = [];
+
+function finished(r) { return all.filter((c) => r.readAt[c.u]).length; }
+function partway(r) { return all.filter((c) => !r.readAt[c.u] && r.pos[c.u] && r.pos[c.u].p >= 4).length; }
+
+function stats() {
+  const box = $('rd-stats'); box.textContent = '';
+  const week = readers.filter((r) => r.active > Date.now() - 7 * 864e5).length;
+  const done = readers.reduce((n, r) => n + finished(r), 0);
+  [[readers.length, readers.length === 1 ? 'reader signed in' : 'readers signed in'], [week, 'active in the last 7 days'], [done, 'chapters finished in all']].forEach(([n, t]) => {
+    const d = el('div', 'rd-stat'); d.appendChild(el('b', null, String(n))); d.appendChild(el('span', null, t)); box.appendChild(d);
+  });
+}
+
+function card(r) {
+  const li = el('li', 'rd-r'), det = el('details'), sum = el('summary');
+  const n = finished(r), who = el('span', 'rd-who');
+  who.appendChild(el('span', 'rd-name', r.name || r.email));
+  who.appendChild(el('span', 'rd-mail', r.email));
+  sum.appendChild(who);
+  const prog = el('span', 'rd-prog'), bar = el('span', 'rd-meter'), fill = el('i');
+  fill.style.width = (100 * n / total) + '%'; bar.appendChild(fill);
+  prog.appendChild(bar); prog.appendChild(el('span', null, n + ' of ' + total + ' finished'));
+  sum.appendChild(prog);
+  sum.appendChild(el('span', 'rd-when', when(r.active)));
+  if (r.last && r.last.u) {
+    const c = all.find((x) => x.u === r.last.u);
+    sum.appendChild(el('span', 'rd-now', 'Last opened: ' + (c ? c.b.n + ' · ' + c.t : r.last.t) + (r.readAt[r.last.u] ? ' (finished)' : r.last.p ? ', ' + r.last.p + '%' : '')));
+  }
+  det.appendChild(sum);
+
+  const inner = el('div', 'rd-in');
+  inner.appendChild(el('p', 'rd-meta', 'Joined ' + fmt(r.joined) + ' · last active ' + fmt(r.active) + ' · ' + r.marks + ' bookmarks · ' + r.hls + ' highlights'));
+  books.forEach((b) => {
+    const got = b.c.filter((c) => r.readAt[c.u] || r.pos[c.u]);
+    if (!got.length) return;
+    const fin = b.c.filter((c) => r.readAt[c.u]).length;
+    const sec = el('div', 'rd-book');
+    sec.appendChild(el('h3', null, b.n + ' · ' + fin + ' of ' + b.c.length));
+    const ul = el('ul');
+    b.c.forEach((c) => {
+      const row = el('li'), p = r.pos[c.u];
+      let st = 'not started', cls = 'rd-0';
+      if (r.readAt[c.u]) { st = 'finished ' + when(r.readAt[c.u] > 1 ? r.readAt[c.u] : 0).replace('never', ''); cls = 'rd-2'; }
+      else if (p && p.p > 0) { st = p.p + '% read'; cls = 'rd-1'; }
+      row.className = cls; row.appendChild(el('span', null, c.t)); row.appendChild(el('span', 'rd-st', st.trim()));
+      ul.appendChild(row);
+    });
+    sec.appendChild(ul); inner.appendChild(sec);
+  });
+  if (inner.children.length === 1) inner.appendChild(el('p', 'rd-meta', 'Signed in, but hasn’t opened a chapter yet.'));
+  det.appendChild(inner); li.appendChild(det);
+  return li;
+}
+
+function list() {
+  const q = $('rd-q').value.trim().toLowerCase(), ul = $('rd-list'); ul.textContent = '';
+  const shown = readers.filter((r) => !q || (r.name + ' ' + r.email).toLowerCase().includes(q));
+  shown.forEach((r) => ul.appendChild(card(r)));
+  if (!shown.length) ul.appendChild(el('li', 'rd-none', q ? 'No reader matches “' + q + '”.' : 'Nobody has signed in yet.'));
+}
+
+function chapters() {
+  const box = $('rd-ch'); box.textContent = '';
+  books.forEach((b) => {
+    const t = el('table', 'rd-t'), cap = el('caption', null, b.n), head = el('tr');
+    ['Chapter', 'Finished', 'Part-way'].forEach((h) => head.appendChild(el('th', null, h)));
+    t.appendChild(cap); t.appendChild(head);
+    b.c.forEach((c) => {
+      const tr = el('tr');
+      const fin = readers.filter((r) => r.readAt[c.u]).length;
+      const mid = readers.filter((r) => !r.readAt[c.u] && r.pos[c.u] && r.pos[c.u].p >= 4).length;
+      tr.appendChild(el('td', null, c.t)); tr.appendChild(el('td', null, String(fin))); tr.appendChild(el('td', null, String(mid)));
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+  });
+}
+
+function csv() {
+  const q = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const rows = [['Name', 'Email', 'Joined', 'Last active', 'Chapters finished', 'Chapters part-way', ...all.map((c) => c.b.n + ': ' + c.t)]];
+  readers.forEach((r) => rows.push([r.name, r.email, fmt(r.joined), fmt(r.active), finished(r), partway(r),
+    ...all.map((c) => (r.readAt[c.u] ? 'finished' : r.pos[c.u] ? r.pos[c.u].p + '%' : ''))]));
+  const blob = new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'epbm-library-readers.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function load() {
+  let r;
+  try { r = await fetch('/api/admin/readers', { credentials: 'same-origin' }); } catch (e) { $('rd-msg').textContent = 'No connection. Reload the page to try again.'; return; }
+  if (r.status === 401) { $('rd-msg').innerHTML = 'This page is for the editor. <a href="/signin/?next=/readers/">Sign in</a> with the editor’s email to see it.'; return; }
+  if (r.status === 403) { $('rd-msg').textContent = 'This page is for the editor only.'; return; }
+  if (!r.ok) { $('rd-msg').textContent = 'Reader accounts aren’t switched on yet.'; return; }
+  readers = (await r.json()).readers;
+  $('rd-msg').textContent = 'Everyone who has signed in, most recently active first. Open a reader to see each chapter.';
+  $('rd-body').hidden = false;
+  stats(); list(); chapters();
+}
+$('rd-q').addEventListener('input', list);
+$('rd-csv').addEventListener('click', csv);
+load();
+</script>
+
+<style is:global>
+.rd{max-width:980px;padding-top:48px;padding-bottom:56px}
+.rd-k{margin:0;font-size:14px;font-weight:600;color:var(--accent)}
+.rd h1{margin:8px 0 0;font-weight:500;font-size:clamp(32px,5vw,46px);letter-spacing:-.012em}
+.rd h2{margin:48px 0 0;font-weight:600;font-size:24px}
+.rd-lede,.rd-hint{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--body)}
+.rd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:28px}
+.rd-stat{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:12px;background:var(--surface)}
+.rd-stat b{font:600 30px var(--display);color:var(--ink)}
+.rd-stat span{font-size:14px;color:var(--muted)}
+.rd-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.rd-bar input{flex:1 1 260px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.rd-bar .sh-btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--body);font:600 13px var(--sans);cursor:pointer}
+.rd-list{list-style:none;margin:16px 0 0;padding:0}
+.rd-r{border-top:1px solid var(--line)}
+.rd-r:last-child{border-bottom:1px solid var(--line)}
+.rd-r summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 4px;cursor:pointer;list-style:none}
+.rd-r summary::-webkit-details-marker{display:none}
+.rd-r summary:hover{background:var(--surface)}
+.rd-who{display:flex;flex-direction:column;min-width:0}
+.rd-name{font:500 18px var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-mail{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-prog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.rd-meter{flex:none;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rd-meter i{display:block;height:100%;background:var(--accent)}
+.rd-when{font-size:13px;color:var(--muted);white-space:nowrap}
+.rd-now{grid-column:1 / -1;font-size:13px;color:var(--body)}
+.rd-in{padding:4px 4px 18px}
+.rd-meta{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.rd-book h3{margin:14px 0 6px;font:600 15px var(--sans);color:var(--ink)}
+.rd-book ul{list-style:none;margin:0;padding:0}
+.rd-book li{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;color:var(--body)}
+.rd-st{flex:none;font-weight:600}
+.rd-0 .rd-st{color:var(--muted);font-weight:500}
+.rd-1 .rd-st{color:var(--trap)}
+.rd-2 .rd-st{color:var(--good)}
+.rd-none{padding:18px 4px;color:var(--muted)}
+.rd-t{width:100%;margin-top:22px;border-collapse:collapse;font-size:14px}
+.rd-t caption{text-align:left;font:600 16px var(--sans);color:var(--ink);padding-bottom:6px}
+.rd-t th,.rd-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.rd-t th{font-size:13px;color:var(--muted);font-weight:600}
+.rd-t th:not(:first-child),.rd-t td:not(:first-child){width:90px;text-align:right}
+@media (max-width:640px){.rd-r summary{grid-template-columns:minmax(0,1fr) auto}.rd-prog{grid-column:1 / -1;grid-row:2}}
+</style>
+</Base>
