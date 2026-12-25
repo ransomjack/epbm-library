@@ -4,7 +4,7 @@
 // Pages listen for:
 //   'epbm:sync'     the shelf in this browser changed because of another device: draw it again
 //   'epbm:account'  the reader signed in or out
-import { practiceKey } from './practice.js';
+import { practiceKey, clearDrafts } from './practice.js';
 import { merge, canon, KEYS } from './sync-merge.js';
 
 const ACCT = 'acct', CFG = 'epbm-cfg';
@@ -14,7 +14,7 @@ function lsGet(k) { try { const v = localStorage.getItem(k); return v == null ? 
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 export const account = () => { const a = lsGet(ACCT); return a && a.e ? a : null; };
-function setAccount(u, extra) { lsSet(ACCT, u ? Object.assign({ e: u.email, n: u.name }, extra || {}) : null); }
+function setAccount(u, extra) { if (account()?.e !== u?.email) clearDrafts(); lsSet(ACCT, u ? Object.assign({ e: u.email, n: u.name }, extra || {}) : null); }
 
 function readLocal() { const o = {}; KEYS.forEach((k) => { o[k] = lsGet(k); }); return o; }
 function writeLocal(s) { KEYS.forEach((k) => lsSet(k, s[k])); }
@@ -173,6 +173,7 @@ if (W && !W.EPBMSync) {
   W.addEventListener('online', pull);
   W.addEventListener('storage', (event) => {
     if (event.key !== ACCT) return;
+    try { if (JSON.parse(event.oldValue || 'null')?.e !== account()?.e) clearDrafts(); } catch { clearDrafts(); }
     try { sessionStorage.removeItem(CFG); } catch (e) {}
     // The email link may have completed sign-in in another tab.
     emit('epbm:account');

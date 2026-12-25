@@ -38,7 +38,7 @@ const grouped = groups.some((g) => g.items.length > 1);
       </p>
       <div class="sb-actions">
         <a class="sb-go" id="sb-go" href={`/${s.slug}/${first.slug}/`}>Start reading</a>
-        {s.quiz && <a class="sb-alt" href={`/${s.slug}/quiz/`}>Go to practice questions</a>}
+        {s.quiz && <a class="sb-alt" href={`/${s.slug}/quiz/`}>Practice &amp; exams</a>}
       </div>
       <a class="sb-offline" href={`/shelf/?book=${s.slug}#offline`}>Offline reading</a>
       <div class="sb-share">
@@ -106,7 +106,7 @@ const grouped = groups.some((g) => g.items.length > 1);
         <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>
         <span>
           <span class="sb-t">Test yourself: {s.questions} practice questions</span>
-          <span class="sb-d">{s.quiz.sections.length} sets. Pick an answer and see at once whether it's right, and why.</span>
+          <span class="sb-d">Practise by topic, take a timed mock exam or revisit missed questions.</span>
         </span>
       </a>
     )}

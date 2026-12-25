@@ -37,6 +37,11 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
   </div>
 
   <section data-panel="revision" hidden>
+    <div id="smart-panel">
+      <h2>Smart revision</h2>
+      <p id="smart-help"></p>
+      <div id="smart-list"></div>
+    </div>
     <h2>Review your saved passages</h2>
     <p id="revision-empty">Bookmark a section or highlight a passage in a chapter to review it here.</p>
     <div id="revision-body" hidden>
@@ -63,7 +68,7 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
     <div id="practice-results" hidden>
       <div id="practice-review">
         <h3>Topics to revisit</h3>
-        <p>Sections with missed answers, lowest accuracy first. Choose a topic to practise it.</p>
+        <p>Missed or unanswered questions, lowest accuracy first. Choose a topic to practise it.</p>
         <div id="practice-topics"></div>
       </div>
       <h3>Recent attempts</h3>
@@ -90,6 +95,7 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
 
 <script>
 import { attempts, practiceKey, topicsToReview } from '../lib/practice.js';
+import { latestResults } from '../lib/study-session.js';
 import { setupDownloads } from '../lib/downloads.js';
 
 const $ = id => document.getElementById(id);
@@ -149,16 +155,46 @@ $('revision-next').onclick = () => move(1);
 
 function practiceRow(container, item, section, title, caption) {
   const a = document.createElement('a');
-  a.href = '/' + item.slug + '/quiz/?set=' + Number(section);
+  const path = '/' + item.slug + '/quiz/';
+  a.href = item.mode === 'exam' ? path + '?mode=exam' :
+    item.mode === 'revision' ? path + '?mode=revision' : path + '?set=' + Number(section);
   a.className = 'history-row';
   const body = document.createElement('span'), small = document.createElement('small');
   body.textContent = title;
   small.textContent = [books[item.slug].n, caption].filter(Boolean).join(' · ');
   body.append(small);
   const score = document.createElement('strong');
-  score.textContent = item.correct + '/' + item.answered + ' right';
+  score.textContent = item.correct + '/' + (item.mode === 'exam' ? item.total : item.answered) + ' right';
   a.append(body, score);
   $(container).append(a);
+}
+
+function smart(history, topics) {
+  const list = $('smart-list');
+  list.replaceChildren();
+  const slugs = [...new Set(topics.map(t => t.slug))];
+  $('smart-help').textContent = slugs.length
+    ? 'Retry missed questions and practise weaker topics. Choose a subject to start.'
+    : 'Take a short mixed quiz to find topics to revisit.';
+  if (!slugs.length) {
+    const a = document.createElement('a');
+    a.textContent = subject.value ? 'Start a mixed quiz →' : 'Choose a subject above or browse the library →';
+    a.href = subject.value ? '/' + subject.value + '/quiz/?mode=revision' : '/';
+    list.append(a);
+  }
+  for (const slug of slugs) {
+    const results = latestResults(history.filter(row => row.slug === slug));
+    const count = [...results.values()].filter(([, right]) => !right).length;
+    const a = document.createElement('a'), label = document.createElement('span'), detail = document.createElement('small');
+    a.className = 'history-row';
+    a.href = '/' + slug + '/quiz/?mode=revision';
+    label.textContent = books[slug].n;
+    detail.textContent = count ? count + (count === 1 ? ' question to retry' : ' questions to retry') :
+      'Practise ' + topics.find(t => t.slug === slug).title;
+    label.append(detail);
+    a.append(label, 'Revise →');
+    list.append(a);
+  }
 }
 
 function practice() {
@@ -169,12 +205,16 @@ function practice() {
   $('practice-results').hidden = !history.length;
   $('practice-topics').replaceChildren();
   $('practice-list').replaceChildren();
-  const topics = topicsToReview(history).slice(0, 3);
+  const ranked = topicsToReview(history);
+  smart(history, ranked);
+  const topics = ranked.slice(0, 3);
   $('practice-review').hidden = !topics.length;
   for (const t of topics) practiceRow('practice-topics', t, t.section, t.title, '');
   for (const row of history.slice(0,limit)) {
     const when = new Date(row.time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-    const status = row.answered === row.total ? 'Finished' : row.answered + ' of ' + row.total + ' attempted';
+    const status = row.mode === 'exam' ? (row.expired ? 'Time expired' : 'Submitted') +
+      (row.total > row.answered ? ' · ' + (row.total - row.answered) + ' unanswered' : '') :
+      row.answered === row.total ? 'Finished' : row.answered + ' of ' + row.total + ' attempted';
     practiceRow('practice-list', row, row.set, row.name, when + ' · ' + status);
   }
   $('practice-more').hidden = limit >= history.length;
@@ -242,6 +282,9 @@ refresh(); switchView(); $('study').hidden = false;
 #study-filter{display:flex;align-items:center;gap:12px;margin:0 0 24px;font:500 14px var(--sans)}
 #study-filter label{flex:none}
 #study-subject{background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:16px;padding:0 10px;min-width:0;max-width:100%;height:44px;border-radius:8px}
+#smart-panel{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+#smart-list{font:600 15px/1.5 var(--sans)}
+#smart-list .history-row{color:var(--accent)}
 .revision-card{margin-top:16px;padding:clamp(18px,4vw,32px);background:var(--surface);border-radius:14px}
 .revision-k,.revision-card a{color:var(--accent);font:600 14px var(--sans)}
 #revision-text{font:400 clamp(19px,2.4vw,24px)/1.6 var(--read-font);color:var(--ink);margin:18px 0}
