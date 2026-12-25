@@ -40,6 +40,7 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
     <div id="smart-panel">
       <h2>Smart revision</h2>
       <p id="smart-help"></p>
+      <p id="revision-sync" role="status"></p>
       <div id="smart-list"></div>
     </div>
     <h2>Review your saved passages</h2>
@@ -60,7 +61,13 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
 
   <section data-panel="practice" hidden>
     <h2>Quiz history</h2>
-    <p>Your last 100 attempts stay in this browser. Signing out clears signed-in attempts. Guest history stays separate.</p>
+    <p id="quiz-sync" role="status"></p>
+    <button type="button" id="practice-retry" class="sh-btn" hidden>Retry sync</button>
+    <div id="legacy-panel" hidden>
+      <p>Earlier signed-in attempts were saved only in this browser. Add them to your account to keep them after signing out.</p>
+      <button type="button" class="sh-btn" id="legacy-add">Add earlier attempts</button>
+    </div>
+    <p>Up to 100 recent attempts. Choose an unfinished set to continue.</p>
     <div id="practice-empty">
       <p>No attempts here yet. Answer a question to start your history.</p>
       <a id="practice-start" href="/">Choose a subject</a>
@@ -94,7 +101,8 @@ const views = { overview: 'Progress', revision: 'Revise', practice: 'Quiz histor
 </div>
 
 <script>
-import { attempts, practiceKey, topicsToReview } from '../lib/practice.js';
+import { practiceStatus, syncPractice } from '../lib/practice-sync.js';
+import { attempts, practiceKey, guestKey, clearHistory, importLegacy, legacyRows, topicsToReview, resumable } from '../lib/practice.js';
 import { latestResults } from '../lib/study-session.js';
 import { setupDownloads } from '../lib/downloads.js';
 
@@ -158,6 +166,10 @@ function practiceRow(container, item, section, title, caption) {
   const path = '/' + item.slug + '/quiz/';
   a.href = item.mode === 'exam' ? path + '?mode=exam' :
     item.mode === 'revision' ? path + '?mode=revision' : path + '?set=' + Number(section);
+  if (resumable(item)) {
+    a.href += '&resume=' + encodeURIComponent(item.id);
+    title = 'Continue · ' + title;
+  }
   a.className = 'history-row';
   const body = document.createElement('span'), small = document.createElement('small');
   body.textContent = title;
@@ -172,7 +184,8 @@ function practiceRow(container, item, section, title, caption) {
 function smart(history, topics) {
   const list = $('smart-list');
   list.replaceChildren();
-  const slugs = [...new Set(topics.map(t => t.slug))];
+  const rounds = history.filter(r => r.mode === 'revision' && resumable(r));
+  const slugs = [...new Set([...rounds, ...topics].map(t => t.slug))];
   $('smart-help').textContent = slugs.length
     ? 'Retry missed questions and practise weaker topics. Choose a subject to start.'
     : 'Take a short mixed quiz to find topics to revisit.';
@@ -190,14 +203,37 @@ function smart(history, topics) {
     a.href = '/' + slug + '/quiz/?mode=revision';
     label.textContent = books[slug].n;
     detail.textContent = count ? count + (count === 1 ? ' question to retry' : ' questions to retry') :
-      'Practise ' + topics.find(t => t.slug === slug).title;
+      'Practise ' + (topics.find(t => t.slug === slug)?.title || 'a mixed set');
+    const round = rounds.find(r => r.slug === slug);
+    if (round) {
+      a.href += '&resume=' + encodeURIComponent(round.id);
+      detail.textContent = round.answered + ' of ' + round.total + ' answered';
+    }
     label.append(detail);
-    a.append(label, 'Revise →');
+    a.append(label, round ? 'Continue →' : 'Revise →');
     list.append(a);
   }
 }
 
+function syncLabel() {
+  const message = practiceStatus();
+  $('quiz-sync').textContent = message;
+  $('practice-retry').hidden = !message.includes('paused');
+  $('revision-sync').textContent = message === 'Quiz history synced' ? '' : message;
+  $('revision-sync').hidden = !$('revision-sync').textContent;
+}
+$('practice-retry').onclick = () => syncPractice();
+window.addEventListener('epbm:practice-status', syncLabel);
+window.addEventListener('epbm:practice-sync', practice);
+$('legacy-add').onclick = () => {
+  try { importLegacy(); practice(); }
+  catch { $('practice-message').textContent = 'Could not add earlier attempts. Check browser storage.'; }
+};
 function practice() {
+  syncLabel();
+  const previous = legacyRows();
+  $('legacy-panel').hidden = !previous.length;
+  $('legacy-add').textContent = 'Add earlier attempts (' + previous.length + ')';
   const history = attempts().filter(r => Object.hasOwn(books, r.slug) && (!subject.value || r.slug === subject.value));
   $('practice-start').href = subject.value ? '/' + subject.value + '/quiz/' : '/';
   $('practice-start').textContent = subject.value ? 'Start a quiz' : 'Choose a subject';
@@ -215,7 +251,7 @@ function practice() {
     const status = row.mode === 'exam' ? (row.expired ? 'Time expired' : 'Submitted') +
       (row.total > row.answered ? ' · ' + (row.total - row.answered) + ' unanswered' : '') :
       row.answered === row.total ? 'Finished' : row.answered + ' of ' + row.total + ' attempted';
-    practiceRow('practice-list', row, row.set, row.name, when + ' · ' + status);
+    practiceRow('practice-list', row, row.set, row.name, when + ' · ' + status + (row.localOnly ? ' · This device only' : ''));
   }
   $('practice-more').hidden = limit >= history.length;
   $('practice-clear').textContent = subject.value ? 'Clear this subject’s history' : 'Clear all quiz history';
@@ -223,10 +259,10 @@ function practice() {
 $('practice-more').onclick = () => { limit += 8; practice(); };
 $('practice-clear').onclick = () => {
   const scope = subject.value ? books[subject.value].n : 'all subjects';
-  if (!confirm('Clear quiz history for ' + scope + ' in this browser? This cannot be undone.')) return;
+  const where = practiceKey() === guestKey ? ' in this browser' : ' on this device and across your account when synced';
+  if (!confirm('Clear quiz history and Smart revision for ' + scope + where + '? This cannot be undone.')) return;
   try {
-    const keep = attempts().filter(r => subject.value && r.slug !== subject.value);
-    localStorage.setItem(practiceKey(), JSON.stringify(keep));
+    clearHistory(subject.value);
     practice();
   } catch { $('practice-message').textContent = 'Could not clear history. Check browser storage settings.'; }
 };

@@ -24,7 +24,7 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
       <details id="sh-account-menu">
         <summary>Account</summary>
         <p>Signed in as <span id="sh-acct-who"></span>.</p>
-        <p>Reading progress, bookmarks and highlights sync across devices. Quiz history stays in this browser and clears when you sign out.</p>
+        <p>Your reading progress, bookmarks, highlights, quiz history and Smart revision sync across devices. Timed exams sync only after grading.</p>
         <div class="sh-acct-b">
           <button type="button" class="sh-btn" id="sh-out">Sign out</button>
           <button type="button" class="sh-btn sh-danger" id="sh-del">Delete my account</button>
@@ -232,7 +232,7 @@ $('sh-out').addEventListener('click', async () => {
   show(true);
 });
 $('sh-del').addEventListener('click', async () => {
-  if (!confirm('Delete your account? This removes your name, email and the shelf saved in your account, on every device. The copy in this browser stays until you clear it. This cannot be undone.')) return;
+  if (!confirm('Delete your account? This removes your name, email and the shelf saved in your account, on every device. Synced quiz history will also be deleted. The reading shelf in this browser stays until you clear it. This cannot be undone.')) return;
   const r = await deleteAccount();
   msg(r.ok ? 'Your account and everything saved in it are deleted.' : (r.j.error || 'That didn’t work. Please try again.'));
   show(true);

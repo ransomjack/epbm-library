@@ -4,7 +4,8 @@
 // Pages listen for:
 //   'epbm:sync'     the shelf in this browser changed because of another device: draw it again
 //   'epbm:account'  the reader signed in or out
-import { practiceKey, clearDrafts } from './practice.js';
+import { watchPractice, hasChanges, syncPractice } from './practice-sync.js';
+import { practiceKey, clearDrafts, forgetPractice } from './practice.js';
 import { merge, canon, KEYS } from './sync-merge.js';
 
 const ACCT = 'acct', CFG = 'epbm-cfg';
@@ -136,10 +137,14 @@ export async function signOut() {
     if (saving) await saving;
     // Another tab may have made changes even when this tab has no pending timer.
     if (account()?.e !== owner || !await saveShelf(false, owner) || pending) return false;
+    const key = practiceKey();
+    if (hasChanges(key) && !await syncPractice()) return false;
+    if (account()?.e !== owner || hasChanges(key)) return false;
     const confirmed = canon(readLocal());
     const r = await call('/api/auth/logout', { method: 'POST', body: '{}' });
     if (!r.ok || !r.j.ok || account()?.e !== owner) return false;
-    lsSet(practiceKey(), null);
+    const quizUnchanged = !hasChanges(key);
+    if (quizUnchanged) forgetPractice(key);
     setAccount(null);
     // Keep edits made while the logout request was in flight.
     const unchanged = confirmed === canon(readLocal());
@@ -147,14 +152,15 @@ export async function signOut() {
     lsSet('si-last', null);
     try { sessionStorage.removeItem(CFG); } catch (e) {}
     emit('epbm:sync'); emit('epbm:account');
-    return unchanged ? 'signed-out' : 'kept-local';
+    return unchanged && quizUnchanged ? 'signed-out' : 'kept-local';
   } catch (e) { return false; }
   finally { leavingAccount = false; }
 }
 
 export async function deleteAccount() {
+  const key = practiceKey();
   const r = await call('/api/account', { method: 'DELETE', body: '{}' });
-  if (r.ok) { lsSet(practiceKey(), null); setAccount(null); lsSet('si-last', null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
+  if (r.ok && key === practiceKey()) { forgetPractice(key); setAccount(null); lsSet('si-last', null); try { sessionStorage.removeItem(CFG); } catch (e) {} emit('epbm:account'); }
   return r;
 }
 
@@ -168,6 +174,7 @@ async function nudges() {
 
 if (W && !W.EPBMSync) {
   W.EPBMSync = { dirty, flush, account, status };
+  watchPractice();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   W.addEventListener('pagehide', flush);
   W.addEventListener('online', pull);

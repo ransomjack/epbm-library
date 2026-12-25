@@ -14,6 +14,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS logins_ip ON logins (ip, created_at)`,
   `CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id)`,
+  `CREATE TABLE IF NOT EXISTS practice_history (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS state (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`,
 ];
 

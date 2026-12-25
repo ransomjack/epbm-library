@@ -7,6 +7,7 @@ export async function onRequestDelete({ request, env }) {
   if (!u) return fail('Not signed in.', 401);
   const d = await db(env);
   await d.batch([
+    d.prepare('DELETE FROM practice_history WHERE user_id = ?').bind(u.id),
     d.prepare('DELETE FROM state WHERE user_id = ?').bind(u.id),
     d.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id),
     d.prepare('DELETE FROM logins WHERE email = ?').bind(u.email),

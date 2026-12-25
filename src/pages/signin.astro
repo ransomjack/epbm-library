@@ -16,14 +16,14 @@ import Base from '../layouts/Base.astro';
 
   <div id="si-form" hidden>
     <h1>Keep your place on every device</h1>
-    <p class="si-lede">We’ll email you a six-digit code. Sign in to sync your reading progress, bookmarks and highlights.</p>
+    <p class="si-lede">We’ll email you a six-digit code. Sign in to sync your reading progress, bookmarks, highlights, quiz history and Smart revision.</p>
     <form id="si-f1" class="si-box" novalidate>
       <label for="si-name">Your name</label>
       <input id="si-name" name="name" autocomplete="name" maxlength="80" required>
       <label for="si-email">Email</label>
       <input id="si-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required>
       <p class="si-err" id="si-e1" role="alert" hidden></p>
-      <p class="si-note">Your account saves your shelf, including existing progress on this device. The editor can see your name, email and reading progress.</p>
+      <p class="si-note">Your account saves your shelf, including existing progress on this device. Guest quizzes stay on this device. The editor sees your name, email and reading progress. Quiz results are excluded from editor reports.</p>
       <button type="submit" class="si-go" id="si-b1">Email me a code</button>
     </form>
     <p class="si-alt"><a class="si-plain" id="si-skip" href="/">Read without signing in</a> · Your shelf stays in this browser.</p>

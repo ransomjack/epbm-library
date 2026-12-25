@@ -17,11 +17,12 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
       <a href="?mode=revision" data-mode="revision">Smart revision</a>
     </nav>
     <h1 id="quiz-heading">{total} practice questions</h1>
-    <p class="lede" id="quiz-intro">Pick an answer to see whether it is right and why. Your <a href="/shelf/#practice">quiz history</a> stays on this device.</p>
+    <p class="lede" id="quiz-intro">Pick an answer to see whether it is right and why. <a href="/shelf/#practice">Quiz history</a> and Smart revision sync when signed in.</p>
   </header>
 
   <div class="sets" role="group" aria-label="Question set" id="sets"></div>
 
+  <p id="practice-sync" class="exam-caption" role="status" hidden></p>
   <p id="practice-warning" role="status" hidden>History couldn’t be saved on this device. You can still finish the quiz.</p>
   <section id="card" class="card" aria-live="polite"></section>
   <noscript><p>This quiz needs JavaScript. The questions and answers are also in the PDF.</p></noscript>
@@ -29,7 +30,8 @@ const total = s.quiz.sections.reduce((n, x) => n + x.questions.length, 0);
 
 <script type="application/json" id="quiz-data" set:html={JSON.stringify(s.quiz).replace(/</g, '\\u003c')}></script>
 <script>
-import { attempts, practiceKey, record, topicsToReview } from '../../lib/practice.js';
+import { practiceStatus, syncPractice } from '../../lib/practice-sync.js';
+import { attempts, practiceKey, guestKey, record, resumable, topicsToReview } from '../../lib/practice.js';
 
 import { addResult, bankFor, latestResults, revisionPlan } from '../../lib/study-session.js';
 import { exam } from '../../lib/exam.js';
@@ -54,12 +56,57 @@ import { exam } from '../../lib/exam.js';
   var tagText = { PPT: 'From the slides', READING: 'From the reading', NEW: 'Extra question', CROSS: 'Cross-topic', TF: 'True or false', MCQ: 'Multiple choice', BANK: 'Question bank', CLASS: 'From class discussion' };
   var setsEl = document.getElementById('sets'), card = document.getElementById('card');
   var cur, i, score, answered, attempt;
+  let inRound = false;
+  const syncNote = document.getElementById('practice-sync');
+  function showSync() {
+    const message = practiceStatus();
+    syncNote.hidden = owner === guestKey || !message.includes('paused');
+    syncNote.textContent = syncNote.hidden ? '' : message;
+  }
+  window.addEventListener('epbm:practice-status', showSync);
+  showSync();
+  const resumeId = params.get('resume');
+  const historyForSubject = () => attempts().filter(r => r.slug === slug);
+  function restore(row) {
+    if (!row || !resumable(row) || row.slug !== slug || (row.mode || 'practice') !== mode) return false;
+    const questions = mode === 'revision' ? row.queue.map(id => bank.find(q => q.id === id)) : sets[row.set]?.questions;
+    if (!questions || questions.length !== row.total || questions.some((q, j) =>
+        !q || Object.hasOwn(row.outcomes, q.id) !== (j < row.answered))) return false;
+    attempt = row;
+    cur = { name: row.name, questions };
+    i = row.answered;
+    score = row.correct;
+    inRound = true;
+    if (mode === 'revision') intro.hidden = true;
+    else [...setsEl.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === row.set)));
+    show();
+    return true;
+  }
+  // Do not replace a question once a reader starts answering. Wait briefly
+  // for the initial account copy, then use the local copy even when offline.
+  async function prepare() {
+    if (owner !== guestKey) {
+      card.textContent = 'Checking quiz history…';
+      await Promise.race([syncPractice(), new Promise(resolve => setTimeout(resolve, 3000))]);
+    }
+    if (owner !== practiceKey() || inRound) return;
+    if (resumeId && restore(historyForSubject().find(r => r.id === resumeId))) return;
+    if (mode === 'revision') prepareRevision();
+    else start(presetIndex());
+  }
   setsEl.hidden = mode !== 'practice';
   if (mode === 'exam') return exam({ bank, slug, el, card, heading, intro, modes, newId, owner });
-  if (mode === 'revision') return prepareRevision();
+  if (mode === 'revision') {
+    heading.textContent = 'Smart revision';
+    intro.textContent = '';
+    window.addEventListener('epbm:practice-sync', () => {
+      if (!inRound && owner === practiceKey()) prepareRevision();
+    });
+    return prepare();
+  }
 
   function prepareRevision() {
-    const history = attempts().filter(row => row.slug === slug);
+    const history = historyForSubject();
     const weak = topicsToReview(history);
     const target = history.find(row => row.id === params.get('attempt'));
     const plan = revisionPlan(bank, history, weak);
@@ -91,7 +138,14 @@ import { exam } from '../../lib/exam.js';
       if (topics.length > 3) list.append(el('li', null, 'Plus ' + (topics.length - 3) + ' more topics'));
       card.append(list);
     }
-    const begin = el('button', 'next', 'Start revision');
+    const unfinished = !exact && history.find(r => r.mode === 'revision' && resumable(r) &&
+      r.queue.every(id => bank.some(q => q.id === id)));
+    if (unfinished) {
+      const resume = el('a', 'next', 'Continue · ' + unfinished.answered + ' of ' + unfinished.total + ' answered');
+      resume.href = '?mode=revision&resume=' + encodeURIComponent(unfinished.id);
+      card.append(resume);
+    }
+    const begin = el('button', unfinished ? 'quiet' : 'next', unfinished ? 'Start new round' : 'Start revision');
     begin.type = 'button';
     begin.onclick = () => {
       sets.push({ name: 'Smart revision', questions });
@@ -113,9 +167,11 @@ import { exam } from '../../lib/exam.js';
   });
 
   function start(k) {
+    inRound = true;
     cur = sets[k]; i = 0; score = 0;
     attempt = {
       id: newId(), mode, outcomes: {},
+      ...(mode === 'revision' ? { queue: cur.questions.map(q => q.id) } : {}),
       slug, set: mode === 'revision' ? 0 : k, name: cur.name,
       total: cur.questions.length, answered: 0, correct: 0, topics: {}
     };
@@ -267,9 +323,14 @@ import { exam } from '../../lib/exam.js';
     card.appendChild(box);
   }
 
-  const preset = Number(params.get('set'));
-  start(Number.isInteger(preset) && sets[preset] ? preset : 0);
-  if (preset > 0 && cur === sets[preset]) {
+  function presetIndex() {
+    const k = Number(params.get('set'));
+    return Number.isInteger(k) && sets[k] ? k : 0;
+  }
+  const preset = presetIndex();
+  if (resumeId) prepare();
+  else start(preset);
+  if (preset > 0) {
     const active = setsEl.children[preset];
     setsEl.scrollLeft = Math.max(0, active.offsetLeft - setsEl.offsetLeft - 20);
   }
@@ -323,6 +384,7 @@ import { exam } from '../../lib/exam.js';
 .quiz-modes a{display:flex;align-items:center;text-decoration:none;min-height:46px;color:var(--muted);font:600 clamp(13px,3.6vw,15px)/1.4 var(--sans);border-bottom:3px solid transparent}
 .quiz-modes a[aria-current],.quiz-modes a:hover{color:var(--accent);border-color:currentColor}
 .quiz .lede{line-height:1.55;margin-bottom:22px}
+.quiz #practice-sync{margin:0 0 16px}
 .quiz .exam-running{border:0;padding:0}
 .quiz .next,.quiz .quiet,.quiz .clock{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:600 15px/1.35 var(--sans);min-height:46px;padding:8px 18px;border-radius:9px;cursor:pointer}
 .quiz .quiet,.quiz .clock{color:var(--accent);background:transparent;border:1px solid var(--line)}

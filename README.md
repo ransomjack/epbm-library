@@ -4,7 +4,7 @@
 
 EPBM Library holds the class notes from the Executive Programme in Business Management at IIM Calcutta (EPBM-32), turned into one online book per subject. Each class session is a chapter. Every chapter keeps the professor's examples and the class discussion, and adds diagrams and short exercises you can try in the browser. Each subject also has a practice-question set and a downloadable PDF.
 
-You can read without an account. As a guest, your shelf stays in your browser. If you sign in, the library saves your name, email, reading progress, bookmarks and highlights to your account. The editor can see your name, email and reading progress. Display preferences and the name on your quiz score card stay in your browser.
+You can read without an account. As a guest, your shelf stays in your browser. If you sign in, the library saves your name, email, reading progress, bookmarks, highlights, new quiz results and Smart revision progress to your account. The editor can see your name, email and reading progress. Display preferences and the name on your quiz score card stay in your browser.
 
 ---
 
@@ -73,8 +73,8 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 - **Progress** shows the share of chapters finished across the library. Expand the subject list for individual totals. Partly read chapters retain their reading position.
 - **Revise** brings bookmarks and highlighted passages together, newest first. Filter by subject and open the original section from each card.
 - **Exam mode** is available under Practice & exams on each subject (`/<subject>/quiz/?mode=exam`). Choose 5, 15 or 30 questions and 5–60 minutes. The default is 15 questions in 15 minutes. A shuffled mix covers different topics. Skip, change or review answers before submission. A reload in the same tab restores the original deadline and selections when session storage is available. Each correct answer earns one point. Incorrect and unanswered questions earn zero. The quiz automatically scores at the deadline, or on return if the page was suspended. Explanations appear after submission. This is a self-assessment, with no proctoring or server-side grading.
-- **Smart revision** is available on each quiz (`?mode=revision`) and under Shelf → Revise. It uses the latest outcome per question in this browser. A correct retry retires the mistake. A standard round selects up to ten unresolved mistakes and unseen questions from weaker topics. The exam result shortcut targets that exam’s unresolved misses. Older history without question IDs informs topic selection only. With no targeted questions, the reader can start a five-question mixed round. Previously downloaded books need an update to pick up these changes.
-- **Quiz history** keeps the 100 most recent attempts in this browser, including unfinished sets. Practice and revision update after each answer. Exams are recorded only when graded. The three topics with the lowest accuracy among missed topics link to their question sets. Guest and signed-in attempts are separate. Signing out clears the signed-in history on that device. Scores are excluded from shelf sync and editor reports.
+- **Smart revision** is available on each quiz (`?mode=revision`) and under Shelf → Revise. It uses the latest outcome per question from signed-in devices or the current guest browser. A correct retry retires the mistake. A standard round selects up to ten unresolved mistakes and unseen questions from weaker topics. The exam result shortcut targets that exam’s unresolved misses. Older history without question IDs informs topic selection only. With no targeted questions, the reader can start a five-question mixed round. Previously downloaded books need an update to pick up these changes.
+- **Quiz history** keeps the latest 100 attempts per account or guest browser. Choose Continue on an unfinished practice set or revision round to return to the next question. Practice and revision update after each answer. Exams are recorded only when graded. The three topics with the lowest accuracy among missed topics link to their question sets. Guest and signed-in attempts are separate. Sign-out waits for outstanding changes before clearing the signed-in copy on this device. Scores are excluded from editor reports. Older device-only attempts remain local unless the reader chooses Add earlier attempts before signing out.
 - **Offline** saves one subject at a time, including chapters and practice questions. Use Update to refresh a copy or Remove to free space. Browser storage limits apply. Full-library search, account actions and PDF downloads require a connection. Offline changes to a signed-in shelf sync once connected again.
 
 **Learning by doing**
@@ -288,11 +288,17 @@ Accounts run on Cloudflare Pages Functions (`functions/api/`) with a D1 database
 
 How sync works: the browser keeps its own copy as before; when signed in, changes are sent a few seconds later (and when the tab is closed), and each page load fetches the account copy. Both copies are merged item by item in `src/lib/sync-merge.js`, which the browser and the server share: the newer version of anything wins, and anything removed stays removed on every device unless it is saved again (Undo on the shelf counts as saving again).
 
+### Quiz sync
+
+Signed-in devices use `GET` and `PUT /api/practice` with the existing session. A separate `practice_history` table is created on first database access. No manual migration is needed. Each account has a versioned row. Only changed attempts and clearing timestamps are submitted. Attempts include subject and topic summaries, question IDs, timestamps, correctness and the order for incomplete revision rounds. Raw answers, question text, live exam drafts and guest history stay out of this API. Account deletion removes the row.
+
+Offline changes wait in the signed-in browser until reconnect. Opening the quiz or shelf, returning to the tab and reconnecting refresh the account copy. The same attempt ID is retained on resume. The furthest answered version wins, then the most recent update. Global and subject-specific clear times prevent old copies reappearing. Sign in on each device and update older offline books to use the new controls. Quiz sync is independent of the reading shelf.
+
 For local testing: `npx wrangler pages dev dist --d1 DB=local --binding DEV_MAIL=log --binding ADMIN_EMAILS=you@example.com` prints sign-in codes in the terminal instead of emailing them. Never set `DEV_MAIL` on the live site.
 
 ## Testing and checks
 
-Run `npm run build` followed by `node --test tests/*.test.mjs` to check sign-out behaviour, quiz history and the offline manifest. Test offline mode on HTTPS or localhost with a production build. The browser registers the worker only after a reader requests an offline copy. The worker uses the network first and falls back to saved public pages and assets. It ignores API and account routes.
+Use Node 22.13+ for the in-memory SQLite API tests. Run `npm run build` followed by `node --test tests/*.test.mjs` to check sign-out behaviour, quiz history and the offline manifest. Test offline mode on HTTPS or localhost with a production build. The browser registers the worker only after a reader requests an offline copy. The worker uses the network first and falls back to saved public pages and assets. It ignores API and account routes.
 
 Before each release the whole site was checked with a headless browser (Playwright):
 
