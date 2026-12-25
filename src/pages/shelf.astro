@@ -13,18 +13,23 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
 <main class="wrap shelf" data-pagefind-ignore="all">
   <header class="sh-head">
     <h1>Your shelf</h1>
-    <p class="sh-lede"><span id="sh-where">Your shelf stays in this browser.</span>
+    <p class="sh-lede"><span id="sh-where"></span>
       <span id="sh-acct-out" hidden><a href="/signin/?next=/shelf/">Sign in</a> to sync it across devices.</span>
     </p>
   </header>
 
   <section class="sh-acct" id="sh-acct" hidden>
     <div id="sh-acct-in" hidden>
-      <div><b id="sh-sync" role="status">Checking your shelf…</b><p>Signed in as <span id="sh-acct-who"></span>. Signing out clears your quiz history on this device.</p></div>
-      <div class="sh-acct-b">
-        <button type="button" class="sh-btn" id="sh-out">Sign out</button>
-        <button type="button" class="sh-btn sh-danger" id="sh-del">Delete my account</button>
-      </div>
+      <b id="sh-sync" role="status">Checking your shelf…</b>
+      <details id="sh-account-menu">
+        <summary>Account</summary>
+        <p>Signed in as <span id="sh-acct-who"></span>.</p>
+        <p>Reading progress, bookmarks and highlights sync across devices. Quiz history stays in this browser and clears when you sign out.</p>
+        <div class="sh-acct-b">
+          <button type="button" class="sh-btn" id="sh-out">Sign out</button>
+          <button type="button" class="sh-btn sh-danger" id="sh-del">Delete my account</button>
+        </div>
+      </details>
     </div>
     <p class="sh-acct-msg" id="sh-acct-msg" role="status" aria-live="polite" hidden></p>
   </section>
@@ -65,8 +70,8 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
   </div>
 
   <section class="sh-foot" id="sh-foot" hidden>
-    <p id="sh-foot-t">Kept in this browser only. Clearing browser data also removes your offline books and quiz history. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.</p>
-    <button type="button" class="sh-btn sh-danger" id="sh-clear">Clear my shelf</button>
+    <p id="sh-foot-t">Clearing removes your reading progress, bookmarks and highlights.</p>
+    <button type="button" class="sh-btn sh-danger" id="sh-clear" aria-describedby="sh-foot-t">Clear my shelf</button>
   </section>
   </div>
 </main>
@@ -159,7 +164,10 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
   });
-  $('sh-clear').addEventListener('click', function () { undoable(function () { st.clearAll(); }, 'Your shelf is cleared'); });
+  $('sh-clear').addEventListener('click', function () {
+    if (!confirm('Clear your shelf? ' + $('sh-foot-t').textContent)) return;
+    undoable(function () { st.clearAll(); }, 'Your shelf is cleared');
+  });
 
   // Every removal can be undone for a few seconds.
   var undoSnap = null, undoT;
@@ -173,33 +181,39 @@ const order = Object.fromEntries(live.map((s) => [s.slug, { n: s.name, q: !!s.qu
     clearTimeout(undoT); $('sh-undo').hidden = true;
   });
 
-  // Where the shelf lives depends on whether the reader is signed in.
-  function words() {
-    var a = window.EPBMSync && window.EPBMSync.account();
-    $('sh-where').textContent = a ? '' : 'Your shelf stays in this browser.';
-    $('sh-foot-t').textContent = a
-      ? 'Saved in your account and in this browser. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights, on every device where you are signed in.'
-      : 'Kept in this browser only. Clearing browser data also removes your offline books and quiz history. Clearing removes your place in every book, the finished-chapter ticks, your bookmarks and your highlights.';
-  }
   window.addEventListener('epbm:sync', draw);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { words(); draw(); } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { draw(); } });
   window.addEventListener('epbm:account', function () {
     clearTimeout(undoT); undoSnap = null; $('sh-undo').hidden = true;
-    words(); draw();
+    draw();
   });
-  draw(); words();
+  draw();
 })();
 </script>
 
 <script>
-import { status, signOut, deleteAccount, syncLabel } from '../lib/sync-client.js';
+import { account, status, signOut, deleteAccount, syncLabel } from '../lib/sync-client.js';
 const $ = (id) => document.getElementById(id);
 const msg = (t) => { $('sh-acct-msg').textContent = t; $('sh-acct-msg').hidden = !t; };
 function syncStatus() { $('sh-sync').textContent = syncLabel(); }
 window.addEventListener('epbm:sync-status', syncStatus);
-async function show(fresh) {
+// The sync module loads after the inline shelf script. Render both the
+// account controls and the clear warning from the same account state.
+function storageCopy(signedIn) {
+  $('sh-where').textContent = signedIn ? '' : 'Your shelf stays in this browser.';
+  $('sh-foot-t').textContent = signedIn
+    ? 'Clearing removes your reading progress, bookmarks and highlights across your devices when they sync.'
+    : 'Clearing removes your reading progress, bookmarks and highlights from this browser.';
+}
+let request = 0;
+async function show(fresh = false) {
+  const current = ++request;
+  storageCopy(!!account());
   syncStatus();
   const s = await status(fresh);
+  if (current !== request) return;
+  storageCopy(!!s.user);
+  syncStatus();
   $('sh-acct').hidden = !s.enabled && !s.user;
   $('sh-acct-out').hidden = !s.enabled || !!s.user;
   $('sh-acct-in').hidden = !s.user;
@@ -223,7 +237,11 @@ $('sh-del').addEventListener('click', async () => {
   msg(r.ok ? 'Your account and everything saved in it are deleted.' : (r.j.error || 'That didn’t work. Please try again.'));
   show(true);
 });
-window.addEventListener('epbm:account', () => show());
+window.addEventListener('epbm:account', () => {
+  $('sh-account-menu').open = false;
+  show();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) show(true); });
 show();
 </script>
 
@@ -274,17 +292,21 @@ show();
 .sh-ways p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--body)}
 .sh-go{margin:28px 0 0}
 .sh-go[hidden]{display:none}
-.sh-acct{margin-top:20px;padding:18px 20px;border:1.5px solid var(--accent);border-radius:14px;background:var(--accent-soft)}
+.sh-acct{margin-top:12px;overflow-wrap:anywhere}
 .sh-acct[hidden],.sh-acct:has(#sh-acct-in[hidden]):has(#sh-acct-msg[hidden]){display:none}
 #sh-acct-out a{font-weight:600}
 .sh-lede:has(#sh-where:empty):has(#sh-acct-out[hidden]){display:none}
-.sh-acct > div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.sh-acct > div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
 .sh-acct > div[hidden]{display:none}
-.sh-acct > div > div:first-child{flex:1 1 300px}
-.sh-acct{overflow-wrap:anywhere}
-.sh-acct b{display:block;font-size:16px;color:var(--ink)}
+.sh-acct b{font:600 14px/1.5 var(--sans);color:var(--accent)}
+#sh-account-menu{justify-self:end}
+#sh-account-menu summary{cursor:pointer;padding:10px 0 10px 12px;font:600 14px/1.5 var(--sans);color:var(--body)}
+#sh-account-menu[open]{grid-column:1/-1;justify-self:stretch;padding:0 16px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#sh-acct-in:has(details[open]){row-gap:10px}
+#sh-acct-in:has(details[open]) b{grid-column:1/-1}
+#sh-account-menu[open] summary{padding-left:0}
 .sh-acct p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--body)}
-.sh-acct-b{display:flex;flex-wrap:wrap;gap:8px}
+.sh-acct-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .sh-acct .sh-btn{background:var(--bg)}
 .sh-acct-msg{margin:12px 0 0!important;font-weight:600;color:var(--accent)!important}
 .sh-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:40px;padding:16px 20px;border-radius:12px;background:var(--surface)}
