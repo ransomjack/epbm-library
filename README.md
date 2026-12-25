@@ -72,7 +72,9 @@ Every book ends with a **Quick Reference** chapter: the formulas, frameworks and
 
 - **Progress** shows the share of chapters finished across the library. Expand the subject list for individual totals. Partly read chapters retain their reading position.
 - **Revise** brings bookmarks and highlighted passages together, newest first. Filter by subject and open the original section from each card.
-- **Quiz history** keeps the 100 most recent attempts in this browser, including unfinished sets. Each answer updates the current attempt. The three topics with the lowest accuracy among missed topics link to their question sets. Guest and signed-in attempts are separate. Signing out clears the signed-in history on that device. Scores are excluded from shelf sync and editor reports.
+- **Exam mode** is available under Practice & exams on each subject (`/<subject>/quiz/?mode=exam`). Choose 5, 15 or 30 questions and 5–60 minutes. The default is 15 questions in 15 minutes. A shuffled mix covers different topics. Skip, change or review answers before submission. A reload in the same tab restores the original deadline and selections when session storage is available. Each correct answer earns one point. Incorrect and unanswered questions earn zero. The quiz automatically scores at the deadline, or on return if the page was suspended. Explanations appear after submission. This is a self-assessment, with no proctoring or server-side grading.
+- **Smart revision** is available on each quiz (`?mode=revision`) and under Shelf → Revise. It uses the latest outcome per question in this browser. A correct retry retires the mistake. A standard round selects up to ten unresolved mistakes and unseen questions from weaker topics. The exam result shortcut targets that exam’s unresolved misses. Older history without question IDs informs topic selection only. With no targeted questions, the reader can start a five-question mixed round. Previously downloaded books need an update to pick up these changes.
+- **Quiz history** keeps the 100 most recent attempts in this browser, including unfinished sets. Practice and revision update after each answer. Exams are recorded only when graded. The three topics with the lowest accuracy among missed topics link to their question sets. Guest and signed-in attempts are separate. Signing out clears the signed-in history on that device. Scores are excluded from shelf sync and editor reports.
 - **Offline** saves one subject at a time, including chapters and practice questions. Use Update to refresh a copy or Remove to free space. Browser storage limits apply. Full-library search, account actions and PDF downloads require a connection. Offline changes to a signed-in shelf sync once connected again.
 
 **Learning by doing**
@@ -146,7 +148,7 @@ epbm-library/
     │   ├── editor.astro      About the editor
     │   ├── [subject]/index.astro     Subject page (table of contents)
     │   ├── [subject]/[chapter].astro Chapter page
-    │   ├── [subject]/quiz.astro      Practice questions and score card
+    │   ├── [subject]/quiz.astro      Practice, exams, smart revision and score cards
     │   └── sitemap.xml.js
     └── styles/diagrams.css   Shared styles for the components
 ```

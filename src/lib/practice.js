@@ -36,3 +36,15 @@ export function topicsToReview(rows) {
   return [...topics.values()].filter(t => t.answered > t.correct)
     .sort((a,b) => a.correct / a.answered - b.correct / b.answered || b.answered - a.answered);
 }
+
+// A timed test survives reload in this tab only. Its draft is separate from
+// completed attempts and is dropped when the account changes.
+export const draftPrefix = 'epbm-exam-v1:';
+export function clearDrafts() {
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(draftPrefix)) sessionStorage.removeItem(key);
+    }
+  } catch {}
+}
